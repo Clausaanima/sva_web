@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVA Catalog Page Demo</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #111111;
+      --text: #ffffff;
+      --text-muted: #808080;
+      --text-soft: #999999;
+      --border: #ffffff;
+      --border-muted: #808080;
+      --stroke: 0.75px;
+      --stroke-thin: 0.5px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font-ui: "Geist-Regular", "Geist", "Inter", "Segoe UI", Arial, sans-serif;
+      --font-accent: "Circe-Regular", "Circe", "Inter", "Segoe UI", Arial, sans-serif;
+      --filters-area: 30%;
+      --products-area: 70%;
+      --panel-top-offset: clamp(0.5rem, 1.2vh, 1rem);
+      --filter-pad: clamp(0.5rem, 0.9vw, 0.75rem);
+      --filter-gap: clamp(0.45rem, 0.8vw, 0.7rem);
+      --control-pad-inline: clamp(0.45rem, 0.9vw, 0.7rem);
+      --control-pad-block: clamp(0.3rem, 0.6vw, 0.5rem);
+      --scrollbar-size: 0.6rem;
+      --scrollbar-track: #0d0d0d;
+      --scrollbar-thumb: #5f5f5f;
+      --scrollbar-thumb-hover: #8a8a8a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      line-height: 1.45;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    body,
+    .filter-panel {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    body::-webkit-scrollbar,
+    .filter-panel::-webkit-scrollbar {
+      width: var(--scrollbar-size);
+      height: var(--scrollbar-size);
+    }
+
+    body::-webkit-scrollbar-track,
+    .filter-panel::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+      border-radius: 999px;
+    }
+
+    body::-webkit-scrollbar-thumb,
+    .filter-panel::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: 2px solid var(--scrollbar-track);
+    }
+
+    body::-webkit-scrollbar-thumb:hover,
+    .filter-panel::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    .page {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px 16px 104px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .top-nav, .results-toolbar, .catalog-card, .guest-note, .faq-short, .filter-panel {
+      border: var(--stroke) solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    .brand {
+      margin: 0;
+      font-family: var(--font-accent);
+      font-size: 24.8343px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .main-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .nav-link, .btn, .select, .input {
+      border: var(--stroke-thin) solid var(--border-muted);
+      border-radius: 12px;
+      min-height: 40px;
+      padding: 8px 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14.6789px;
+    }
+
+    .nav-link {
+      min-height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 13.5744px;
+      transition: 160ms ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .nav-link.role {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn {
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+    .btn:hover { border-color: var(--border); }
+    .btn-light {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .results-toolbar {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .results-count {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13.5744px;
+    }
+
+    .content-layout {
+      display: grid;
+      grid-template-columns: minmax(0, var(--filters-area)) minmax(0, var(--products-area));
+      gap: 12px;
+      align-items: start;
+      width: 100%;
+    }
+
+    .filter-panel {
+      display: grid;
+      padding: var(--filter-pad);
+      gap: var(--filter-gap);
+      justify-items: start;
+      position: sticky;
+      top: var(--panel-top-offset);
+      align-self: start;
+      width: 100%;
+      min-width: 0;
+      max-height: calc(100dvh - (var(--panel-top-offset) * 2));
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+
+    .filter-panel > * {
+      max-inline-size: 100%;
+    }
+
+    .filter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 18.121px;
+      font-family: var(--font-accent);
+    }
+
+    .icon-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 999px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .filter-group {
+      border: var(--stroke-thin) solid var(--border-muted);
+      border-radius: 12px;
+      padding: var(--filter-pad);
+      display: grid;
+      gap: var(--filter-gap);
+      justify-items: start;
+      background: var(--surface);
+      inline-size: 100%;
+    }
+
+    .group-title {
+      margin: 0;
+      font-size: 13.5744px;
+      color: var(--text);
+      font-family: var(--font-accent);
+    }
+
+    .chips, .active-filters, .swatches {
+      display: flex;
+      gap: clamp(0.3rem, 0.6vw, 0.5rem);
+      flex-wrap: wrap;
+      width: 100%;
+      min-width: 0;
+      justify-content: flex-start;
+    }
+
+    .chip, .active-filter-chip, .tag {
+      border: var(--stroke-thin) solid var(--border-muted);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      color: var(--text-soft);
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .chip, .active-filter-chip {
+      min-height: clamp(1.6rem, 3.2vh, 1.9rem);
+      padding: var(--control-pad-block) var(--control-pad-inline);
+      font-size: 12.4115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip {
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--border);
+      background: #000000;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(0.35rem, 0.7vw, 0.5rem);
+      width: 100%;
+    }
+
+    .checkbox-list {
+      display: grid;
+      gap: clamp(0.35rem, 0.65vw, 0.5rem);
+      width: 100%;
+    }
+
+    .check {
+      display: flex;
+      gap: clamp(0.3rem, 0.6vw, 0.5rem);
+      align-items: center;
+      color: var(--text-soft);
+      font-size: 13.5744px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid #ffffff;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .swatch.active::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border: 1px solid #ffffff;
+      border-radius: 999px;
+    }
+
+    .drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(0.35rem, 0.7vw, 0.5rem);
+      width: 100%;
+    }
+
+    .filter-panel .input,
+    .filter-panel .btn {
+      min-height: clamp(2rem, 4.2vh, 2.35rem);
+      padding: var(--control-pad-block) var(--control-pad-inline);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .filter-panel .icon-btn {
+      width: auto;
+      min-width: clamp(2rem, 4.2vh, 2.35rem);
+      padding: 0;
+      justify-self: end;
+    }
+
+    .content-right {
+      min-width: 0;
+      display: grid;
+      gap: 12px;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 12px;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .catalog-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 0 10px;
+    }
+
+    .photo-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-bottom: var(--stroke-thin) solid var(--border-muted);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.2), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(200, 200, 200, 0.2), transparent 45%),
+        linear-gradient(140deg, #1a1a1a, #0d0d0d);
+    }
+
+    .photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.01);
+    }
+
+    .photo-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      border: var(--stroke-thin) solid #ffffff;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 11.9412px;
+      padding: 4px 8px;
+    }
+
+    .card-content {
+      padding: 0 10px;
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      min-height: 24px;
+      padding: 3px 7px;
+      font-size: 11.3386px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 15.257px;
+      line-height: 1.25;
+      min-height: 0;
+    }
+
+    .meta {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 12.6122px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price {
+      font-size: 15.257px;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .card-btn {
+      min-height: 32px;
+      padding: 5px 8px;
+      font-size: 12.4115px;
+      border-radius: 10px;
+    }
+
+    .qty {
+      display: none;
+      grid-template-columns: auto 1fr auto;
+      gap: 6px;
+      align-items: center;
+      border: var(--stroke-thin) solid var(--border-muted);
+      border-radius: 10px;
+      padding: 5px;
+      background: var(--surface);
+    }
+
+    .qty.is-open { display: grid; }
+
+    .qty-btn {
+      min-width: 30px;
+      min-height: 30px;
+      border: var(--stroke-thin) solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .qty-value {
+      text-align: center;
+      font-size: 13.5744px;
+    }
+
+    .guest-note, .faq-short {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .panel-sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 12.4115px;
+    }
+
+    .faq-title {
+      margin: 0;
+      font-size: 18.121px;
+      font-family: var(--font-accent);
+    }
+
+    .faq-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 13.5744px;
+    }
+
+    .mobile-bottom-nav {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 45;
+      border: var(--stroke) solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      padding: 7px;
+      display: none;
+      gap: 6px;
+    }
+
+    .mobile-bottom-nav a {
+      flex: 1;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: var(--stroke-thin) solid var(--border-muted);
+      border-radius: 999px;
+      color: var(--text-soft);
+      font-size: 11.9412px;
+    }
+
+    .mobile-bottom-nav a.active {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .focusable:focus-visible,
+    .btn:focus-visible,
+    .chip:focus-visible,
+    .qty-btn:focus-visible,
+    .nav-link:focus-visible {
+      outline: 1px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 980px) {
+      .content-layout {
+        grid-template-columns: 1fr;
+      }
+      .filter-panel {
+        display: none;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        position: static;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        order: -1;
+      }
+      .content-right {
+        overflow: visible;
+      }
+      .content-layout.is-open .filter-panel {
+        display: grid;
+      }
+      #openFilters {
+        display: inline-flex;
+      }
+      #closeFilters {
+        display: inline-flex;
+      }
+    }
+
+    @media (min-width: 981px) {
+      #openFilters {
+        display: none;
+      }
+      #closeFilters {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .top-nav { display: none; }
+      .results-toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .results-toolbar .results-count {
+        grid-column: 1 / -1;
+      }
+      .photo-wrap { aspect-ratio: 1 / 1; }
+      .mobile-bottom-nav { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top-nav">
+      <h1 class="brand">SVA Flora Group</h1>
+      <nav class="main-nav">
+        <a class="nav-link focusable" href="#">Главная</a>
+        <a class="nav-link active focusable" href="#">Каталог</a>
+        <a class="nav-link focusable" href="#">Корзина</a>
+        <a class="nav-link focusable" href="#">Профиль</a>
+        <a class="nav-link focusable" href="#">FAQ</a>
+        <a class="nav-link role focusable" href="#" id="toggleRole">Режим: Guest</a>
+      </nav>
+    </header>
+
+    <div class="results-toolbar">
+      <p class="results-count">Найдено: 1492 товара</p>
+      <button class="btn focusable" id="openFilters" type="button">Фильтры</button>
+      <select class="select focusable">
+        <option>Сортировка: По популярности</option>
+        <option>Сначала дешевле</option>
+        <option>Сначала дороже</option>
+        <option>По новизне</option>
+      </select>
+    </div>
+
+    <div class="content-layout" id="contentLayout">
+      <aside class="filter-panel" id="filterPanel">
+        <div class="filter-head">
+          <h2 class="drawer-title">Фильтры</h2>
+          <button class="btn icon-btn focusable" id="closeFilters" type="button" aria-label="Закрыть панель фильтров" title="Закрыть">×</button>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="group-title">Активные фильтры</h3>
+          <div class="active-filters">
+            <span class="active-filter-chip">Категория: Розы</span>
+            <span class="active-filter-chip">Цена: 120-320 ₽</span>
+            <span class="active-filter-chip">Страна: Эквадор</span>
+            <span class="active-filter-chip">Ростовка: 50 / 60</span>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="group-title">Категории</h3>
+          <div class="chips">
+            <button class="chip active">Розы</button>
+            <button class="chip">Пионы</button>
+            <button class="chip">Тюльпаны</button>
+            <button class="chip">Гортензии</button>
+            <button class="chip">Эустомы</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="group-title">Цена</h3>
+          <div class="form-grid">
+            <input class="input" type="number" placeholder="От, ₽" />
+            <input class="input" type="number" placeholder="До, ₽" />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="group-title">Страна и теги</h3>
+          <div class="checkbox-list">
+            <label class="check"><input type="checkbox" checked /> Эквадор</label>
+            <label class="check"><input type="checkbox" /> Кения</label>
+            <label class="check"><input type="checkbox" checked /> Premium</label>
+            <label class="check"><input type="checkbox" /> Новинка</label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="group-title">Цветовая гамма</h3>
+          <div class="swatches">
+            <button class="swatch active" style="background:#ffffff;" aria-label="Белые" type="button"></button>
+            <button class="swatch" style="background:#ffdbe7;" aria-label="Розовые" type="button"></button>
+            <button class="swatch" style="background:#ff2c2c;" aria-label="Красные" type="button"></button>
+            <button class="swatch" style="background:#ffe168;" aria-label="Желтые" type="button"></button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="group-title">Характеристика категории</h3>
+          <div class="checkbox-list">
+            <label class="check"><input type="checkbox" checked /> Длина стебля: 50 см</label>
+            <label class="check"><input type="checkbox" checked /> Длина стебля: 60 см</label>
+            <label class="check"><input type="checkbox" /> Длина стебля: 70 см</label>
+          </div>
+        </div>
+
+        <div class="drawer-actions">
+          <button class="btn focusable" type="button">Сбросить</button>
+          <button class="btn btn-light focusable" id="applyFilters" type="button">Применить</button>
+        </div>
+      </aside>
+
+      <section class="content-right">
+        <div class="catalog-grid" id="catalogGrid"></div>
+
+        <aside class="guest-note" id="guestNote">
+          <h3 class="group-title">Регистрация для B2B</h3>
+          <p class="panel-sub">Блок отображается только для незарегистрированных пользователей.</p>
+          <a class="btn btn-light focusable" href="https://forms.yandex.ru/" target="_blank" rel="noreferrer">Перейти в Яндекс Форму</a>
+        </aside>
+
+        <section class="faq-short">
+          <h3 class="faq-title">FAQ по каталогу</h3>
+          <ul class="faq-list">
+            <li>Как формируются фильтры и характеристики категории из БД?</li>
+            <li>Почему в карточке выводятся только доступные ростовки?</li>
+            <li>Как изменить количество сразу после добавления?</li>
+          </ul>
+          <a class="btn focusable" href="#">Открыть страницу FAQ</a>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <nav class="mobile-bottom-nav">
+    <a href="#">Главная</a>
+    <a class="active" href="#">Каталог</a>
+    <a href="#">Корзина</a>
+    <a href="#">Профиль</a>
+  </nav>
+
+  <script>
+    const products = [
+      { name: "Rose White O'Hara", country: "Эквадор", h1: "50", h2: "60", price: 245, stock: "В наличии", badge: "Premium", pack: "25 шт / пачка", photo: "https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Red Wave", country: "Кения", h1: "60", h2: "70", price: 212, stock: "Ограничено", badge: "Новинка", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/56866/garden-rose-red-pink-56866.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Silver Jet", country: "Нидерланды", h1: "50", h2: "60", price: 198, stock: "В наличии", badge: "Базовый ассортимент", pack: "30 шт / пачка", photo: "https://images.pexels.com/photos/1327838/pexels-photo-1327838.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Sabrina", country: "Колумбия", h1: "50", h2: "60", price: 268, stock: "В наличии", badge: "Premium", pack: "25 шт / пачка", photo: "https://images.pexels.com/photos/2148761/pexels-photo-2148761.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Arctica", country: "Эквадор", h1: "60", h2: "70", price: 259, stock: "Ограничено", badge: "Новинка", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/133340/pexels-photo-133340.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Mandarin", country: "Кения", h1: "50", h2: "60", price: 205, stock: "В наличии", badge: "Сезон", pack: "25 шт / пачка", photo: "https://images.pexels.com/photos/1461774/pexels-photo-1461774.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Olympia", country: "Кения", h1: "60", h2: "70", price: 229, stock: "В наличии", badge: "Premium", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/2148768/pexels-photo-2148768.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Bloom Garden", country: "Эквадор", h1: "50", h2: "60", price: 218, stock: "В наличии", badge: "Базовый ассортимент", pack: "25 шт / пачка", photo: "https://images.pexels.com/photos/736230/pexels-photo-736230.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Coral Springs", country: "Кения", h1: "40", h2: "50", price: 189, stock: "Ограничено", badge: "Акция", pack: "30 шт / пачка", photo: "https://images.pexels.com/photos/36753/flower-purple-lical-blosso.jpg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Pink Pearl", country: "Эквадор", h1: "60", h2: "70", price: 272, stock: "В наличии", badge: "Premium", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/2148761/pexels-photo-2148761.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Sweet Revival", country: "Кения", h1: "50", h2: "60", price: 214, stock: "В наличии", badge: "Сезон", pack: "25 шт / пачка", photo: "https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Myra Red", country: "Колумбия", h1: "50", h2: "60", price: 261, stock: "Ограничено", badge: "Новинка", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/2148761/pexels-photo-2148761.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Red Storm", country: "Кения", h1: "40", h2: "50", price: 195, stock: "В наличии", badge: "Базовый ассортимент", pack: "30 шт / пачка", photo: "https://images.pexels.com/photos/56866/garden-rose-red-pink-56866.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Verena", country: "Эквадор", h1: "60", h2: "70", price: 238, stock: "В наличии", badge: "Premium", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/1327838/pexels-photo-1327838.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Fuchsia Flame", country: "Кения", h1: "40", h2: "52", price: 203, stock: "Ограничено", badge: "Акция", pack: "30 шт / пачка", photo: "https://images.pexels.com/photos/133340/pexels-photo-133340.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose South Park", country: "Кения", h1: "50", h2: "60", price: 199, stock: "В наличии", badge: "Сезон", pack: "25 шт / пачка", photo: "https://images.pexels.com/photos/1461774/pexels-photo-1461774.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Light Mix", country: "Эквадор", h1: "60", h2: "70", price: 247, stock: "В наличии", badge: "Premium", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/2148768/pexels-photo-2148768.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Juliet Princess", country: "Кения", h1: "60", h2: "70", price: 233, stock: "Ограничено", badge: "Новинка", pack: "20 шт / пачка", photo: "https://images.pexels.com/photos/2148761/pexels-photo-2148761.jpeg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Daria", country: "Эквадор", h1: "50", h2: "60", price: 221, stock: "В наличии", badge: "Базовый ассортимент", pack: "25 шт / пачка", photo: "https://images.pexels.com/photos/36753/flower-purple-lical-blosso.jpg?auto=compress&cs=tinysrgb&w=1200" },
+      { name: "Rose Tropical Amazon", country: "Кения", h1: "42", h2: "52", price: 207, stock: "В наличии", badge: "Сезон", pack: "30 шт / пачка", photo: "https://images.pexels.com/photos/736230/pexels-photo-736230.jpeg?auto=compress&cs=tinysrgb&w=1200" }
+    ];
+
+    const catalogGrid = document.getElementById("catalogGrid");
+    catalogGrid.innerHTML = products.map((p) => `
+      <article class="catalog-card" data-card>
+        <div class="photo-wrap">
+          <img class="photo" src="${p.photo}" alt="${p.name}" />
+          <span class="photo-badge">${p.badge}</span>
+        </div>
+        <div class="card-content">
+          <div class="tags">
+            <span class="tag">Розы</span>
+            <span class="tag">${p.country}</span>
+            <span class="tag">Высота: ${p.h1}</span>
+            <span class="tag">Высота: ${p.h2}</span>
+          </div>
+          <h3 class="title">${p.name}</h3>
+          <p class="meta">Packing: ${p.pack}</p>
+          <div class="price-row">
+            <span class="price">${p.price} ₽ / шт</span>
+            <span class="meta">${p.stock}</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-light card-btn add-to-cart focusable" type="button">Добавить</button>
+            <button class="btn card-btn focusable" type="button">Подробнее</button>
+          </div>
+          <div class="qty" data-qty>
+            <button class="qty-btn focusable" type="button" data-dec>-</button>
+            <div class="qty-value" data-value>1</div>
+            <button class="qty-btn focusable" type="button" data-inc>+</button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    const photos = Array.from(document.querySelectorAll(".photo"));
+    for (const photo of photos) {
+      photo.addEventListener("error", () => {
+        photo.style.display = "none";
+      });
+    }
+
+    const cards = Array.from(document.querySelectorAll("[data-card]"));
+    for (const card of cards) {
+      const addBtn = card.querySelector(".add-to-cart");
+      const qty = card.querySelector("[data-qty]");
+      const valueNode = card.querySelector("[data-value]");
+      const inc = card.querySelector("[data-inc]");
+      const dec = card.querySelector("[data-dec]");
+      let value = 1;
+      let closeTimer = null;
+
+      function renderValue() {
+        valueNode.textContent = String(value);
+      }
+
+      function closeQtyPanel() {
+        qty.classList.remove("is-open");
+        value = 1;
+        renderValue();
+        if (closeTimer) {
+          clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+      }
+
+      function scheduleAutoClose() {
+        if (closeTimer) clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+          closeQtyPanel();
+        }, 2200);
+      }
+
+      addBtn.addEventListener("click", () => {
+        qty.classList.add("is-open");
+        value = 1;
+        renderValue();
+        scheduleAutoClose();
+      });
+
+      inc.addEventListener("click", () => {
+        value += 1;
+        renderValue();
+        scheduleAutoClose();
+      });
+
+      dec.addEventListener("click", () => {
+        if (value <= 1) {
+          closeQtyPanel();
+          return;
+        }
+        value -= 1;
+        renderValue();
+        scheduleAutoClose();
+      });
+    }
+
+    const contentLayout = document.getElementById("contentLayout");
+    const openFilters = document.getElementById("openFilters");
+    const closeFilters = document.getElementById("closeFilters");
+    const applyFilters = document.getElementById("applyFilters");
+
+    function setFiltersOpen(open) {
+      contentLayout.classList.toggle("is-open", open);
+    }
+
+    function syncFiltersLayout() {
+      const isDesktop = window.matchMedia("(min-width: 981px)").matches;
+      setFiltersOpen(isDesktop || filtersOpen);
+    }
+
+    let filtersOpen = false;
+    openFilters.addEventListener("click", () => {
+      filtersOpen = !filtersOpen;
+      setFiltersOpen(filtersOpen);
+    });
+
+    closeFilters.addEventListener("click", () => {
+      filtersOpen = false;
+      setFiltersOpen(false);
+    });
+
+    applyFilters.addEventListener("click", () => {
+      filtersOpen = false;
+      setFiltersOpen(false);
+    });
+
+    window.addEventListener("resize", syncFiltersLayout);
+    syncFiltersLayout();
+
+    const toggleRole = document.getElementById("toggleRole");
+    const guestNote = document.getElementById("guestNote");
+    let isGuest = true;
+
+    toggleRole.addEventListener("click", (event) => {
+      event.preventDefault();
+      isGuest = !isGuest;
+      toggleRole.textContent = isGuest ? "Режим: Guest" : "Режим: Auth";
+      guestNote.style.display = isGuest ? "grid" : "none";
+    });
+  </script>
+</body>
+</html>

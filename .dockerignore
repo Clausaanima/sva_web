@@ -1,0 +1,11 @@
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.next
+**/node_modules
+**/.env
+**/.env.local
+**/.env.staging
+.git
+.cursor
+agent-transcripts

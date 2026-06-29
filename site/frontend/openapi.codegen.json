@@ -1,0 +1,6 @@
+{
+  "$comment": "development-plan 4.2 — source of truth for npm run generate:api",
+  "input": "../../documentation/05_appendix/openapi_sva_v1.yaml",
+  "output": "./src/lib/api/generated/schema.d.ts",
+  "tool": "openapi-typescript"
+}

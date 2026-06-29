@@ -1,0 +1,109 @@
+# SVA Web staging stack (phase 8.1): PostgreSQL + Redis + API + Next.js frontend.
+#
+# 1С и файловые очереди — вне этого compose (отдельный хост / VPN).
+#
+# Первый запуск:
+#   cp .env.staging.example .env.staging
+#   docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
+#
+# Проверка:
+#   powershell -File scripts/staging-health.ps1
+#   powershell -File site/backend/scripts/staging_smoke_api.ps1
+#
+# URLs: frontend http://localhost:3000 · API http://localhost:8000 · login demo / SvaDemo_2026!
+
+name: sva-staging
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-staging_postgres}
+      POSTGRES_DB: sva
+    ports:
+      - "${STAGING_PG_PORT:-5432}:5432"
+    volumes:
+      - sva_staging_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sva"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${STAGING_REDIS_PORT:-6379}:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: site/backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-staging_postgres}@postgres:5432/sva
+      SVA_API_PASSWORD: ${SVA_API_PASSWORD:-SvaApi_Staging_2026!}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-staging-jwt-secret-min-32-chars-long!!}
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      SITE_PUBLIC_URL: http://localhost:3000
+      REDIS_URL: redis://redis:6379/0
+      DEBUG: "false"
+    ports:
+      - "${STAGING_API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  web:
+    build:
+      context: .
+      dockerfile: site/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${STAGING_API_PORT:-8000}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SVA_API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: http://localhost:${STAGING_API_PORT:-8000}
+    ports:
+      - "${STAGING_WEB_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+
+volumes:
+  sva_staging_pg:

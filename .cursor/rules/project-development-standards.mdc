@@ -1,0 +1,38 @@
+---
+description: Стандарты структуры репозитория, contract-first API и слоёв кода SVA Web
+alwaysApply: true
+---
+
+# Стандарты разработки SVA Web
+
+Полный документ: `documentation/04_operations/13_development_standards.md` · Точка входа: `AGENTS.md`.
+
+## Структура
+
+- Код приложения только в `site/frontend/` и `site/backend/`.
+- Контракт API: `documentation/05_appendix/openapi_sva_v1.yaml` (источник истины).
+- План: `development-plan/` (шаги 👤 — `development-plan-owner-gates.mdc`).
+
+## Изменения API
+
+1. OpenAPI → `app/api/v1/` → `site/frontend`: `npm run generate:api`.
+2. Ошибки — envelope с `error_code`, `request_id` (как в существующих handlers).
+3. Не ломать префикс `/api/v1`.
+
+## Слои
+
+- **Backend:** router → service → repository; SQL только в repositories.
+- **Frontend:** страницы в `app/`, логика в `components/features/` и `lib/`; HTTP через `lib/api/client.ts`.
+
+## Качество
+
+- Минимальный diff; без лишних абстракций и тестов «ради тестов».
+- UI-тексты на русском (сорта/бренды — как в каталоге).
+- После правок в `site/**` — перезапуск dev (`restart-dev-after-site-changes.mdc`).
+
+## Quality gates
+
+- CI: `.github/workflows/ci.yml` (validate / integration / frontend).
+- Backend: `ruff check app`, `pytest` (unit: `SVA_SKIP_INTEGRATION=1`).
+- Frontend: `npm run lint`, `npm run test` (Vitest).
+- План внедрения: `documentation/planning/quality_gates_implementation_plan.md`.

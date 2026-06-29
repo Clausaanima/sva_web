@@ -1,0 +1,30 @@
+# OS / editor
+Thumbs.db
+.DS_Store
+~$*
+*.swp
+
+# Dependencies (site)
+node_modules/
+site/frontend/.next/
+site/frontend/out/
+.dart_tool/
+build/
+__pycache__/
+.venv/
+*.pyc
+
+# Env secrets
+.env
+.env.*
+
+# Heavy design sources (kept in project/archive locally)
+project/archive/design-source/*.ai
+
+# Local DB backups (use scripts/backup-sva-db.ps1)
+project/database/backups/*.dump
+project/database/backups/*.sql
+project/database/backups/*.zip
+project/database/backups/*.manifest.json
+!project/database/backups/.gitkeep
+!project/database/backups/README.md

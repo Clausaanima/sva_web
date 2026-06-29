@@ -1,0 +1,407 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./fonts.css";
+@import "./async-states.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* SVA Flora — documentation/07_style_guide/style-guide.md + catalog-page.html */
+:root {
+  --stroke: 0.75px;
+  --stroke-thin: 0.5px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --accent-green: #8cc63f;
+  --accent-magenta: #8c1e62;
+  --accent-pink: #edabd1;
+  --scrollbar-size: 0.6rem;
+  --font-ui: "Geist", "Inter", "Segoe UI", Arial, sans-serif;
+  --font-accent: "Circe", "Geist", "Inter", "Segoe UI", Arial, sans-serif;
+  --radius: 12px;
+
+  /* Светлая тема (html без .dark) */
+  --background: #ffffff;
+  --foreground: #000000;
+  --surface: #f5f5f5;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: var(--accent-green);
+  --primary-foreground: #000000;
+  --secondary: #eeeeee;
+  --secondary-foreground: #000000;
+  --muted: #808080;
+  --muted-foreground: #666666;
+  --accent: var(--accent-magenta);
+  --accent-foreground: #000000;
+  --destructive: #c53030;
+  --border: #cccccc;
+  --input: #e5e5e5;
+  --ring: var(--accent-green);
+  --chart-1: var(--accent-green);
+  --chart-2: var(--accent-magenta);
+  --chart-3: var(--accent-pink);
+  --chart-4: #808080;
+  --chart-5: #000000;
+  --sidebar: #f5f5f5;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: var(--accent-green);
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #eeeeee;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: #cccccc;
+  --sidebar-ring: var(--accent-green);
+  --scrollbar-track: #f0f0f0;
+  --scrollbar-thumb: #b3b3b3;
+  --scrollbar-thumb-hover: #808080;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-accent);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Тёмная тема (html.dark) — WCAG AA: #fff on #000, #8cc63f on #000 */
+.dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --surface: #111111;
+  --card: #111111;
+  --card-foreground: #ffffff;
+  --popover: #111111;
+  --popover-foreground: #ffffff;
+  --primary: var(--accent-green);
+  --primary-foreground: #000000;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #ffffff;
+  --muted: #808080;
+  --muted-foreground: #999999;
+  --accent: var(--accent-magenta);
+  --accent-foreground: #ffffff;
+  --destructive: #c53030;
+  --border: #808080;
+  --input: #333333;
+  --ring: var(--accent-green);
+  --chart-1: var(--accent-green);
+  --chart-2: var(--accent-magenta);
+  --chart-3: var(--accent-pink);
+  --chart-4: #808080;
+  --chart-5: #ffffff;
+  --sidebar: #111111;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: var(--accent-green);
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #808080;
+  --sidebar-ring: var(--accent-green);
+  --scrollbar-track: #0d0d0d;
+  --scrollbar-thumb: #5f5f5f;
+  --scrollbar-thumb-hover: #8a8a8a;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-ui);
+    margin: 0;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* §2.3.0.1 — catalog filter panel + page scroll */
+body,
+.sva-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+body::-webkit-scrollbar,
+.sva-scrollbar::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+body::-webkit-scrollbar-track,
+.sva-scrollbar::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 999px;
+}
+
+body::-webkit-scrollbar-thumb,
+.sva-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid var(--scrollbar-track);
+}
+
+body::-webkit-scrollbar-thumb:hover,
+.sva-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Каталог / фильтры — акцент SVA */
+.sva-scrollbar--catalog {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent-green) 55%, var(--scrollbar-thumb))
+    var(--scrollbar-track);
+}
+
+.sva-scrollbar--catalog::-webkit-scrollbar {
+  width: 0.45rem;
+  height: 0.45rem;
+}
+
+.sva-scrollbar--catalog::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 999px;
+  margin: 2px;
+}
+
+.sva-scrollbar--catalog::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-green) 90%, #fff),
+    color-mix(in srgb, var(--accent-magenta) 70%, var(--accent-green))
+  );
+  border-radius: 999px;
+  border: 2px solid var(--scrollbar-track);
+}
+
+.sva-scrollbar--catalog::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-green);
+}
+
+/* Catalog PLP */
+.catalog-grid-viewport,
+.catalog-album-shell {
+  --catalog-gap: 0.75rem;
+  --catalog-chrome: 13.5rem;
+  --catalog-viewport-h: min(44rem, calc(100dvh - var(--catalog-chrome)));
+}
+
+/* Сетка: все позиции, прокрутка внутри зоны */
+.catalog-grid-viewport {
+  --catalog-cols: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--catalog-cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(17.5rem, auto);
+  gap: var(--catalog-gap);
+  align-content: start;
+  max-height: var(--catalog-viewport-h);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+
+@media (min-width: 640px) {
+  .catalog-grid-viewport {
+    --catalog-cols: 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .catalog-grid-viewport {
+    --catalog-cols: 4;
+    --catalog-chrome: 11rem;
+  }
+}
+
+/* Альбом: 3 карточки в ряд; на узком экране — горизонтальная прокрутка (без обрезки) */
+.catalog-album-shell {
+  max-height: var(--catalog-viewport-h);
+  min-height: 22rem;
+}
+
+.catalog-album-track {
+  display: grid;
+  height: 100%;
+  min-height: 20rem;
+  gap: var(--catalog-gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  padding-bottom: 2px;
+}
+
+.catalog-album-slide {
+  height: 100%;
+  min-height: 0;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1023px) {
+  .catalog-album-track {
+    grid-template-columns: repeat(3, minmax(14rem, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .catalog-album-track {
+    grid-template-columns: repeat(3, minmax(82%, 1fr));
+  }
+}
+
+.catalog-card--grid {
+  min-height: 17.5rem;
+}
+
+.catalog-card--grid .photo-wrap {
+  flex: 7 1 0%;
+  min-height: 0;
+}
+
+.catalog-card .photo-wrap img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.catalog-card--grid .card-content {
+  flex: 3 1 0%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.catalog-card--album {
+  min-height: 18rem;
+  max-height: calc(var(--catalog-viewport-h) - 0.5rem);
+}
+
+.catalog-card--album .photo-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 7rem;
+  max-height: min(20rem, 36dvh);
+  aspect-ratio: 4 / 5;
+}
+
+.catalog-card--album .card-content {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+.catalog-album-nav {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-color: color-mix(in srgb, var(--accent-green) 65%, var(--border-muted));
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.catalog-album-nav:hover:not(:disabled) {
+  border-color: var(--accent-green);
+  background: color-mix(in srgb, var(--accent-green) 12%, var(--surface));
+}
+
+.catalog-album-nav:disabled {
+  opacity: 0.35;
+}
+
+/* Legal documents (/privacy, /cookie, …) */
+.legal-prose .legal-h2 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.legal-prose .legal-h3 {
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.legal-prose .legal-callout {
+  border-left: 3px solid var(--accent-green);
+  padding-left: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.legal-prose .legal-list {
+  margin: 0.5rem 0 0.75rem 1.1rem;
+  list-style: disc;
+}
+
+.legal-table-wrap {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.legal-table th,
+.legal-table td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal-table th {
+  background: var(--surface);
+  color: var(--foreground);
+  font-weight: 500;
+}

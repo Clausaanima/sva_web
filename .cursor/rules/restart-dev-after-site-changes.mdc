@@ -1,0 +1,23 @@
+---
+description: Restart local dev services after frontend/backend site changes
+globs:
+  - site/frontend/**
+  - site/backend/**
+  - documentation/05_appendix/openapi_sva_v1.yaml
+alwaysApply: false
+---
+
+# Перезапуск dev после изменений сайта
+
+После правок в `site/frontend/`, `site/backend/` или OpenAPI, влияющих на runtime:
+
+1. Выполни перезапуск **сам**, без запроса пользователя:
+   ```powershell
+   cd C:\webSva
+   .\scripts\dev-restart.ps1
+   ```
+2. Подожди готовности (~10–15 с): frontend `Ready`, backend `/health` → 200.
+3. Не удаляй `.next`, пока dev запущен; скрипт останавливает процесс на :3000 перед очисткой.
+
+Если менялся только backend — допустимо `.\scripts\dev-restart.ps1 -Frontend:$false -Backend`.
+Если только статика/docs без `site/` — перезапуск не нужен.

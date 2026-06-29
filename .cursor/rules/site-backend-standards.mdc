@@ -1,0 +1,20 @@
+---
+description: FastAPI backend — слои, именование, тесты, миграции
+globs: site/backend/**/*
+alwaysApply: false
+---
+
+# Backend (`site/backend`)
+
+Детали: `documentation/04_operations/13_development_standards.md` §3.
+
+- **Роутеры:** `app/api/v1/<domain>.py`, регистрация в `router.py`.
+- **Логика:** `app/services/`; **SQL:** `app/repositories/`; **модели API:** `app/schemas/`.
+- **Исключения:** `ApiException` + единый JSON-envelope.
+- **Импорты:** `from app....` (без относительных обходов пакета).
+- **Миграции:** Alembic в `alembic/versions/`; не править production-схему только SQL в `project/`.
+- **Поиск/фильтры каталога:** нормализация имён — `app/services/catalog_search.py`.
+- **Конфиг:** `app/core/config.py` + `.env`; секреты не в коде.
+- **Тесты:** новый эндпоинт → `app/tests/test_<domain>.py`; запуск: `pytest app/tests`.
+- После изменения OpenAPI — сверка с `test_health` / контрактными тестами.
+- **Python-антипаттерны:** см. `13_development_standards.md` §3.5 — без mutable defaults, без голого `except`, `datetime.now(UTC)`, в `async` не блокировать loop (`httpx` + `asyncio.to_thread` для файлов); Redis BYPASS только с `logger.debug(..., exc_info=True)`.

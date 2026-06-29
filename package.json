@@ -1,0 +1,17 @@
+{
+  "name": "sva-web",
+  "private": true,
+  "description": "SVA Web monorepo — npm scripts delegate to site/frontend and site/backend",
+  "scripts": {
+    "dev": "npm run dev --prefix site/frontend",
+    "dev:restart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-restart.ps1",
+    "dev:frontend": "npm run dev --prefix site/frontend",
+    "build:frontend": "npm run build --prefix site/frontend",
+    "install:frontend": "npm install --prefix site/frontend",
+    "lint:frontend": "npm run lint --prefix site/frontend",
+    "test:frontend": "npm run test --prefix site/frontend",
+    "lint:backend": "cd site/backend && python -m ruff check app",
+    "test:backend": "cd site/backend && python -m pytest app/tests -q",
+    "test:backend:unit": "cd site/backend && python -m pytest app/tests/test_catalog_search.py -q"
+  }
+}

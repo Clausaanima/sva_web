@@ -1,0 +1,904 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcssch="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.17">
+	<Title>
+		<v8:item>
+			<v8:lang>ru</v8:lang>
+			<v8:content>Синхронизация с PostgreSQL</v8:content>
+		</v8:item>
+	</Title>
+	<AutoTitle>false</AutoTitle>
+	<AutoCommandBar name="ФормаКоманднаяПанель" id="-1">
+		<HorizontalAlign>Right</HorizontalAlign>
+		<Autofill>false</Autofill>
+	</AutoCommandBar>
+	<Events>
+		<Event name="OnCreateAtServer">ПриСозданииНаСервере</Event>
+	</Events>
+	<ChildItems>
+		<Pages name="Страницы" id="1">
+			<PagesRepresentation>TabsOnTop</PagesRepresentation>
+			<ExtendedTooltip name="СтраницыРасширеннаяПодсказка" id="2"/>
+			<ChildItems>
+				<Page name="СтраницаНастройки" id="3">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Настройки</v8:content>
+						</v8:item>
+					</Title>
+					<ExtendedTooltip name="СтраницаНастройкиРасширеннаяПодсказка" id="4"/>
+					<ChildItems>
+						<UsualGroup name="ГруппаПапок" id="5">
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Каталоги обмена</v8:content>
+								</v8:item>
+							</Title>
+							<Group>Vertical</Group>
+							<ExtendedTooltip name="ГруппаПапокРасширеннаяПодсказка" id="6"/>
+							<ChildItems>
+								<InputField name="ПапкаOutgoing" id="7">
+									<DataPath>ПапкаOutgoing</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Папка outgoing</v8:content>
+										</v8:item>
+									</Title>
+									<InputHint>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Выберите каталог для входящих заказов из PostgreSQL</v8:content>
+										</v8:item>
+									</InputHint>
+									<ContextMenu name="ПапкаOutgoingКонтекстноеМеню" id="8"/>
+									<ExtendedTooltip name="ПапкаOutgoingРасширеннаяПодсказка" id="9"/>
+									<Events>
+										<Event name="StartChoice">ПапкаOutgoingНачалоВыбора</Event>
+									</Events>
+								</InputField>
+								<InputField name="ПапкаIncoming" id="10">
+									<DataPath>ПапкаIncoming</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Папка incoming</v8:content>
+										</v8:item>
+									</Title>
+									<InputHint>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Каталог ответов из 1С во внешний контур</v8:content>
+										</v8:item>
+									</InputHint>
+									<ContextMenu name="ПапкаIncomingКонтекстноеМеню" id="11"/>
+									<ExtendedTooltip name="ПапкаIncomingРасширеннаяПодсказка" id="12"/>
+									<Events>
+										<Event name="StartChoice">ПапкаIncomingНачалоВыбора</Event>
+									</Events>
+								</InputField>
+								<InputField name="ПапкаProcessed" id="13">
+									<DataPath>ПапкаProcessed</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Папка processed</v8:content>
+										</v8:item>
+									</Title>
+									<InputHint>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Каталог успешно обработанных файлов</v8:content>
+										</v8:item>
+									</InputHint>
+									<ContextMenu name="ПапкаProcessedКонтекстноеМеню" id="14"/>
+									<ExtendedTooltip name="ПапкаProcessedРасширеннаяПодсказка" id="15"/>
+									<Events>
+										<Event name="StartChoice">ПапкаProcessedНачалоВыбора</Event>
+									</Events>
+								</InputField>
+								<InputField name="ПапкаError" id="16">
+									<DataPath>ПапкаError</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Папка error</v8:content>
+										</v8:item>
+									</Title>
+									<InputHint>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Каталог файлов с ошибками обработки</v8:content>
+										</v8:item>
+									</InputHint>
+									<ContextMenu name="ПапкаErrorКонтекстноеМеню" id="17"/>
+									<ExtendedTooltip name="ПапкаErrorРасширеннаяПодсказка" id="18"/>
+									<Events>
+										<Event name="StartChoice">ПапкаErrorНачалоВыбора</Event>
+									</Events>
+								</InputField>
+								<InputField name="ПапкаToPostgreSQL" id="19">
+									<DataPath>ПапкаToPostgreSQL</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Папка to_postgresql</v8:content>
+										</v8:item>
+									</Title>
+									<InputHint>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Каталог выгрузок номенклатуры/цен/остатков</v8:content>
+										</v8:item>
+									</InputHint>
+									<ContextMenu name="ПапкаToPostgreSQLКонтекстноеМеню" id="20"/>
+									<ExtendedTooltip name="ПапкаToPostgreSQLРасширеннаяПодсказка" id="21"/>
+									<Events>
+										<Event name="StartChoice">ПапкаToPostgreSQLНачалоВыбора</Event>
+									</Events>
+								</InputField>
+							</ChildItems>
+						</UsualGroup>
+						<UsualGroup name="ГруппаAPI" id="22">
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>API</v8:content>
+								</v8:item>
+							</Title>
+							<Group>Vertical</Group>
+							<ExtendedTooltip name="ГруппаAPIРасширеннаяПодсказка" id="23"/>
+							<ChildItems>
+								<InputField name="ApiURL" id="24">
+									<DataPath>ApiURL</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>API URL</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ApiURLКонтекстноеМеню" id="25"/>
+									<ExtendedTooltip name="ApiURLРасширеннаяПодсказка" id="26"/>
+								</InputField>
+								<InputField name="ApiToken" id="27">
+									<DataPath>ApiToken</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>API Token</v8:content>
+										</v8:item>
+									</Title>
+									<PasswordMode>true</PasswordMode>
+									<ContextMenu name="ApiTokenКонтекстноеМеню" id="28"/>
+									<ExtendedTooltip name="ApiTokenРасширеннаяПодсказка" id="29"/>
+								</InputField>
+								<InputField name="ApiTimeoutСек" id="30">
+									<DataPath>ApiTimeoutСек</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Таймаут API (сек)</v8:content>
+										</v8:item>
+									</Title>
+									<SpinButton>true</SpinButton>
+									<ContextMenu name="ApiTimeoutСекКонтекстноеМеню" id="31"/>
+									<ExtendedTooltip name="ApiTimeoutСекРасширеннаяПодсказка" id="32"/>
+								</InputField>
+								<InputField name="ApiМаксимумПопыток" id="33">
+									<DataPath>ApiМаксимумПопыток</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Макс. попыток</v8:content>
+										</v8:item>
+									</Title>
+									<SpinButton>true</SpinButton>
+									<ContextMenu name="ApiМаксимумПопытокКонтекстноеМеню" id="34"/>
+									<ExtendedTooltip name="ApiМаксимумПопытокРасширеннаяПодсказка" id="35"/>
+								</InputField>
+							</ChildItems>
+						</UsualGroup>
+						<UsualGroup name="ГруппаСсылкиПоУмолчанию" id="36">
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Значения по умолчанию</v8:content>
+								</v8:item>
+							</Title>
+							<Group>Vertical</Group>
+							<ExtendedTooltip name="ГруппаСсылкиПоУмолчаниюРасширеннаяПодсказка" id="37"/>
+							<ChildItems>
+								<InputField name="ОрганизацияСсылка" id="38">
+									<DataPath>ОрганизацияСсылка</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Организация по умолчанию</v8:content>
+										</v8:item>
+									</Title>
+									<ClearButton>true</ClearButton>
+									<ContextMenu name="ОрганизацияСсылкаКонтекстноеМеню" id="39"/>
+									<ExtendedTooltip name="ОрганизацияСсылкаРасширеннаяПодсказка" id="40"/>
+								</InputField>
+								<InputField name="СкладСсылка" id="41">
+									<DataPath>СкладСсылка</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Склад (структурная единица) по умолчанию</v8:content>
+										</v8:item>
+									</Title>
+									<ClearButton>true</ClearButton>
+									<ContextMenu name="СкладСсылкаКонтекстноеМеню" id="42"/>
+									<ExtendedTooltip name="СкладСсылкаРасширеннаяПодсказка" id="43"/>
+								</InputField>
+							</ChildItems>
+						</UsualGroup>
+					</ChildItems>
+				</Page>
+				<Page name="СтраницаСинхронизация" id="44">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Синхронизация</v8:content>
+						</v8:item>
+					</Title>
+					<ExtendedTooltip name="СтраницаСинхронизацияРасширеннаяПодсказка" id="45"/>
+					<ChildItems>
+						<UsualGroup name="ГруппаКоманд" id="46">
+							<Group>Horizontal</Group>
+							<ExtendedTooltip name="ГруппаКомандРасширеннаяПодсказка" id="47"/>
+							<ChildItems>
+								<Button name="СохранитьНастройки" id="48">
+									<CommandName>Form.Command.СохранитьНастройкиКоманда</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Сохранить настройки</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="СохранитьНастройкиРасширеннаяПодсказка" id="49"/>
+								</Button>
+								<Button name="ПроверитьAPI" id="50">
+									<CommandName>Form.Command.ПроверитьПодключениеAPIКоманда</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Проверить API</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="ПроверитьAPIРасширеннаяПодсказка" id="51"/>
+								</Button>
+								<Button name="СоздатьТестовыйЗаказ" id="52">
+									<CommandName>Form.Command.СоздатьТестовыйЗаказКоманда</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Создать тестовый заказ</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="СоздатьТестовыйЗаказРасширеннаяПодсказка" id="53"/>
+								</Button>
+								<Button name="ЗапуститьПолную" id="54">
+									<CommandName>Form.Command.ЗапуститьПолнуюСинхронизацию</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Полная синхронизация</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="ЗапуститьПолнуюРасширеннаяПодсказка" id="55"/>
+								</Button>
+								<Button name="ЗапуститьДельту" id="56">
+									<CommandName>Form.Command.ЗапуститьДельтуЦенИОстатков</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Дельта цен/остатков</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="ЗапуститьДельтуРасширеннаяПодсказка" id="57"/>
+								</Button>
+								<Button name="ЗагрузитьЗаказы" id="58">
+									<CommandName>Form.Command.ОбработатьВходящуюОчередь</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Загрузить заказы</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="ЗагрузитьЗаказыРасширеннаяПодсказка" id="59"/>
+								</Button>
+								<Button name="ОбновитьСтатус" id="60">
+									<CommandName>Form.Command.ОбновитьСостояниеКоманда</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Обновить статус</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="ОбновитьСтатусРасширеннаяПодсказка" id="61"/>
+								</Button>
+							</ChildItems>
+						</UsualGroup>
+						<InputField name="СтатусПоследнегоЗапуска" id="62">
+							<DataPath>СтатусПоследнегоЗапуска</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Состояние последнего запуска</v8:content>
+								</v8:item>
+							</Title>
+							<ReadOnly>true</ReadOnly>
+							<MultiLine>true</MultiLine>
+							<Height>4</Height>
+							<ContextMenu name="СтатусПоследнегоЗапускаКонтекстноеМеню" id="63"/>
+							<ExtendedTooltip name="СтатусПоследнегоЗапускаРасширеннаяПодсказка" id="64"/>
+						</InputField>
+					</ChildItems>
+				</Page>
+				<Page name="СтраницаЛогиВыгрузки" id="65">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Логи выгрузки</v8:content>
+						</v8:item>
+					</Title>
+					<ExtendedTooltip name="СтраницаЛогиВыгрузкиРасширеннаяПодсказка" id="66"/>
+					<ChildItems>
+						<Button name="ОбновитьЛогиВыгрузки" id="67">
+							<CommandName>Form.Command.ОбновитьЛогиКоманда</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Обновить логи</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ОбновитьЛогиВыгрузкиРасширеннаяПодсказка" id="68"/>
+						</Button>
+						<Table name="ТаблицаЛогиВыгрузки" id="69">
+							<DataPath>ЛогиВыгрузки</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Последние выгрузки (1С -&gt; PostgreSQL)</v8:content>
+								</v8:item>
+							</Title>
+							<HeightInTableRows>12</HeightInTableRows>
+							<ReadOnly>true</ReadOnly>
+							<ContextMenu name="ТаблицаЛогиВыгрузкиКонтекстноеМеню" id="70"/>
+							<AutoCommandBar name="ТаблицаЛогиВыгрузкиКоманднаяПанель" id="71"/>
+							<SearchStringAddition name="ТаблицаЛогиВыгрузкиСтрокаПоиска" id="72"/>
+							<ViewStatusAddition name="ТаблицаЛогиВыгрузкиСостояниеПросмотра" id="73"/>
+							<SearchControlAddition name="ТаблицаЛогиВыгрузкиУправлениеПоиском" id="74"/>
+							<ChildItems>
+								<InputField name="ВыгрузкаДата" id="75">
+									<DataPath>ЛогиВыгрузки.ДатаВремя</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Дата/время</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ВыгрузкаДатаКонтекстноеМеню" id="76"/>
+									<ExtendedTooltip name="ВыгрузкаДатаРасширеннаяПодсказка" id="77"/>
+								</InputField>
+								<InputField name="ВыгрузкаФайл" id="78">
+									<DataPath>ЛогиВыгрузки.Файл</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Файл</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ВыгрузкаФайлКонтекстноеМеню" id="79"/>
+									<ExtendedTooltip name="ВыгрузкаФайлРасширеннаяПодсказка" id="80"/>
+								</InputField>
+								<InputField name="ВыгрузкаСтатус" id="81">
+									<DataPath>ЛогиВыгрузки.Статус</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Статус</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ВыгрузкаСтатусКонтекстноеМеню" id="82"/>
+									<ExtendedTooltip name="ВыгрузкаСтатусРасширеннаяПодсказка" id="83"/>
+								</InputField>
+								<InputField name="ВыгрузкаСообщение" id="84">
+									<DataPath>ЛогиВыгрузки.Сообщение</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Сообщение</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ВыгрузкаСообщениеКонтекстноеМеню" id="85"/>
+									<ExtendedTooltip name="ВыгрузкаСообщениеРасширеннаяПодсказка" id="86"/>
+								</InputField>
+							</ChildItems>
+						</Table>
+					</ChildItems>
+				</Page>
+				<Page name="СтраницаЛогиЗагрузки" id="87">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Логи загрузки</v8:content>
+						</v8:item>
+					</Title>
+					<ExtendedTooltip name="СтраницаЛогиЗагрузкиРасширеннаяПодсказка" id="88"/>
+					<ChildItems>
+						<Button name="ОбновитьЛогиЗагрузки" id="89">
+							<CommandName>Form.Command.ОбновитьЛогиКоманда</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Обновить логи</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ОбновитьЛогиЗагрузкиРасширеннаяПодсказка" id="90"/>
+						</Button>
+						<Table name="ТаблицаЛогиЗагрузки" id="91">
+							<DataPath>ЛогиЗагрузки</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Последние загрузки (PostgreSQL -&gt; 1С)</v8:content>
+								</v8:item>
+							</Title>
+							<HeightInTableRows>12</HeightInTableRows>
+							<ReadOnly>true</ReadOnly>
+							<ContextMenu name="ТаблицаЛогиЗагрузкиКонтекстноеМеню" id="92"/>
+							<AutoCommandBar name="ТаблицаЛогиЗагрузкиКоманднаяПанель" id="93"/>
+							<SearchStringAddition name="ТаблицаЛогиЗагрузкиСтрокаПоиска" id="94"/>
+							<ViewStatusAddition name="ТаблицаЛогиЗагрузкиСостояниеПросмотра" id="95"/>
+							<SearchControlAddition name="ТаблицаЛогиЗагрузкиУправлениеПоиском" id="96"/>
+							<ChildItems>
+								<InputField name="ЗагрузкаДата" id="97">
+									<DataPath>ЛогиЗагрузки.ДатаВремя</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Дата/время</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагрузкаДатаКонтекстноеМеню" id="98"/>
+									<ExtendedTooltip name="ЗагрузкаДатаРасширеннаяПодсказка" id="99"/>
+								</InputField>
+								<InputField name="ЗагрузкаФайл" id="100">
+									<DataPath>ЛогиЗагрузки.Файл</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Файл</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагрузкаФайлКонтекстноеМеню" id="101"/>
+									<ExtendedTooltip name="ЗагрузкаФайлРасширеннаяПодсказка" id="102"/>
+								</InputField>
+								<InputField name="ЗагрузкаСтатус" id="103">
+									<DataPath>ЛогиЗагрузки.Статус</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Статус</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагрузкаСтатусКонтекстноеМеню" id="104"/>
+									<ExtendedTooltip name="ЗагрузкаСтатусРасширеннаяПодсказка" id="105"/>
+								</InputField>
+								<InputField name="ЗагрузкаСообщение" id="106">
+									<DataPath>ЛогиЗагрузки.Сообщение</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Сообщение</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагрузкаСообщениеКонтекстноеМеню" id="107"/>
+									<ExtendedTooltip name="ЗагрузкаСообщениеРасширеннаяПодсказка" id="108"/>
+								</InputField>
+							</ChildItems>
+						</Table>
+						<Button name="ОткрытьЗаказ" id="142">
+							<CommandName>Form.Command.ОткрытьЗаказКоманда</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Открыть выбранный заказ</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ОткрытьЗаказРасширеннаяПодсказка" id="143"/>
+						</Button>
+						<Table name="ТаблицаЗагруженныеЗаказы" id="144">
+							<DataPath>ЗагруженныеЗаказы</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Загруженные заказы</v8:content>
+								</v8:item>
+							</Title>
+							<HeightInTableRows>10</HeightInTableRows>
+							<ReadOnly>true</ReadOnly>
+							<ContextMenu name="ТаблицаЗагруженныеЗаказыКонтекстноеМеню" id="145"/>
+							<AutoCommandBar name="ТаблицаЗагруженныеЗаказыКоманднаяПанель" id="146"/>
+							<SearchStringAddition name="ТаблицаЗагруженныеЗаказыСтрокаПоиска" id="147"/>
+							<ViewStatusAddition name="ТаблицаЗагруженныеЗаказыСостояниеПросмотра" id="148"/>
+							<SearchControlAddition name="ТаблицаЗагруженныеЗаказыУправлениеПоиском" id="149"/>
+							<ChildItems>
+								<InputField name="ЗагруженныеЗаказыДата" id="150">
+									<DataPath>ЗагруженныеЗаказы.ДатаВремя</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Дата/время</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагруженныеЗаказыДатаКонтекстноеМеню" id="151"/>
+									<ExtendedTooltip name="ЗагруженныеЗаказыДатаРасширеннаяПодсказка" id="152"/>
+								</InputField>
+								<InputField name="ЗагруженныеЗаказыWebID" id="153">
+									<DataPath>ЗагруженныеЗаказы.WebID</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>ID веб-заказа</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагруженныеЗаказыWebIDКонтекстноеМеню" id="154"/>
+									<ExtendedTooltip name="ЗагруженныеЗаказыWebIDРасширеннаяПодсказка" id="155"/>
+								</InputField>
+								<InputField name="ЗагруженныеЗаказыНомер1С" id="156">
+									<DataPath>ЗагруженныеЗаказы.Номер1С</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Номер 1С</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагруженныеЗаказыНомер1СКонтекстноеМеню" id="157"/>
+									<ExtendedTooltip name="ЗагруженныеЗаказыНомер1СРасширеннаяПодсказка" id="158"/>
+								</InputField>
+								<InputField name="ЗагруженныеЗаказыСтатусWeb" id="159">
+									<DataPath>ЗагруженныеЗаказы.СтатусWeb</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Статус web</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагруженныеЗаказыСтатусWebКонтекстноеМеню" id="160"/>
+									<ExtendedTooltip name="ЗагруженныеЗаказыСтатусWebРасширеннаяПодсказка" id="161"/>
+								</InputField>
+								<InputField name="ЗагруженныеЗаказыКлиент" id="162">
+									<DataPath>ЗагруженныеЗаказы.Клиент</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Клиент</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагруженныеЗаказыКлиентКонтекстноеМеню" id="163"/>
+									<ExtendedTooltip name="ЗагруженныеЗаказыКлиентРасширеннаяПодсказка" id="164"/>
+								</InputField>
+								<InputField name="ЗагруженныеЗаказыСсылка" id="165">
+									<DataPath>ЗагруженныеЗаказы.ЗаказСсылка</DataPath>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Ссылка на заказ</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ЗагруженныеЗаказыСсылкаКонтекстноеМеню" id="166"/>
+									<ExtendedTooltip name="ЗагруженныеЗаказыСсылкаРасширеннаяПодсказка" id="167"/>
+								</InputField>
+							</ChildItems>
+						</Table>
+					</ChildItems>
+				</Page>
+			</ChildItems>
+		</Pages>
+	</ChildItems>
+	<Attributes>
+		<Attribute name="Объект" id="109">
+			<Type>
+				<v8:Type>cfg:ExternalDataProcessorObject.СинхронизацияСPostgreSQL</v8:Type>
+			</Type>
+			<MainAttribute>true</MainAttribute>
+		</Attribute>
+		<Attribute name="ПапкаOutgoing" id="110">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ПапкаIncoming" id="111">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ПапкаProcessed" id="112">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ПапкаError" id="113">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ПапкаToPostgreSQL" id="114">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ApiURL" id="115">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ApiToken" id="116">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ApiTimeoutСек" id="117">
+			<Type>
+				<v8:Type>xs:decimal</v8:Type>
+				<v8:NumberQualifiers>
+					<v8:Digits>10</v8:Digits>
+					<v8:FractionDigits>0</v8:FractionDigits>
+					<v8:AllowedSign>Any</v8:AllowedSign>
+				</v8:NumberQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ApiМаксимумПопыток" id="118">
+			<Type>
+				<v8:Type>xs:decimal</v8:Type>
+				<v8:NumberQualifiers>
+					<v8:Digits>10</v8:Digits>
+					<v8:FractionDigits>0</v8:FractionDigits>
+					<v8:AllowedSign>Any</v8:AllowedSign>
+				</v8:NumberQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ОрганизацияСсылка" id="119">
+			<Type>
+				<v8:Type>cfg:CatalogRef.Организации</v8:Type>
+			</Type>
+		</Attribute>
+		<Attribute name="СкладСсылка" id="120">
+			<Type>
+				<v8:Type>cfg:CatalogRef.СтруктурныеЕдиницы</v8:Type>
+			</Type>
+		</Attribute>
+		<Attribute name="ОрганизацияПоУмолчанию" id="121">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="СкладПоУмолчанию" id="122">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="СтатусПоследнегоЗапуска" id="123">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="ЛогиВыгрузки" id="124">
+			<Type>
+				<v8:Type>v8:ValueTable</v8:Type>
+			</Type>
+			<Columns>
+				<Column name="ДатаВремя" id="125">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>30</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Файл" id="126">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>250</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Статус" id="127">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>30</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Сообщение" id="128">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>0</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+			</Columns>
+		</Attribute>
+		<Attribute name="ЛогиЗагрузки" id="129">
+			<Type>
+				<v8:Type>v8:ValueTable</v8:Type>
+			</Type>
+			<Columns>
+				<Column name="ДатаВремя" id="130">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>30</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Файл" id="131">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>250</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Статус" id="132">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>30</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Сообщение" id="133">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>0</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+			</Columns>
+		</Attribute>
+		<Attribute name="ЗагруженныеЗаказы" id="168">
+			<Type>
+				<v8:Type>v8:ValueTable</v8:Type>
+			</Type>
+			<Columns>
+				<Column name="ДатаВремя" id="169">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>30</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="WebID" id="170">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>100</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Номер1С" id="171">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>30</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="СтатусWeb" id="172">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>30</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="Клиент" id="173">
+					<Type>
+						<v8:Type>xs:string</v8:Type>
+						<v8:StringQualifiers>
+							<v8:Length>200</v8:Length>
+							<v8:AllowedLength>Variable</v8:AllowedLength>
+						</v8:StringQualifiers>
+					</Type>
+				</Column>
+				<Column name="ЗаказСсылка" id="174">
+					<Type>
+						<v8:Type>cfg:DocumentRef.ЗаказПокупателя</v8:Type>
+					</Type>
+				</Column>
+			</Columns>
+		</Attribute>
+	</Attributes>
+	<Commands>
+		<Command name="СохранитьНастройкиКоманда" id="134">
+			<Action>СохранитьНастройкиКоманда</Action>
+		</Command>
+		<Command name="ПроверитьПодключениеAPIКоманда" id="135">
+			<Action>ПроверитьПодключениеAPIКоманда</Action>
+		</Command>
+		<Command name="СоздатьТестовыйЗаказКоманда" id="136">
+			<Action>СоздатьТестовыйЗаказКоманда</Action>
+		</Command>
+		<Command name="ЗапуститьПолнуюСинхронизацию" id="137">
+			<Action>ЗапуститьПолнуюСинхронизацию</Action>
+		</Command>
+		<Command name="ЗапуститьДельтуЦенИОстатков" id="138">
+			<Action>ЗапуститьДельтуЦенИОстатков</Action>
+		</Command>
+		<Command name="ОбработатьВходящуюОчередь" id="139">
+			<Action>ОбработатьВходящуюОчередь</Action>
+		</Command>
+		<Command name="ОбновитьСостояниеКоманда" id="140">
+			<Action>ОбновитьСостояниеКоманда</Action>
+		</Command>
+		<Command name="ОбновитьЛогиКоманда" id="141">
+			<Action>ОбновитьЛогиКоманда</Action>
+		</Command>
+		<Command name="ОткрытьЗаказКоманда" id="175">
+			<Action>ОткрытьЗаказКоманда</Action>
+		</Command>
+	</Commands>
+</Form>

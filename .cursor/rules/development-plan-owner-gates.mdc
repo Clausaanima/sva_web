@@ -1,0 +1,21 @@
+---
+description: На шагах development-plan с меткой 👤 — остановиться и передать проверку владельцу по AGENT-handoff-protocol
+globs: development-plan/**/*
+alwaysApply: true
+---
+
+# Проверка владельцем (development-plan)
+
+При работе по `development-plan/`:
+
+1. Если шаг помечен **👤** в `development-plan/PROGRESS.md` или есть в `development-plan/owner-verification-gates.md`:
+   - Выполни техническую часть из `development-plan/phases/`.
+   - **Не** ставь `[x]` в PROGRESS до ответа пользователя.
+
+2. Отправь блок по шаблону из `development-plan/AGENT-handoff-protocol.md` (что сделано, зачем проверять, что сделать пользователю, ожидаемый результат).
+
+3. Задай все 4 вопроса из протокола (чеклист / расхождения / что исправить / закрыть шаг).
+
+4. После ответа: исправь замечания и при необходимости повтори handoff; только при явном «да» на закрытие — `[x]` в PROGRESS.
+
+Подробные инструкции для пользователя: `development-plan/owner-verification-gates.md`.

@@ -1,0 +1,614 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   version="1.1"
+   id="svg1"
+   width="2560"
+   height="1440"
+   viewBox="0 0 2560 1440"
+   sodipodi:docname="sva.ai"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath270">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-143.0895,-918.50592)"
+         id="path270" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath272">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-185.6055,-953.77493)"
+         id="path272" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath274">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-191.709,-912.69632)"
+         id="path274" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath278">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-319.67476,-918.03662)"
+         id="path278" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath280">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-368.52901,-929.12792)"
+         id="path280" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath282">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-399.16126,-912.69632)"
+         id="path282" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath284">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-547.17601,-918.50592)"
+         id="path284" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath286">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-589.69126,-953.77493)"
+         id="path286" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath288">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-595.79476,-912.69632)"
+         id="path288" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath292">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-723.75977,-918.03662)"
+         id="path292" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath294">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-772.61402,-929.12792)"
+         id="path294" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath296">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-803.24627,-912.69632)"
+         id="path296" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath298">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-1276.6358,-918.50592)"
+         id="path298" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath300">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-1319.1518,-953.77493)"
+         id="path300" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath302">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-1325.2553,-912.69632)"
+         id="path302" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath306">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-1453.2195,-918.03662)"
+         id="path306" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath308">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-1502.0745,-929.12792)"
+         id="path308" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath310">
+      <path
+         d="M 0,1080 H 1920 V 0 H 0 Z"
+         transform="translate(-1532.706,-912.69632)"
+         id="path310" />
+    </clipPath>
+  </defs>
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1">
+    <inkscape:page
+       x="0"
+       y="0"
+       inkscape:label="5"
+       id="page242"
+       width="2560"
+       height="1440"
+       margin="0"
+       bleed="0" />
+  </sodipodi:namedview>
+  <g
+     id="layer-MC0"
+     inkscape:groupmode="layer"
+     inkscape:label="Слой 1"
+     transform="translate(-10320)">
+    <path
+       id="path243"
+       d="M 0,0 H 1920 V 1080 H 0 Z"
+       style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(1.3333333,0,0,-1.3333333,10320,1440)" />
+    <path
+       id="path244"
+       d="M 467.418,307.411 H 92.192 V 974.48 h 375.226 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10320,1440)" />
+    <path
+       id="path245"
+       d="M 1611.087,307.411 H 1235.861 V 974.48 h 375.226 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10320,1440)" />
+    <text
+       id="text245"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,10350.579,58.492133)"><tspan
+         id="tspan245"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:30.9544px;font-family:Geist-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.238176 -2.5382607 -1.1143584 -1.3619936 -1.238176 -1.238176 -1.1143584 -1.3619936 -2.476352 -2.0151315 -2.0398951 -1.54772 -2.5413563 1572.7961 -1.54772 -1.54772 -1.238176 -1.238176 -1.238176"
+         y="0">Экран загрузкиидея 4</tspan></text>
+    <text
+       id="text246"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,12400.993,1268.4257)"><tspan
+         id="tspan246"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:23.6695px;font-family:Geist-Regular;writing-mode:lr-tb;fill:#666666;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.183475 -2.130255 -1.940899 -1.183475 -0.94678003 -0.94678003 -1.183475 -1.183475 -1.183475 -1.656865 -1.8935601 -0.94678003 -0.94678003 -1.183475 -1.183475 -2.130255 -1.940899 -1.609526 -1.891193 -0.94914693 -0.94678003"
+         y="0">можно ввести диджитал-</tspan><tspan
+         id="tspan247"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:23.6695px;font-family:Geist-Regular;writing-mode:lr-tb;fill:#666666;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.183475 -0.94678003 -1.041458 -1.940899 -0.94678003 -0.94678003 -0.94678003 -1.183475 -1.183475 -1.183475 -1.183475 -1.183475 -1.183475 -0.94678003 -1.940899 -0.94678003 -0.94678003 -0.94678003 -1.183475 -0.94678003 -1.183475 -1.183475 -0.94678003 -1.940899"
+         y="23.527483">знаки (звездочки, палочки</tspan><tspan
+         id="tspan248"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:23.6695px;font-family:Geist-Regular;writing-mode:lr-tb;fill:#666666;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.94678003 -0.94678003 -1.4201699 -1.183475 -1.183475 -1.183475 -1.183475 -0.94678003 -0.94678003 -0.94678003 -1.988238 -1.041458 -0.94678003 -0.94678003 -1.7752125 -1.183475 -1.183475 -1.183475 -1.183475 -1.609526 -1.8935601 -0.94678003"
+         y="47.054966">и прочее, как элементы </tspan><tspan
+         id="tspan249"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:23.6695px;font-family:Geist-Regular;writing-mode:lr-tb;fill:#666666;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.8935601 -0.85210198 -1.091164 -1.181108 -0.94678003 -1.940899 -0.94678003"
+         y="70.582451">графики)</tspan></text>
+    <text
+       id="text249"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11993.271,1010.1197)"><tspan
+         id="tspan250"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:17.448px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.69792002 -1.169016 -0.69792002 -0.69792002 200.19835 -0.69792002 -0.69792002 -0.69792002 -1.1672713 -1.0137289"
+         y="0">GROUPMOSCOW</tspan></text>
+    <path
+       id="path250"
+       d="M 0,0 3.184,5.085"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12037.673,923.80333)" />
+    <path
+       id="path251"
+       d="M 0,0 240.359,383.846"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:12.077, 12.077;stroke-dashoffset:0;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12050.465,903.37507)" />
+    <path
+       id="path252"
+       d="M 0,0 3.184,5.085"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12375.216,384.75613)" />
+    <path
+       id="path253"
+       d="M 0,0 -233.724,404.822"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12379.274,919.65987)" />
+    <path
+       id="path254"
+       d="M 0,0 V -406.263"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12216.649,377.97573)" />
+    <path
+       id="path255"
+       d="M 0,0 H -6"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12442.935,643.29507)" />
+    <path
+       id="path256"
+       d="M 0,0 H -307.179"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:12.046, 12.046;stroke-dashoffset:0;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12418.873,643.29507)" />
+    <path
+       id="path257"
+       d="M 0,0 H -6"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12001.27,643.29507)" />
+    <path
+       id="path258"
+       d="M 874.567,307.411 H 499.341 V 974.48 h 375.226 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10320,1440)" />
+    <text
+       id="text258"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11011.243,1010.1197)"><tspan
+         id="tspan258"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:17.448px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.69792002 -1.169016 -0.69792002 -0.69792002 200.19835 -0.69792002 -0.69792002 -0.69792002 -1.1672713 -1.0137289"
+         y="0">GROUPMOSCOW</tspan></text>
+    <path
+       id="path259"
+       d="M 0,0 3.184,5.085"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11055.645,923.80333)" />
+    <path
+       id="path260"
+       d="M 0,0 240.359,383.846"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:12.077, 12.077;stroke-dashoffset:0;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11068.437,903.37507)" />
+    <path
+       id="path261"
+       d="M 0,0 3.184,5.085"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11393.189,384.75613)" />
+    <path
+       id="path262"
+       d="M 0,0 -233.724,404.822"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11397.246,919.65987)" />
+    <path
+       id="path263"
+       d="M 0,0 V -406.263"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11234.621,377.97573)" />
+    <text
+       id="text263"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11020.656,274.29493)"><tspan
+         id="tspan263"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.75979197 -0.75979197 -1.0428145 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.93074518 -1.044714 -0.75979197 -0.75979197 -0.75979197 -0.75979197"
+         y="0">Оптовая цветочная</tspan><tspan
+         id="tspan264"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.2156672 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -1.044714"
+         y="14.132132">компания нового</tspan></text>
+    <path
+       id="path264"
+       d="M 0,0 V 0 H 54.913 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.95;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11125.556,297.57227)" />
+    <text
+       id="text264"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11020.656,311.98627)"><tspan
+         id="tspan265"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197"
+         y="0">формата</tspan><tspan
+         id="tspan266"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="731.47076"
+         dx="0 -0.75979197 -0.75979197 -1.0428145 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.93074518 -1.044714 -0.75979197 -0.75979197 -0.75979197 -0.75979197"
+         y="-28.264263">Оптовая цветочная</tspan><tspan
+         id="tspan267"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="731.47076"
+         dx="0 -1.2156672 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -1.044714"
+         y="-14.132132">компания нового</tspan></text>
+    <path
+       id="path267"
+       d="M 0,0 V 0 H 54.913 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.95;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12100.84,297.57227)" />
+    <text
+       id="text267"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11995.94,311.98627)"><tspan
+         id="tspan268"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197"
+         y="0">формата</tspan></text>
+    <text
+       id="text268"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,10481.875,223.0716)"><tspan
+         id="tspan269"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:58.6837px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.173674 -5.1641655"
+         y="0">SVA</tspan></text>
+    <path
+       id="path269"
+       d="m 0,0 c -1.546,-1.135 -3.453,-1.702 -5.722,-1.702 -1.839,0 -3.697,0.431 -5.575,1.291 -1.878,0.86 -3.403,2.054 -4.577,3.58 l -2.875,-3.403 c 0.978,-1.878 2.719,-3.375 5.223,-4.49 2.503,-1.115 5.085,-1.672 7.746,-1.672 3.794,0 6.973,1.026 9.536,3.081 2.561,2.053 3.844,4.743 3.844,8.068 0,1.878 -0.372,3.541 -1.116,4.989 -0.743,1.446 -1.701,2.591 -2.875,3.433 -1.173,0.841 -2.474,1.593 -3.902,2.259 -1.429,0.665 -2.856,1.281 -4.284,1.848 -1.429,0.567 -2.729,1.164 -3.902,1.79 -1.174,0.626 -2.133,1.447 -2.876,2.465 -0.744,1.017 -1.116,2.21 -1.116,3.58 0,1.838 0.665,3.305 1.996,4.401 1.329,1.095 3.129,1.643 5.399,1.643 3.325,0 6.103,-1.115 8.333,-3.345 l 2.699,3.756 c -1.173,1.291 -2.768,2.327 -4.782,3.11 -2.016,0.782 -4.196,1.174 -6.543,1.174 -3.796,0 -6.808,-1.027 -9.038,-3.081 -2.23,-2.054 -3.345,-4.607 -3.345,-7.658 0,-1.84 0.371,-3.463 1.115,-4.871 0.742,-1.409 1.702,-2.543 2.875,-3.404 1.174,-0.861 2.475,-1.634 3.904,-2.318 1.426,-0.685 2.854,-1.32 4.283,-1.907 1.428,-0.587 2.729,-1.203 3.902,-1.848 C -0.499,10.123 0.459,9.292 1.203,8.274 1.945,7.257 2.318,6.064 2.318,4.695 2.318,2.7 1.545,1.134 0,0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10510.786,215.32547)"
+       clip-path="url(#clipPath270)" />
+    <path
+       id="path271"
+       d="M 0,0 -13.556,-33.802 -27.522,0 h -5.341 l 17.312,-41.313 h 3.697 L 5.047,0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10567.474,168.30013)"
+       clip-path="url(#clipPath272)" />
+    <path
+       id="path273"
+       d="M 0,0 5.224,12.441 H 23.943 L 29.225,0 h 5.34 L 16.901,41.313 H 12.617 L -5.047,0 Z M 22.007,17.136 H 7.219 l 7.393,17.546 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10575.612,223.0716)"
+       clip-path="url(#clipPath274)" />
+    <text
+       id="text274"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,10654.727,223.0716)"><tspan
+         id="tspan274"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:58.6837px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.173674 -3.0515523 -1.173674 -1.8778784"
+         y="0">FLORA</tspan></text>
+    <path
+       id="path275"
+       d="m 0,0 v 17.136 h 16.431 v 4.695 H 0 v 14.553 h 18.191 v 4.695 H -4.988 V 0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10669.594,223.0716)" />
+    <path
+       id="path276"
+       d="m 0,0 v 4.695 h -20.245 v 36.384 h -4.988 V 0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10737.273,223.0716)" />
+    <path
+       id="path277"
+       d="m 0,0 c 3.971,-3.952 8.969,-5.927 14.993,-5.927 5.986,0 10.975,2.004 14.965,6.015 3.99,4.01 5.985,9.046 5.985,15.111 0,6.181 -1.985,11.247 -5.956,15.199 -3.971,3.951 -8.969,5.927 -14.994,5.927 C 8.929,36.325 3.922,34.3 -0.029,30.251 -3.981,26.202 -5.956,21.185 -5.956,15.199 -5.956,9.017 -3.972,3.951 0,0 Z m 3.785,26.995 c 2.973,3.089 6.709,4.635 11.208,4.635 4.421,0 8.138,-1.555 11.151,-4.665 3.011,-3.11 4.518,-7.033 4.518,-11.766 0,-4.695 -1.458,-8.607 -4.372,-11.737 -2.915,-3.13 -6.681,-4.694 -11.297,-4.694 -4.421,0 -8.138,1.574 -11.149,4.724 -3.013,3.148 -4.519,7.051 -4.519,11.707 0,4.773 1.487,8.704 4.46,11.796 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10746.233,215.9512)"
+       clip-path="url(#clipPath278)" />
+    <path
+       id="path279"
+       d="m 0,0 h 6.689 l 12.618,-16.432 h 6.102 L 11.736,0.939 c 2.465,0.625 4.568,1.966 6.309,4.019 1.74,2.055 2.611,4.587 2.611,7.6 0,8.137 -4.871,12.206 -14.612,12.206 -0.314,0 -2.016,-0.02 -5.106,-0.058 -3.09,-0.04 -5.067,-0.059 -5.926,-0.059 V -16.432 H 0 Z m 15.375,12.5 c 0,-2.348 -0.93,-4.236 -2.788,-5.664 C 10.729,5.408 8.547,4.694 6.044,4.694 H 0 v 15.258 c 2.582,0.078 4.498,0.118 5.751,0.118 6.415,0 9.624,-2.524 9.624,-7.57 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10811.372,201.1628)"
+       clip-path="url(#clipPath280)" />
+    <path
+       id="path281"
+       d="M 0,0 5.224,12.441 H 23.943 L 29.225,0 h 5.34 L 16.901,41.313 H 12.617 L -5.047,0 Z M 22.007,17.136 H 7.219 l 7.393,17.546 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10852.215,223.0716)"
+       clip-path="url(#clipPath282)" />
+    <text
+       id="text282"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11020.656,223.0716)"><tspan
+         id="tspan282"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:58.6837px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.173674 -5.1641655"
+         y="0">SVA</tspan></text>
+    <path
+       id="path283"
+       d="m 0,0 c -1.546,-1.135 -3.453,-1.702 -5.722,-1.702 -1.839,0 -3.697,0.431 -5.575,1.291 -1.878,0.86 -3.403,2.054 -4.577,3.58 l -2.875,-3.403 c 0.978,-1.878 2.719,-3.375 5.223,-4.49 2.503,-1.115 5.085,-1.672 7.746,-1.672 3.794,0 6.973,1.026 9.536,3.081 2.561,2.053 3.844,4.743 3.844,8.068 0,1.878 -0.372,3.541 -1.116,4.989 -0.743,1.446 -1.701,2.591 -2.875,3.433 -1.173,0.841 -2.474,1.593 -3.902,2.259 -1.429,0.665 -2.856,1.281 -4.284,1.848 -1.429,0.567 -2.729,1.164 -3.902,1.79 -1.174,0.626 -2.133,1.447 -2.876,2.465 -0.744,1.017 -1.116,2.21 -1.116,3.58 0,1.838 0.665,3.305 1.996,4.401 1.329,1.095 3.129,1.643 5.399,1.643 3.325,0 6.103,-1.115 8.333,-3.345 l 2.699,3.756 c -1.173,1.291 -2.768,2.327 -4.782,3.11 -2.016,0.782 -4.196,1.174 -6.543,1.174 -3.796,0 -6.808,-1.027 -9.038,-3.081 -2.23,-2.054 -3.345,-4.607 -3.345,-7.658 0,-1.84 0.371,-3.463 1.115,-4.871 0.742,-1.409 1.702,-2.543 2.875,-3.404 1.174,-0.861 2.475,-1.634 3.904,-2.318 1.426,-0.685 2.854,-1.32 4.283,-1.907 1.428,-0.587 2.729,-1.203 3.902,-1.848 C -0.499,10.123 0.459,9.292 1.203,8.274 1.945,7.257 2.318,6.064 2.318,4.695 2.318,2.7 1.545,1.134 0,0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11049.568,215.32547)"
+       clip-path="url(#clipPath284)" />
+    <path
+       id="path285"
+       d="M 0,0 -13.556,-33.802 -27.522,0 h -5.341 l 17.312,-41.313 h 3.697 L 5.047,0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11106.255,168.30013)"
+       clip-path="url(#clipPath286)" />
+    <path
+       id="path287"
+       d="M 0,0 5.224,12.441 H 23.943 L 29.225,0 h 5.34 L 16.901,41.313 H 12.617 L -5.047,0 Z M 22.007,17.136 H 7.219 l 7.393,17.546 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11114.393,223.0716)"
+       clip-path="url(#clipPath288)" />
+    <text
+       id="text288"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11193.507,223.0716)"><tspan
+         id="tspan288"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:58.6837px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.173674 -3.0515523 -1.173674 -1.8778784"
+         y="0">FLORA</tspan></text>
+    <path
+       id="path289"
+       d="m 0,0 v 17.136 h 16.431 v 4.695 H 0 v 14.553 h 18.191 v 4.695 H -4.988 V 0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11208.374,223.0716)" />
+    <path
+       id="path290"
+       d="m 0,0 v 4.695 h -20.245 v 36.384 h -4.988 V 0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11276.053,223.0716)" />
+    <path
+       id="path291"
+       d="m 0,0 c 3.971,-3.952 8.969,-5.927 14.993,-5.927 5.986,0 10.975,2.004 14.965,6.015 3.99,4.01 5.985,9.046 5.985,15.111 0,6.181 -1.985,11.247 -5.956,15.199 -3.971,3.951 -8.969,5.927 -14.994,5.927 C 8.929,36.325 3.922,34.3 -0.029,30.251 -3.981,26.202 -5.956,21.185 -5.956,15.199 -5.956,9.017 -3.972,3.951 0,0 Z m 3.785,26.995 c 2.973,3.089 6.709,4.635 11.208,4.635 4.421,0 8.138,-1.555 11.151,-4.665 3.011,-3.11 4.518,-7.033 4.518,-11.766 0,-4.695 -1.458,-8.607 -4.372,-11.737 -2.915,-3.13 -6.681,-4.694 -11.297,-4.694 -4.421,0 -8.138,1.574 -11.149,4.724 -3.013,3.148 -4.519,7.051 -4.519,11.707 0,4.773 1.487,8.704 4.46,11.796 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11285.013,215.9512)"
+       clip-path="url(#clipPath292)" />
+    <path
+       id="path293"
+       d="m 0,0 h 6.689 l 12.618,-16.432 h 6.102 L 11.736,0.939 c 2.465,0.625 4.568,1.966 6.309,4.019 1.74,2.055 2.611,4.587 2.611,7.6 0,8.137 -4.871,12.206 -14.612,12.206 -0.314,0 -2.016,-0.02 -5.106,-0.058 -3.09,-0.04 -5.067,-0.059 -5.926,-0.059 V -16.432 H 0 Z m 15.375,12.5 c 0,-2.348 -0.93,-4.236 -2.788,-5.664 C 10.729,5.408 8.547,4.694 6.044,4.694 H 0 v 15.258 c 2.582,0.078 4.498,0.118 5.751,0.118 6.415,0 9.624,-2.524 9.624,-7.57 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11350.152,201.1628)"
+       clip-path="url(#clipPath294)" />
+    <path
+       id="path295"
+       d="M 0,0 5.224,12.441 H 23.943 L 29.225,0 h 5.34 L 16.901,41.313 H 12.617 L -5.047,0 Z M 22.007,17.136 H 7.219 l 7.393,17.546 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,11390.995,223.0716)"
+       clip-path="url(#clipPath296)" />
+    <text
+       id="text296"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,11993.269,223.0716)"><tspan
+         id="tspan296"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:58.6837px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.173674 -5.1641655"
+         y="0">SVA</tspan></text>
+    <path
+       id="path297"
+       d="m 0,0 c -1.546,-1.135 -3.453,-1.702 -5.722,-1.702 -1.839,0 -3.697,0.431 -5.575,1.291 -1.878,0.86 -3.403,2.054 -4.577,3.58 l -2.875,-3.403 c 0.978,-1.878 2.719,-3.375 5.223,-4.49 2.503,-1.115 5.085,-1.672 7.746,-1.672 3.794,0 6.973,1.026 9.536,3.081 2.561,2.053 3.844,4.743 3.844,8.068 0,1.878 -0.372,3.541 -1.116,4.989 -0.743,1.446 -1.701,2.591 -2.875,3.433 -1.173,0.841 -2.474,1.593 -3.902,2.259 -1.429,0.665 -2.856,1.281 -4.284,1.848 -1.429,0.567 -2.729,1.164 -3.902,1.79 -1.174,0.626 -2.133,1.447 -2.876,2.465 -0.744,1.017 -1.116,2.21 -1.116,3.58 0,1.838 0.665,3.305 1.996,4.401 1.329,1.095 3.129,1.643 5.399,1.643 3.325,0 6.103,-1.115 8.333,-3.345 l 2.699,3.756 c -1.173,1.291 -2.768,2.327 -4.782,3.11 -2.016,0.782 -4.196,1.174 -6.543,1.174 -3.796,0 -6.808,-1.027 -9.038,-3.081 -2.23,-2.054 -3.345,-4.607 -3.345,-7.658 0,-1.84 0.371,-3.463 1.115,-4.871 0.742,-1.409 1.702,-2.543 2.875,-3.404 1.174,-0.861 2.475,-1.634 3.904,-2.318 1.426,-0.685 2.854,-1.32 4.283,-1.907 1.428,-0.587 2.729,-1.203 3.902,-1.848 C -0.499,10.123 0.459,9.292 1.203,8.274 1.945,7.257 2.318,6.064 2.318,4.695 2.318,2.7 1.545,1.134 0,0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12022.181,215.32547)"
+       clip-path="url(#clipPath298)" />
+    <path
+       id="path299"
+       d="M 0,0 -13.556,-33.802 -27.522,0 h -5.341 l 17.312,-41.313 h 3.697 L 5.047,0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12078.869,168.30013)"
+       clip-path="url(#clipPath300)" />
+    <path
+       id="path301"
+       d="M 0,0 5.224,12.441 H 23.943 L 29.225,0 h 5.34 L 16.901,41.313 H 12.617 L -5.047,0 Z M 22.007,17.136 H 7.219 l 7.393,17.546 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12087.007,223.0716)"
+       clip-path="url(#clipPath302)" />
+    <text
+       id="text302"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,12166.12,223.0716)"><tspan
+         id="tspan302"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:58.6837px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.173674 -3.0515523 -1.173674 -1.8778784"
+         y="0">FLORA</tspan></text>
+    <path
+       id="path303"
+       d="m 0,0 v 17.136 h 16.431 v 4.695 H 0 v 14.553 h 18.191 v 4.695 H -4.988 V 0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12180.987,223.0716)" />
+    <path
+       id="path304"
+       d="m 0,0 v 4.695 h -20.245 v 36.384 h -4.988 V 0 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12248.667,223.0716)" />
+    <path
+       id="path305"
+       d="m 0,0 c 3.971,-3.952 8.969,-5.927 14.993,-5.927 5.986,0 10.975,2.004 14.965,6.015 3.99,4.01 5.985,9.046 5.985,15.111 0,6.181 -1.985,11.247 -5.956,15.199 -3.971,3.951 -8.969,5.927 -14.994,5.927 C 8.929,36.325 3.922,34.3 -0.029,30.251 -3.981,26.202 -5.956,21.185 -5.956,15.199 -5.956,9.017 -3.972,3.951 0,0 Z m 3.785,26.995 c 2.973,3.089 6.709,4.635 11.208,4.635 4.421,0 8.138,-1.555 11.151,-4.665 3.011,-3.11 4.518,-7.033 4.518,-11.766 0,-4.695 -1.458,-8.607 -4.372,-11.737 -2.915,-3.13 -6.681,-4.694 -11.297,-4.694 -4.421,0 -8.138,1.574 -11.149,4.724 -3.013,3.148 -4.519,7.051 -4.519,11.707 0,4.773 1.487,8.704 4.46,11.796 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12257.626,215.9512)"
+       clip-path="url(#clipPath306)" />
+    <path
+       id="path307"
+       d="m 0,0 h 6.689 l 12.618,-16.432 h 6.102 L 11.736,0.939 c 2.465,0.625 4.568,1.966 6.309,4.019 1.74,2.055 2.611,4.587 2.611,7.6 0,8.137 -4.871,12.206 -14.612,12.206 -0.314,0 -2.016,-0.02 -5.106,-0.058 -3.09,-0.04 -5.067,-0.059 -5.926,-0.059 V -16.432 H 0 Z m 15.375,12.5 c 0,-2.348 -0.93,-4.236 -2.788,-5.664 C 10.729,5.408 8.547,4.694 6.044,4.694 H 0 v 15.258 c 2.582,0.078 4.498,0.118 5.751,0.118 6.415,0 9.624,-2.524 9.624,-7.57 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12322.766,201.1628)"
+       clip-path="url(#clipPath308)" />
+    <path
+       id="path309"
+       d="M 0,0 5.224,12.441 H 23.943 L 29.225,0 h 5.34 L 16.901,41.313 H 12.617 L -5.047,0 Z M 22.007,17.136 H 7.219 l 7.393,17.546 z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.75;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,12363.608,223.0716)"
+       clip-path="url(#clipPath310)" />
+    <text
+       id="text310"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,10468.533,1010.1197)"><tspan
+         id="tspan310"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:17.448px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.69792002 -1.169016 -0.69792002 -0.69792002 200.19835 -0.69792002 -0.69792002 -0.69792002 -1.1672713 -1.0137289"
+         y="0">GROUPMOSCOW</tspan></text>
+    <path
+       id="path311"
+       d="M 0,0 -233.724,404.822"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10854.536,919.65987)" />
+    <path
+       id="path312"
+       d="M 0,0 V -406.263"
+       style="fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10691.911,377.97573)" />
+    <text
+       id="text312"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,10477.945,274.29493)"><tspan
+         id="tspan312"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.75979197 -0.75979197 -1.0428145 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.93074518 -1.044714 -0.75979197 -0.75979197 -0.75979197 -0.75979197"
+         y="0">Оптовая цветочная</tspan><tspan
+         id="tspan313"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -1.2156672 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -1.044714"
+         y="14.132132">компания нового</tspan></text>
+    <path
+       id="path313"
+       d="M 0,0 V 0 H 54.913 Z"
+       style="fill:none;stroke:#ffffff;stroke-width:0.95;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(1.3333333,0,0,-1.3333333,10582.845,297.57227)" />
+    <text
+       id="text313"
+       xml:space="preserve"
+       transform="matrix(1.3333333,0,0,1.3333333,10477.945,311.98627)"><tspan
+         id="tspan314"
+         style="font-variant:normal;font-weight:normal;font-stretch:normal;font-size:18.9948px;font-family:Circe-Regular;writing-mode:lr-tb;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
+         dx="0 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197 -0.75979197"
+         y="0">формата</tspan></text>
+  </g>
+</svg>

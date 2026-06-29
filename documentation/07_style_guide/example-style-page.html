@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVA Style Guide - Visual Tokens</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #111111;
+      --text: #ffffff;
+      --text-muted: #808080;
+      --border: #ffffff;
+      --stroke: 0.75px;
+      --stroke-thin: 0.5px;
+      --font-ui: "Geist-Regular", "Geist", "Inter", "Segoe UI", Arial, sans-serif;
+      --font-accent: "Circe-Regular", "Circe", "Inter", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      line-height: 1.45;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: grid;
+      gap: 16px;
+    }
+
+    section {
+      border: var(--stroke) solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--surface);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-accent);
+      font-size: 30.9544px;
+      line-height: 1.1;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18.9948px;
+      font-family: var(--font-accent);
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14.6789px;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .swatch {
+      border: var(--stroke-thin) solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .swatch-color {
+      height: 44px;
+    }
+
+    .swatch-label {
+      padding: 8px;
+      font-size: 12.4115px;
+      color: #ffffff;
+      background: #000000;
+    }
+
+    .type-sample {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .display {
+      font-family: var(--font-accent);
+      font-size: 42.2979px;
+      line-height: 1.1;
+    }
+
+    .heading {
+      font-size: 26.0165px;
+      line-height: 1.2;
+    }
+
+    .body {
+      font-size: 16.9224px;
+    }
+
+    .caption {
+      font-size: 11.9412px;
+      color: #999999;
+    }
+
+    .strokes {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .line {
+      height: 0;
+      border-top: 1px solid #ffffff;
+    }
+
+    .line.s050 { border-top-width: 0.5px; }
+    .line.s075 { border-top-width: 0.75px; }
+    .line.s0846 { border-top-width: 0.846px; }
+    .line.s095 { border-top-width: 0.95px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>SVA Visual Tokens</h1>
+      <p>Референс по стилям: цвета, типографика, толщины линий. Без описания структуры страниц.</p>
+    </section>
+
+    <section>
+      <h2>Color Palette</h2>
+      <div class="palette">
+        <div class="swatch"><div class="swatch-color" style="background:#000000;"></div><div class="swatch-label">#000000</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#ffffff;"></div><div class="swatch-label" style="color:#000; background:#fff;">#ffffff</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#808080;"></div><div class="swatch-label">#808080</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#8cc63f;"></div><div class="swatch-label">#8cc63f</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#8c1e62;"></div><div class="swatch-label">#8c1e62</div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#edabd1;"></div><div class="swatch-label">#edabd1</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Typography Scale</h2>
+      <div class="type-sample">
+        <div class="display">Display 42.2979px / Circe</div>
+        <div class="heading">Heading 26.0165px / Geist</div>
+        <div class="body">Body 16.9224px / Geist</div>
+        <div class="caption">Caption 11.9412px / Geist</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Stroke Reference</h2>
+      <div class="strokes">
+        <div class="line s050"></div>
+        <div class="line s075"></div>
+        <div class="line s0846"></div>
+        <div class="line s095"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

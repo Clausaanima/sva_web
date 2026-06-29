@@ -1,0 +1,176 @@
+Project SVAWeb {
+  database_type: "PostgreSQL"
+  Note: "Draft schema synchronized with SVA master documentation"
+}
+
+Table users {
+  id uuid [pk]
+  username text [not null, unique]
+  password_hash text [not null]
+  full_name text
+  phone text
+  email text
+  is_approved boolean [default: false]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table clients {
+  id uuid [pk]
+  external_id_1c text [unique]
+  name text [not null]
+  full_name text
+  client_type text
+  inn text
+  kpp text
+  legal_address text
+  actual_address text
+  phone text
+  email text
+  is_active boolean [default: true]
+}
+
+Table user_client_links {
+  user_id uuid [not null]
+  client_id uuid [not null]
+  is_default boolean [default: false]
+  role_in_client text
+}
+
+Table products {
+  id uuid [pk]
+  external_id_1c text [unique]
+  name text [not null]
+  category_id uuid
+  description text
+  is_hit boolean [default: false]
+  is_new boolean [default: false]
+  is_seasonal boolean [default: false]
+  updated_at timestamp
+}
+
+Table product_characteristic_links {
+  id uuid [pk, note: 'link_id in API/prices/stocks']
+  product_id uuid [not null]
+  characteristic_id uuid [not null]
+}
+
+Table product_prices {
+  id uuid [pk]
+  link_id uuid [not null]
+  price_type text
+  price_rub numeric
+  updated_at timestamp
+}
+
+Table product_stocks {
+  id uuid [pk]
+  link_id uuid [not null]
+  stock_quantity numeric
+  next_delivery_date date
+  updated_at timestamp
+}
+
+Table managers {
+  id uuid [pk]
+  external_id_1c text [unique]
+  full_name text [not null]
+  phone text
+  email text
+  social_link text
+  is_active boolean [default: true]
+}
+
+Table orders {
+  id uuid [pk]
+  external_id_1c text [unique]
+  external_number_1c text
+  user_id uuid [not null]
+  client_id uuid [not null]
+  manager_id uuid
+  status text [not null, note: 'draft|sent_to_manager|preorder|approved|...']
+  order_type text [not null, note: 'regular|preorder']
+  total_amount_rub numeric [not null]
+  discount_amount_rub numeric [default: 0]
+  final_amount_rub numeric
+  delivery_date date [not null, note: 'OpenAPI CreateOrderRequest']
+  delivery_slot text [not null, note: 'first_half|second_half']
+  manager_contact_snapshot jsonb
+  payment_dialog_required boolean [default: true]
+  comment text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product_transit {
+  id uuid [pk]
+  link_id uuid [not null]
+  supplier_order_id_1c text
+  transit_quantity integer [not null]
+  expected_arrival_date date [not null]
+  supplier_name text
+  price_rub numeric [not null]
+  is_available_for_preorder boolean [default: true]
+  max_preorder_quantity integer
+}
+
+Table order_items {
+  id uuid [pk]
+  order_id uuid [not null]
+  link_id uuid [not null]
+  quantity numeric [not null]
+  price_rub numeric [not null]
+  total_rub numeric
+  is_preorder boolean [default: false]
+  transit_id uuid
+}
+
+Table order_status_history {
+  id uuid [pk]
+  order_id uuid [not null]
+  status text [not null]
+  old_status text
+  comment text
+  details_json jsonb [note: 'changes[], manager_comment']
+  changed_by uuid
+  created_at timestamp [not null]
+}
+
+Table sync_logs {
+  id uuid [pk]
+  request_id uuid [not null]
+  source text [not null]
+  level text [not null]
+  message text [not null]
+  sync_type text
+  status text
+  created_at timestamp [not null]
+}
+
+Table faq {
+  id uuid [pk]
+  category text [not null, note: 'access|catalog|orders|payment|support']
+  question text [not null]
+  answer text [not null]
+  sort_order int [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz
+  updated_at timestamptz
+
+  indexes {
+    (is_active, category, sort_order) [name: 'idx_faq_active_category_sort']
+  }
+}
+
+Ref: product_characteristic_links.product_id > products.id
+Ref: product_prices.link_id > product_characteristic_links.id
+Ref: product_stocks.link_id > product_characteristic_links.id
+Ref: order_items.link_id > product_characteristic_links.id
+Ref: user_client_links.user_id > users.id
+Ref: user_client_links.client_id > clients.id
+Ref: orders.user_id > users.id
+Ref: orders.client_id > clients.id
+Ref: orders.manager_id > managers.id
+Ref: order_items.order_id > orders.id
+Ref: order_status_history.order_id > orders.id
+Ref: product_transit.link_id > product_characteristic_links.id

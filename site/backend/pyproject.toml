@@ -1,0 +1,24 @@
+[project]
+name = "sva-web-backend"
+version = "0.1.0"
+description = "SVA Web API (FastAPI)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # Depends() in FastAPI defaults
+
+[tool.ruff.lint.per-file-ignores]
+"app/tests/**" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["app/tests"]
+pythonpath = ["."]
+markers = [
+    "integration: тесты с PostgreSQL и seed (пропускаются без SVA_RUN_INTEGRATION=1)",
+]

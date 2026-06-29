@@ -1,0 +1,26 @@
+DROP POLICY IF EXISTS order_status_history_scope ON order_status_history;
+DROP POLICY IF EXISTS order_items_scope ON order_items;
+DROP POLICY IF EXISTS orders_update_policy ON orders;
+DROP POLICY IF EXISTS orders_insert_policy ON orders;
+DROP POLICY IF EXISTS orders_select_policy ON orders;
+DROP POLICY IF EXISTS clients_linked_select ON clients;
+DROP POLICY IF EXISTS user_client_links_own ON user_client_links;
+DROP POLICY IF EXISTS users_self_update ON users;
+DROP POLICY IF EXISTS users_self_select ON users;
+
+ALTER TABLE order_status_history NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE order_items NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE orders NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE user_client_links NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE clients NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE users NO FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE order_status_history DISABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items DISABLE ROW LEVEL SECURITY;
+ALTER TABLE orders DISABLE ROW LEVEL SECURITY;
+ALTER TABLE user_client_links DISABLE ROW LEVEL SECURITY;
+ALTER TABLE clients DISABLE ROW LEVEL SECURITY;
+ALTER TABLE users DISABLE ROW LEVEL SECURITY;
+
+DROP FUNCTION IF EXISTS app_current_user_id();
+DROP ROLE IF EXISTS sva_app;

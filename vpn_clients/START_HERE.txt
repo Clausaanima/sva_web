@@ -1,0 +1,21 @@
+PROBLEM: Amnezia shows "connected" but Windows does NOT add routes.
+Telegram goes via normal internet -> blocked.
+
+FIX (in order):
+
+1. In AmneziaVPN delete ALL old profiles.
+
+2. Import ONLY: desktop.conf (or scan desktop.png)
+
+3. Click CONNECT on "desktop" profile.
+   Wait until status Connected.
+
+4. Double-click: run_force_routes.vbs
+   Click YES in UAC.
+   Window must show: "Telegram HTTPS: 200 OK"
+
+5. Restart Telegram Desktop.
+
+If step 4 fails - run fix_vpn_admin.bat via run_fix_vpn_admin.vbs
+
+Phone users: keep user01..user15.conf (not desktop).

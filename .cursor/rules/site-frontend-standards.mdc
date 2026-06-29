@@ -1,0 +1,26 @@
+---
+description: Next.js frontend — структура, API-клиент, UI, именование
+globs: site/frontend/**/*
+alwaysApply: false
+---
+
+# Frontend (`site/frontend`)
+
+Детали: `documentation/04_operations/13_development_standards.md` §4.
+
+- **Маршруты:** `src/app/`; группы `(auth)`, `(shop)`, `(account)`.
+- **Компоненты:** `components/features/<domain>/`, примитивы — `components/ui/`.
+- **Данные:** TanStack Query в `lib/<domain>/queries.ts`; корзина — `stores/`.
+- **HTTP:** только `openapi-fetch` + `lib/api/generated/schema.d.ts`; после смены API — `npm run generate:api`.
+- **Файлы:** `kebab-case.tsx`; импорты `@/...`; `"use client"` только при необходимости.
+- **Каталог:** фильтры и `q` — в URL (`lib/catalog/filters.ts`, `useCatalogFilters`).
+- **Состояния:** `components/feedback/*` (loading/error/empty).
+- **Стили:** токены из `documentation/07_style_guide/style-guide.md` → `globals.css`.
+- **Кэш TanStack Query:**
+  - ключи только детерминированные (scope/page/filters/ids);
+  - списки: `staleTime` 5-10 мин, профиль/заказы: 15-120 сек;
+  - пагинация: `keepPreviousData`;
+  - mutation → точечный `invalidateQueries`, не глобальный reset.
+- **Поток данных:** UI → URL (`searchParams`) → queryKey → API.
+- **Параллельность:** независимые запросы — параллельно, зависимые — через `enabled`.
+- Перед коммитом: `npm run lint`.
