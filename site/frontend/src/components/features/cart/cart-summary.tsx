@@ -57,7 +57,7 @@ export function CartSummary({ lines, scope, className }: CartSummaryProps) {
         </div>
       </dl>
       <p className="mt-3 text-xs text-muted-foreground">
-        Цены зафиксированы при добавлении в корзину.
+        Цены зафиксированы при оформлении заказа.
         {scope === "transit" ? " Склад и «в пути» оформляются отдельными заказами." : null}
         {hasUnavailable
           ? " Недоступные позиции не войдут в заказ — удалите их или замените."
