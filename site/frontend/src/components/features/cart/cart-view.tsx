@@ -27,12 +27,12 @@ export function CartView({ scope }: CartViewProps) {
   const isStock = scope === "in_stock";
 
   useEffect(() => {
-    if (!hydrated || lines.length === 0) {
+    if (!hydrated || !linkIdsKey) {
       return;
     }
     reconcileLines();
-    void enrichLinesFromApi(lines.map((l) => l.linkId));
-  }, [hydrated, linkIdsKey, reconcileLines, enrichLinesFromApi, lines]);
+    void enrichLinesFromApi(linkIdsKey.split(","));
+  }, [hydrated, linkIdsKey, reconcileLines, enrichLinesFromApi]);
 
   if (!hydrated) {
     return (

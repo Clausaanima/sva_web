@@ -23,7 +23,7 @@ export function CartEmpty({ scope }: CartEmptyProps) {
     return (
       <EmptyState
         title="Корзина пуста"
-        description="Добавьте товары из каталога — цены сохранятся как снимок на момент добавления. Склад и «в пути» оформляются отдельно."
+        description="Добавьте товары из каталога. Цены в корзине обновляются по актуальному прайсу. Склад и «в пути» оформляются отдельно."
         href="/catalog"
         actionLabel="Перейти в каталог"
         className="py-12"

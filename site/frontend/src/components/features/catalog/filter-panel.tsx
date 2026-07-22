@@ -58,6 +58,16 @@ export function FilterPanel({
     );
   }
 
+  if (!optionsLoading && !optionsError && emptyCatalogMessage) {
+    return (
+      <div className="filter-panel-content">
+        <p className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+          {emptyCatalogMessage}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="filter-panel-content">
       {optionsLoading ? (
@@ -77,11 +87,6 @@ export function FilterPanel({
           onRetry={onRetryOptions}
           compact
         />
-      ) : null}
-      {!optionsLoading && !optionsError && emptyCatalogMessage ? (
-        <p className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-          {emptyCatalogMessage}
-        </p>
       ) : null}
 
       <section className="cat-filter-block">

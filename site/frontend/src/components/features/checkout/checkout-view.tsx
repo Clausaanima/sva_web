@@ -86,6 +86,7 @@ export function CheckoutView() {
   const searchParams = useSearchParams();
   const allLines = useCartStore((s) => s.lines);
   const removeLines = useCartStore((s) => s.removeLines);
+  const enrichLinesFromApi = useCartStore((s) => s.enrichLinesFromApi);
 
   const checkoutScope = parseCheckoutScope(
     searchParams.get("scope"),
@@ -96,6 +97,18 @@ export function CheckoutView() {
       checkoutScope ? linesForCheckoutScope(allLines, checkoutScope) : [],
     [allLines, checkoutScope],
   );
+
+  const checkoutLinkIdsKey = useMemo(
+    () => lines.map((l) => l.linkId).sort().join(","),
+    [lines],
+  );
+
+  useEffect(() => {
+    if (!checkoutLinkIdsKey) {
+      return;
+    }
+    void enrichLinesFromApi(checkoutLinkIdsKey.split(","));
+  }, [checkoutLinkIdsKey, enrichLinesFromApi]);
 
   const {
     data: profile,
