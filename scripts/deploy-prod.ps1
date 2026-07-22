@@ -262,7 +262,8 @@ foreach ($name in @("GIGACHAT_CREDENTIALS", "GIGACHAT_VERIFY_SSL")) {
 
 $envProdPath = Join-Path $env:TEMP "sva.env.prod"
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
-[System.IO.File]::WriteAllLines($envProdPath, $envProd, $utf8NoBom)
+# Unix LF only — CRLF in env values breaks curl headers and some parsers
+[System.IO.File]::WriteAllText($envProdPath, (($envProd -join "`n") + "`n"), $utf8NoBom)
 
 if ($BootstrapVm) {
     Write-Host "Bootstrapping VM (docker, nginx) ..."
@@ -361,10 +362,10 @@ sleep 5
 
 # Обновить healthcheck-скрипт и cron (P3-15)
 if [ -f /opt/sva/scripts/healthcheck-cron.sh ]; then
-  cp /opt/sva/scripts/healthcheck-cron.sh /usr/local/bin/sva-healthcheck
-  chmod +x /usr/local/bin/sva-healthcheck
+  sudo cp /opt/sva/scripts/healthcheck-cron.sh /usr/local/bin/sva-healthcheck
+  sudo chmod +x /usr/local/bin/sva-healthcheck
   if ! crontab -u ubuntu -l 2>/dev/null | grep -q sva-healthcheck; then
-    (crontab -u ubuntu -l 2>/dev/null; echo "* * * * * ALERT_EMAIL='' /usr/local/bin/sva-healthcheck >> /var/log/sva-health.log 2>&1") | crontab -u ubuntu -
+    (crontab -u ubuntu -l 2>/dev/null; echo "* * * * * ALERT_EMAIL= /usr/local/bin/sva-healthcheck >> /var/log/sva-health.log 2>&1") | crontab -u ubuntu -
     echo "Cron healthcheck installed."
   fi
 fi
@@ -374,9 +375,7 @@ if (-not $WebOnly) {
     $remoteScript += @'
 curl -sf http://127.0.0.1:8000/health | head -c 200 || true
 echo ""
-'@
-    $remoteScript += "METRICS_TOKEN=`$(grep '^METRICS_TOKEN=' .env.prod | cut -d= -f2-)`n"
-    $remoteScript += @'
+METRICS_TOKEN=$(grep '^METRICS_TOKEN=' .env.prod | cut -d= -f2- | tr -d '\r')
 HTTP_METRICS=$(curl -sf -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${METRICS_TOKEN}" http://127.0.0.1:8000/metrics || echo 000)
 echo "metrics:${HTTP_METRICS}"
 '@
@@ -402,7 +401,7 @@ if (-not $WebOnly) {
     $remoteScript += @'
 
 echo "=== sync API smoke ==="
-SYNC_PW=$(grep '^SVA_API_PASSWORD=' .env.prod | cut -d= -f2-)
+SYNC_PW=$(grep '^SVA_API_PASSWORD=' .env.prod | cut -d= -f2- | tr -d '\r')
 curl -sf -X POST http://127.0.0.1:8000/api/v1/sync/ping \
   -H "Content-Type: application/json" \
   -H "X-SVA-API-Password: ${SYNC_PW}" \
