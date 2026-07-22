@@ -53,9 +53,21 @@
 .sva-state-shimmer {
   background: linear-gradient(
     105deg,
-    color-mix(in srgb, var(--surface) 92%, var(--background)) 0%,
-    color-mix(in srgb, var(--surface) 55%, var(--accent-green)) 42%,
-    color-mix(in srgb, var(--surface) 92%, var(--background)) 78%
+    color-mix(in srgb, var(--surface) 96%, var(--background)) 0%,
+    color-mix(in srgb, var(--surface) 72%, var(--border)) 42%,
+    color-mix(in srgb, var(--surface) 96%, var(--background)) 78%
+  );
+  background-size: 200% 100%;
+  animation: sva-state-shimmer 1.8s ease-in-out infinite;
+}
+
+/* Алиас для каталога */
+.sva-state-shimmer--neutral {
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--surface) 96%, var(--background)) 0%,
+    color-mix(in srgb, var(--surface) 72%, var(--border)) 42%,
+    color-mix(in srgb, var(--surface) 96%, var(--background)) 78%
   );
   background-size: 200% 100%;
   animation: sva-state-shimmer 1.8s ease-in-out infinite;
@@ -92,8 +104,4 @@
   border-radius: var(--radius-lg);
   border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
   background: color-mix(in srgb, var(--card) 96%, var(--surface));
-}
-
-.dark .sva-state-panel {
-  background: color-mix(in srgb, var(--card) 88%, var(--background));
 }

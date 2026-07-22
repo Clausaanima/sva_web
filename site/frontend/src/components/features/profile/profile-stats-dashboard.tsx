@@ -55,7 +55,7 @@ type StatCardProps = {
 
 function StatCard({ icon: Icon, label, value, hint }: StatCardProps) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-border bg-background p-4">
+    <div className="rounded-[var(--radius-lg)] bg-surface/40 p-4">
       <div className="mb-2 flex items-center gap-2 text-muted-foreground">
         <Icon className="size-4 shrink-0" aria-hidden />
         <span className="text-xs">{label}</span>
@@ -102,8 +102,7 @@ export function ProfileStatsDashboard() {
     <div className="space-y-5" data-testid="profile-stats">
       <section
         className={cn(
-          "relative overflow-hidden rounded-[var(--radius-lg)] border p-5 sm:p-6",
-          "border-[var(--accent-green)]/35 bg-gradient-to-br from-[var(--accent-green)]/20 via-background to-background",
+          "relative overflow-hidden rounded-[var(--radius-lg)] bg-surface/40 p-5 sm:p-6",
         )}
       >
         <div className="relative z-[1]">
@@ -127,7 +126,7 @@ export function ProfileStatsDashboard() {
           ) : null}
         </div>
         <Flower2
-          className="pointer-events-none absolute -right-4 -top-4 size-28 text-[var(--accent-green)]/15"
+          className="pointer-events-none absolute -right-4 -top-4 size-28 text-foreground/10"
           aria-hidden
         />
       </section>
@@ -163,7 +162,7 @@ export function ProfileStatsDashboard() {
         />
       </div>
 
-      <section className="rounded-[var(--radius-lg)] border border-border bg-background p-4 sm:p-5">
+      <section className="pt-2">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2
@@ -179,7 +178,7 @@ export function ProfileStatsDashboard() {
           {!empty ? (
             <Link
               href="/catalog"
-              className="inline-flex items-center gap-1 text-sm text-[var(--accent-green)] hover:underline"
+              className="inline-flex items-center gap-1 text-sm text-foreground hover:underline"
             >
               В каталог
               <ArrowRight className="size-3.5" aria-hidden />
@@ -199,7 +198,7 @@ export function ProfileStatsDashboard() {
                 <li key={`${item.product_name}-${item.variant_label ?? ""}-${index}`}>
                   <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-sm">
                     <span className="min-w-0 font-medium">
-                      <span className="mr-2 inline-flex size-5 items-center justify-center rounded-full bg-[var(--accent-green)]/15 text-xs tabular-nums text-[var(--accent-green)]">
+                      <span className="mr-2 inline-flex size-5 items-center justify-center rounded-full bg-foreground/10 text-xs tabular-nums text-foreground">
                         {index + 1}
                       </span>
                       {item.product_name}
@@ -220,7 +219,7 @@ export function ProfileStatsDashboard() {
                     role="presentation"
                   >
                     <div
-                      className="h-full rounded-full bg-[var(--accent-green)] transition-all"
+                      className="h-full rounded-full bg-foreground transition-all"
                       style={{ width: `${Math.max(share, 8)}%` }}
                     />
                   </div>

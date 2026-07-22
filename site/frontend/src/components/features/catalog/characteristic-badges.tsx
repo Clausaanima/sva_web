@@ -61,7 +61,7 @@ export function CharacteristicBadges({
         <span
           key={key}
           className={cn(
-            "inline-flex items-center gap-1 rounded-full border border-[var(--accent-green)]/40 bg-black/50 px-1.5 py-0.5 font-medium text-[var(--accent-green)]",
+            "inline-flex items-center gap-1 rounded-full border border-white/35 bg-black/50 px-1.5 py-0.5 font-medium text-white/90",
             text,
           )}
         >

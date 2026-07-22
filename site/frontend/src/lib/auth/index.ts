@@ -7,6 +7,11 @@ export {
   type AuthGateReason,
 } from "./access";
 export { clearSessionCookie, hasClientSession, setSessionCookie } from "./session";
+export type ClientSessionState = {
+  loggedIn: boolean;
+  ready: boolean;
+};
+
 export { useClientSession } from "./use-client-session";
 export { useRequireAuth } from "./use-require-auth";
 export { formatUserFacingError } from "./messages";

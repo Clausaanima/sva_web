@@ -9,7 +9,7 @@ export function HomeFloralDivider() {
       data-testid="home-floral-divider"
     >
       <span className="h-px min-w-0 flex-1 bg-border" />
-      <SvaFloralOrnament variant="divider" tone="green" className="h-5 w-36 max-w-[40vw] shrink-0 sm:w-44" />
+      <SvaFloralOrnament variant="divider" className="h-5 w-36 max-w-[40vw] shrink-0 sm:w-44" />
       <span className="h-px min-w-0 flex-1 bg-border" />
     </div>
   );

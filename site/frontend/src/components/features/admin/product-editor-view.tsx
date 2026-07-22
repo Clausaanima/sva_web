@@ -92,7 +92,13 @@ function formToPatch(
   return patch;
 }
 
-export function ProductEditorView({ productId }: { productId: string }) {
+export function ProductEditorView({
+  productId,
+  embedded = false,
+}: {
+  productId: string;
+  embedded?: boolean;
+}) {
   const router = useRouter();
   const [tab, setTab] = useState<EditorTab>("main");
   const [form, setForm] = useState<ProductUpdateInput | null>(null);
@@ -198,29 +204,57 @@ export function ProductEditorView({ productId }: { productId: string }) {
     product.synced_from_1c && form.name.trim() !== product.name.trim();
 
   return (
-    <div className="space-y-6" data-testid="admin-product-editor">
-      <AdminPageHeader
-        title={product.name}
-        description="Редактирование витринных полей и фото."
-        actions={
-          <div className="flex flex-wrap gap-2">
+    <div className={cn("min-w-0 max-w-full space-y-6", embedded && "space-y-4")} data-testid="admin-product-editor">
+      {embedded ? (
+        <div className="sticky top-0 z-10 -mx-1 flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border bg-background/95 px-1 py-3 backdrop-blur-sm">
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-semibold leading-tight">{product.name}</h2>
+            <p className="text-xs text-muted-foreground">
+              Витрина и фото · цены из 1С
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
             <Link
               href={`/catalog/${product.id}`}
               target="_blank"
-              className={cn(buttonVariants({ variant: "outline" }))}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
             >
-              Посмотреть на сайте
+              На сайте
             </Link>
             <Button
               type="button"
+              size="sm"
               onClick={requestSave}
               disabled={updateMutation.isPending}
             >
-              {updateMutation.isPending ? "Сохранение…" : "Сохранить"}
+              {updateMutation.isPending ? "…" : "Сохранить"}
             </Button>
           </div>
-        }
-      />
+        </div>
+      ) : (
+        <AdminPageHeader
+          title={product.name}
+          description="Редактирование витринных полей и фото."
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/catalog/${product.id}`}
+                target="_blank"
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                Посмотреть на сайте
+              </Link>
+              <Button
+                type="button"
+                onClick={requestSave}
+                disabled={updateMutation.isPending}
+              >
+                {updateMutation.isPending ? "Сохранение…" : "Сохранить"}
+              </Button>
+            </div>
+          }
+        />
+      )}
 
       {saved ? (
         <p className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm" role="status">
@@ -269,7 +303,7 @@ export function ProductEditorView({ productId }: { productId: string }) {
 
           {webStub ? (
             <p
-              className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200"
+              className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900"
               role="alert"
             >
               Позиция создана на сайте. Остатки и цены появятся после выгрузки из 1С.
@@ -279,7 +313,7 @@ export function ProductEditorView({ productId }: { productId: string }) {
 
           {renameWarning ? (
             <p
-              className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200"
+              className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900"
               role="alert"
             >
               Переименование позиции из 1С может нарушить связь с остатками. Меняйте
@@ -289,7 +323,7 @@ export function ProductEditorView({ productId }: { productId: string }) {
 
           {!product.has_photo ? (
             <p
-              className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200"
+              className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900"
               role="alert"
             >
               Нет фото — в каталоге показывается заглушка.{" "}
@@ -391,14 +425,14 @@ export function ProductEditorView({ productId }: { productId: string }) {
                 min={1}
                 className={ADMIN_FIELD_CLASS}
                 value={form.pack_quantity}
-                disabled={!product.pack_fields_editable}
                 onChange={(e) =>
                   patchField("pack_quantity", Number(e.target.value))
                 }
               />
-              {!product.pack_fields_editable ? (
-                <AdminFieldHint>Задаётся в 1С</AdminFieldHint>
-              ) : null}
+              <AdminFieldHint>
+                Шаг заказа на сайте. Для товаров «Азия» full-sync из 1С может
+                перезаписать значение.
+              </AdminFieldHint>
             </div>
 
             <div className="space-y-1">
@@ -409,7 +443,6 @@ export function ProductEditorView({ productId }: { productId: string }) {
                 id="pack_type"
                 className={ADMIN_FIELD_CLASS}
                 value={form.pack_type}
-                disabled={!product.pack_fields_editable}
                 onChange={(e) => patchField("pack_type", e.target.value)}
               />
             </div>
@@ -502,10 +535,6 @@ export function ProductEditorView({ productId }: { productId: string }) {
           </p>
 
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-muted-foreground">ID 1С</dt>
-              <dd className="font-mono text-xs">{product.external_id_1c}</dd>
-            </div>
             <div>
               <dt className="text-muted-foreground">Упаковка</dt>
               <dd>

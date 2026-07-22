@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from scripts.seed_dev_data import DEMO_CLIENT_ID
 
 from app.main import app
-from app.tests.catalog_helpers import first_in_stock_line, first_transit_line
+from app.tests.catalog_helpers import first_in_stock_line, first_transit_line, pack_order_quantity
 
 client = TestClient(app)
 
@@ -28,7 +28,7 @@ def _auth_headers() -> dict:
 def _order_payload(**overrides) -> dict:
     headers = _auth_headers()
     line = first_in_stock_line(client, headers)
-    qty = 5
+    qty = pack_order_quantity(line)
     body = {
         "client_id": DEMO_CLIENT_ID,
         "delivery_date": _DELIVERY,
@@ -63,6 +63,23 @@ def test_create_order_sent_to_manager_with_manager_contact():
     mc = body["manager_contact"]
     assert mc["manager_name"]
     assert mc.get("telegram_url") or mc.get("whatsapp_url")
+
+
+def test_create_order_stores_delivery_address_separately():
+    payload = _order_payload(
+        comment="Позвонить за час",
+        delivery_address="г. Москва, Складской проезд, 12, стр. 3",
+    )
+    headers = _auth_headers()
+    r = client.post("/api/v1/orders", json=payload, headers=headers)
+    assert r.status_code == 201, r.text
+    order_id = r.json()["id"]
+    detail = client.get(f"/api/v1/orders/{order_id}", headers=headers)
+    assert detail.status_code == 200, detail.text
+    body = detail.json()
+    assert body["delivery_address"] == payload["delivery_address"]
+    assert body.get("comment") == "Позвонить за час"
+    assert "Адрес доставки" not in (body.get("comment") or "")
 
 
 def test_create_order_requires_delivery_slot():
@@ -113,7 +130,7 @@ def test_create_express_order_rejects_preorder():
         "items": [
             {
                 "link_id": line["link_id"],
-                "quantity": 1,
+                "quantity": pack_order_quantity(line),
                 "price_rub": float(line["price_rub"]),
                 "is_preorder": True,
             }
@@ -231,13 +248,13 @@ def test_mixed_stock_and_preorder_items_rejected():
             items=[
                 {
                     "link_id": stock["link_id"],
-                    "quantity": 5,
+                    "quantity": pack_order_quantity(stock),
                     "price_rub": float(stock["price_rub"]),
                     "is_preorder": False,
                 },
                 {
                     "link_id": transit["link_id"],
-                    "quantity": 5,
+                    "quantity": pack_order_quantity(transit),
                     "price_rub": float(transit["price_rub"]),
                     "is_preorder": True,
                 },
@@ -259,7 +276,7 @@ def test_create_order_exceeds_stock_rejected():
             items=[
                 {
                     "link_id": line["link_id"],
-                    "quantity": stock + 100,
+                    "quantity": stock + pack_order_quantity(line),
                     "price_rub": float(line["price_rub"]),
                 }
             ],
@@ -268,6 +285,48 @@ def test_create_order_exceeds_stock_rejected():
     )
     assert r.status_code == 422, r.text
     assert r.json()["subcode"] == "STOCK_QUANTITY_EXCEEDED"
+
+
+def test_create_order_rejects_client_price_mismatch():
+    headers = _auth_headers()
+    line = first_in_stock_line(client, headers)
+    r = client.post(
+        "/api/v1/orders",
+        json=_order_payload(
+            items=[
+                {
+                    "link_id": line["link_id"],
+                    "quantity": pack_order_quantity(line),
+                    "price_rub": 1.0,
+                }
+            ],
+        ),
+        headers=headers,
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["subcode"] == "PRICE_MISMATCH"
+
+
+def test_create_order_rejects_non_pack_quantity():
+    headers = _auth_headers()
+    line = first_in_stock_line(client, headers)
+    pack = pack_order_quantity(line)
+    bad_qty = pack + 1 if pack > 1 else 2
+    r = client.post(
+        "/api/v1/orders",
+        json=_order_payload(
+            items=[
+                {
+                    "link_id": line["link_id"],
+                    "quantity": bad_qty,
+                    "price_rub": float(line["price_rub"]),
+                }
+            ],
+        ),
+        headers=headers,
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["subcode"] == "PACK_QUANTITY_INVALID"
 
 
 def test_idempotency_key_returns_same_order():

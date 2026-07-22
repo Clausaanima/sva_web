@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ZoomIn } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
-import { ProductImageLightbox, type GallerySlide } from "@/components/features/catalog/product-image-lightbox";
+import {
+  ProductImageLightbox,
+  type GallerySlide,
+} from "@/components/features/catalog/product-image-lightbox";
 import { ProductPhoto } from "@/components/features/catalog/product-photo";
 import { ProductPromoBadges } from "@/components/features/catalog/product-promo-badges";
 import type { CatalogScope } from "@/lib/catalog/catalog-scope";
-import { catalogImageSrc } from "@/lib/catalog/image-url";
+import { CATALOG_PHOTO_PLACEHOLDER, catalogImageSrc } from "@/lib/catalog/image-url";
 import { useProductImages } from "@/lib/catalog/product-images-api";
 import type { CatalogProduct } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
@@ -18,82 +20,105 @@ type ProductGalleryProps = {
   className?: string;
 };
 
+function toSlide(src: string, label: string): GallerySlide {
+  const resolved = catalogImageSrc(src) ?? src;
+  return { id: resolved, label, src: resolved };
+}
+
+function buildSlides(
+  product: CatalogProduct,
+  images: ReturnType<typeof useProductImages>["data"],
+): GallerySlide[] {
+  if (images?.length) {
+    return images.map((img, i) =>
+      toSlide(img.image_path, `${product.name ?? "Товар"} — фото ${i + 1}`),
+    );
+  }
+  if (product.image_url) {
+    return [toSlide(product.image_url, product.name ?? "Товар")];
+  }
+  return [
+    {
+      id: "placeholder",
+      label: product.name ?? "Товар",
+      src: CATALOG_PHOTO_PLACEHOLDER,
+    },
+  ];
+}
+
+/** Герой: не менять URL при ответе /images, если уже показан main из карточки. */
+function heroPhotoSrc(
+  product: CatalogProduct,
+  active: number,
+  slides: GallerySlide[],
+): string | undefined {
+  if (active === 0 && product.image_url?.trim()) {
+    return catalogImageSrc(product.image_url) ?? product.image_url;
+  }
+  return slides[active]?.src ?? catalogImageSrc(product.image_url) ?? undefined;
+}
+
 export function ProductGallery({ product, scope, className }: ProductGalleryProps) {
   const { data: images } = useProductImages(product.id);
-  const slides: GallerySlide[] = useMemo(() => {
-    if (images?.length) {
-      return images.map((img, i) => ({
-        id: img.image_path,
-        label: `${product.name ?? "Товар"} — фото ${i + 1}`,
-        src: catalogImageSrc(img.image_path),
-      }));
-    }
-    if (product.image_url) {
-      return [
-        {
-          id: product.image_url,
-          label: product.name ?? "Товар",
-          src: catalogImageSrc(product.image_url),
-        },
-      ];
-    }
-    return [{ id: "placeholder", label: product.name ?? "Товар" }];
-  }, [images, product.image_url, product.name]);
+  const slides = useMemo(
+    () => buildSlides(product, images),
+    [images, product.id, product.image_url, product.name],
+  );
 
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const slide = slides[active] ?? slides[0];
+
+  useEffect(() => {
+    setActive(0);
+  }, [product.id]);
+
+  useEffect(() => {
+    if (active >= slides.length) {
+      setActive(0);
+    }
+  }, [active, slides.length]);
+
+  const heroSrc = heroPhotoSrc(product, active, slides);
+  const heroLabel = slides[active]?.label ?? product.name ?? "Товар";
 
   return (
-    <div className={cn("flex min-h-0 w-full flex-col gap-2", className)}>
+    <div className={cn("bea-media", className)} data-gallery>
       <button
         type="button"
-        className="pdp-gallery-main group relative mx-auto block w-full max-w-[min(100%,36rem)] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface text-left lg:mx-0"
+        className="hero-slot overflow-hidden"
         onClick={() => setLightboxOpen(true)}
         aria-label="Открыть галерею изображений"
       >
-        <div className="relative aspect-[4/3] w-full">
-          <ProductPhoto
-            src={"src" in slide ? slide.src : null}
-            alt={slide.label}
-            fit="contain"
-            sizes="(max-width: 1024px) 92vw, 576px"
-            priority
-          />
-        </div>
-        <ProductPromoBadges product={product} />
+        <ProductPhoto
+          src={heroSrc}
+          alt={heroLabel}
+          fit="contain"
+          sizes="(max-width: 1024px) 92vw, 576px"
+          priority
+        />
+        <ProductPromoBadges product={product} variant="default" />
         {scope === "transit" ? (
-          <span className="absolute right-2 top-2 z-10 rounded-sm border border-border bg-background/90 px-2 py-0.5 text-xs">
+          <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-black/70 px-2 py-0.5 text-[11px] text-white">
             В пути
           </span>
         ) : null}
-        <span className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-sm border border-border bg-background/90 px-2 py-1 text-xs opacity-0 transition-opacity group-hover:opacity-100">
-          <ZoomIn className="size-3.5" aria-hidden />
-          Увеличить
-        </span>
       </button>
 
       {slides.length > 1 ? (
-        <div
-          className="mx-auto flex w-full max-w-[min(100%,36rem)] shrink-0 gap-2 lg:mx-0"
-          role="list"
-          aria-label="Миниатюры"
-        >
+        <div className="bea-thumbs" role="list" aria-label="Миниатюры">
           {slides.map((s, i) => (
             <button
               key={s.id}
               type="button"
               role="listitem"
-              className={cn(
-                "relative aspect-[4/3] h-14 w-[4.75rem] shrink-0 overflow-hidden rounded-md border bg-surface transition-colors",
-                i === active ? "border-foreground" : "border-border hover:border-foreground/50",
-              )}
+              className={cn("thumb-btn relative overflow-hidden", i === active && "on")}
+              data-thumb
               aria-label={s.label}
               aria-current={i === active}
               onClick={() => setActive(i)}
             >
-              {"src" in s && s.src ? (
-                <ProductPhoto src={s.src} alt="" sizes="76px" fit="cover" />
+              {s.src ? (
+                <ProductPhoto src={s.src} alt="" sizes="72px" fit="cover" />
               ) : null}
             </button>
           ))}

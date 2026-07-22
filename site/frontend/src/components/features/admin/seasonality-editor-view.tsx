@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ExternalLink, GripVertical, Plus, Trash2 } from "lucide-react";
@@ -8,8 +7,10 @@ import { z } from "zod";
 
 import { AdminConfirmDialog } from "@/components/features/admin/admin-confirm-dialog";
 import { AdminHowTo } from "@/components/features/admin/admin-how-to";
+import { AdminImageUploadField } from "@/components/features/admin/admin-image-upload-field";
+import { AdminLinkPickerField } from "@/components/features/admin/admin-link-picker-field";
 import { AdminPageHeader } from "@/components/features/admin/admin-page-header";
-import { SeasonalityFeedPost } from "@/components/features/seasonality/seasonality-feed-post";
+import { AdminSplitLayout } from "@/components/features/admin/admin-split-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AdminSeasonalityPost } from "@/lib/admin/content/api";
 import { ADMIN_FIELD_CLASS } from "@/lib/admin/content/product-schema";
@@ -20,7 +21,10 @@ import {
   useUpdateContentSeasonalityPost,
 } from "@/lib/admin/content/queries";
 import { ApiError } from "@/lib/api/client";
-import { seasonalityImageSrc } from "@/lib/seasonality/fetch-seasonality";
+import {
+  SEASONALITY_SECTIONS,
+  type SeasonalitySectionId,
+} from "@/lib/seasonality/sections";
 import { cn } from "@/lib/utils";
 
 const flowerLinkSchema = z.object({
@@ -32,7 +36,8 @@ const postSchema = z.object({
   title: z.string().trim().min(1, "Введите заголовок").max(200),
   excerpt: z.string().max(500),
   body: z.string().max(4000),
-  image_url: z.string().trim().min(1, "Укажите URL изображения").max(500),
+  image_url: z.string().trim().min(1, "Загрузите изображение").max(500),
+  section: z.enum(["season", "supply", "trends"]),
   flower_links: z.array(flowerLinkSchema),
   is_active: z.boolean(),
   valid_from: z.string(),
@@ -46,8 +51,9 @@ function emptyForm(): PostForm {
     title: "",
     excerpt: "",
     body: "",
-    image_url: "/brand/sva-10.svg",
-    flower_links: [{ label: "", href: "/catalog" }],
+    image_url: "",
+    section: "season",
+    flower_links: [{ label: "", href: "" }],
     is_active: true,
     valid_from: "",
     valid_to: "",
@@ -60,6 +66,7 @@ function postToForm(post: AdminSeasonalityPost): PostForm {
     excerpt: post.excerpt ?? "",
     body: post.body ?? "",
     image_url: post.image_url,
+    section: post.section ?? "season",
     flower_links:
       post.flower_links.length > 0
         ? post.flower_links.map((l) => ({ label: l.label, href: l.href }))
@@ -79,6 +86,7 @@ function formToBody(form: PostForm) {
     excerpt: form.excerpt || undefined,
     body: form.body || undefined,
     image_url: form.image_url,
+    section: form.section,
     flower_links: links,
     is_active: form.is_active,
     valid_from: form.valid_from ? new Date(form.valid_from).toISOString() : null,
@@ -96,7 +104,17 @@ function reorderList(items: AdminSeasonalityPost[], dragId: string, targetId: st
   return list;
 }
 
-export function SeasonalityEditorView() {
+export function SeasonalityEditorView({
+  fixedSection,
+  title = "Сезонность",
+  description = "Посты раздела «Сезонность» на сайте.",
+  publicHref = "/seasonality",
+}: {
+  fixedSection?: SeasonalitySectionId;
+  title?: string;
+  description?: string;
+  publicHref?: string;
+} = {}) {
   const { data: posts = [], isLoading, isError } = useContentSeasonality();
   const createMutation = useCreateContentSeasonalityPost();
   const updateMutation = useUpdateContentSeasonalityPost();
@@ -105,6 +123,13 @@ export function SeasonalityEditorView() {
   const sorted = useMemo(
     () => [...posts].sort((a, b) => a.sort_order - b.sort_order),
     [posts],
+  );
+  const visiblePosts = useMemo(
+    () =>
+      fixedSection
+        ? sorted.filter((p) => (p.section ?? "season") === fixedSection)
+        : sorted,
+    [sorted, fixedSection],
   );
 
   const [dragId, setDragId] = useState<string | null>(null);
@@ -116,12 +141,10 @@ export function SeasonalityEditorView() {
   const [deleteTarget, setDeleteTarget] = useState<AdminSeasonalityPost | null>(null);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
 
-  const previewPost = sorted.find((p) => p.is_active) ?? sorted[0];
-
   function openNew() {
     setIsNew(true);
     setSelectedId(null);
-    setForm(emptyForm());
+    setForm({ ...emptyForm(), section: fixedSection ?? "season" });
     setError(null);
     setSaved(false);
   }
@@ -142,6 +165,9 @@ export function SeasonalityEditorView() {
       return;
     }
     const body = formToBody(parsed.data);
+    if (fixedSection) {
+      body.section = fixedSection;
+    }
     try {
       if (isNew) {
         await createMutation.mutateAsync(body);
@@ -166,7 +192,7 @@ export function SeasonalityEditorView() {
   }
 
   async function applyReorder(dragIdValue: string, targetId: string) {
-    const next = reorderList(sorted, dragIdValue, targetId);
+    const next = reorderList(visiblePosts, dragIdValue, targetId);
     for (let i = 0; i < next.length; i += 1) {
       if (next[i].sort_order !== i) {
         await updateMutation.mutateAsync({
@@ -179,125 +205,131 @@ export function SeasonalityEditorView() {
   }
 
   const editing = isNew || selectedId !== null;
-  const previewSrc = seasonalityImageSrc(form.image_url);
 
   return (
-    <div className="space-y-6" data-testid="admin-seasonality-editor">
+    <div className="min-w-0 max-w-full space-y-6" data-testid="admin-seasonality-editor">
       <AdminPageHeader
-        title="Сезонность"
-        description="Посты с фото, текстом и ссылками на цветы — видны всем гостям на /seasonality."
+        title={title}
+        description={description}
         actions={
           <Link
-            href="/seasonality"
+            href={publicHref}
             target="_blank"
             className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
           >
-            <ExternalLink className="size-4" aria-hidden />
-            Открыть раздел
+            <ExternalLink className="size-4 shrink-0" aria-hidden />
+            <span className="whitespace-normal">Открыть на сайте</span>
           </Link>
         }
       />
 
       <AdminHowTo>
         <p>
-          Каждый пост — карточка с изображением, кратким описанием и ссылками на товары в
-          каталоге (например <code className="text-xs">/catalog/uuid-товара</code>). Первый
-          активный пост на странице показывается крупнее.
+          Фото загружается в облако — без путей и папок на диске. Ссылки на сорта и категории
+          выбирайте через поиск; подпись кнопки можно отредактировать.
         </p>
       </AdminHowTo>
 
-      {previewPost ? (
-        <section className="space-y-2">
-          <h2 className="text-sm font-medium text-muted-foreground">Превью</h2>
-          <div className="max-w-3xl">
-            <SeasonalityFeedPost
-              post={{
-                ...previewPost,
-                flower_links: previewPost.flower_links ?? [],
-              }}
-              variant="feed"
-            />
+      <AdminSplitLayout
+        listLabel="Публикации"
+        mobileDetailOnly={editing}
+        onMobileBack={() => {
+          setSelectedId(null);
+          setIsNew(false);
+          setForm(emptyForm());
+        }}
+        list={
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border p-3">
+              <p className="text-sm font-medium">Список</p>
+              <Button type="button" size="sm" onClick={openNew}>
+                <Plus className="size-4" aria-hidden />
+                Добавить
+              </Button>
+            </div>
+            {isError ? (
+              <p className="p-3 text-sm text-destructive">Не удалось загрузить.</p>
+            ) : null}
+            {isLoading ? (
+              <p className="p-3 text-sm text-muted-foreground">Загрузка…</p>
+            ) : (
+              <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-0 text-left text-sm">
+                  <thead className="sticky top-0 bg-muted/80 text-xs text-muted-foreground backdrop-blur-sm">
+                    <tr>
+                      <th className="w-8 p-2" />
+                      {!fixedSection ? <th className="p-2">Раздел</th> : null}
+                      <th className="p-2">Заголовок</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visiblePosts.map((post) => (
+                      <tr
+                        key={post.id}
+                        data-testid="admin-seasonality-row"
+                        draggable
+                        onDragStart={() => setDragId(post.id)}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={() => void applyReorder(dragId!, post.id)}
+                        className={cn(
+                          "border-t border-border",
+                          !post.is_active && "bg-muted/30",
+                          selectedId === post.id && "bg-primary/5",
+                        )}
+                      >
+                        <td className="p-2 text-muted-foreground">
+                          <GripVertical className="size-4 cursor-grab" />
+                        </td>
+                        {!fixedSection ? (
+                          <td className="p-2 text-xs text-muted-foreground">
+                            {SEASONALITY_SECTIONS.find((s) => s.id === post.section)?.label ??
+                              "Сезонность"}
+                          </td>
+                        ) : null}
+                        <td className="p-2">
+                          <button
+                            type="button"
+                            className="text-left font-medium hover:underline"
+                            onClick={() => openEdit(post)}
+                          >
+                            {post.title}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        </section>
-      ) : null}
-
-      <div className="flex justify-end">
-        <Button type="button" onClick={openNew}>
-          <Plus className="size-4" aria-hidden />
-          Добавить пост
-        </Button>
-      </div>
-
-      {isError ? (
-        <p className="text-sm text-destructive">Не удалось загрузить публикации.</p>
-      ) : null}
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">Загрузка…</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                <th className="w-10 p-2" />
-                <th className="p-2">Заголовок</th>
-                <th className="p-2">Ссылки</th>
-                <th className="p-2">Активен</th>
-                <th className="w-12 p-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map((post) => (
-                <tr
-                  key={post.id}
-                  data-testid="admin-seasonality-row"
-                  draggable
-                  onDragStart={() => setDragId(post.id)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => void applyReorder(dragId!, post.id)}
-                  className={cn(
-                    "border-t border-border",
-                    !post.is_active && "bg-muted/30",
-                    selectedId === post.id && "bg-primary/5",
-                  )}
+        }
+        detail={
+          editing ? (
+            <section className="min-w-0 max-w-full space-y-4 p-3 sm:p-4">
+              <h3 className="font-medium">{isNew ? "Новый пост" : "Редактирование"}</h3>
+          <div className="grid min-w-0 max-w-full grid-cols-1 gap-4 md:grid-cols-2">
+            {!fixedSection ? (
+              <label className="min-w-0 space-y-1 md:col-span-2">
+                <span className="text-sm font-medium">Подраздел</span>
+                <select
+                  className={ADMIN_FIELD_CLASS}
+                  value={form.section}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      section: e.target.value as SeasonalitySectionId,
+                    }))
+                  }
                 >
-                  <td className="p-2 text-muted-foreground">
-                    <GripVertical className="size-4 cursor-grab" />
-                  </td>
-                  <td className="p-2">
-                    <button
-                      type="button"
-                      className="text-left font-medium hover:underline"
-                      onClick={() => openEdit(post)}
-                    >
-                      {post.title}
-                    </button>
-                  </td>
-                  <td className="p-2 text-muted-foreground">
-                    {post.flower_links?.length ?? 0}
-                  </td>
-                  <td className="p-2">{post.is_active ? "да" : "нет"}</td>
-                  <td className="p-2">
-                    <button
-                      type="button"
-                      className="rounded p-1 text-muted-foreground hover:text-destructive"
-                      aria-label="Удалить"
-                      onClick={() => setDeleteTarget(post)}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {editing ? (
-        <section className="space-y-4 rounded-xl border border-border p-4">
-          <h3 className="font-medium">{isNew ? "Новый пост" : "Редактирование"}</h3>
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="space-y-1 md:col-span-2">
+                  {SEASONALITY_SECTIONS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <label className="min-w-0 space-y-1 md:col-span-2">
               <span className="text-sm font-medium">Заголовок</span>
               <input
                 className={ADMIN_FIELD_CLASS}
@@ -305,33 +337,33 @@ export function SeasonalityEditorView() {
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               />
             </label>
-            <label className="space-y-1 md:col-span-2">
+            <label className="min-w-0 space-y-1 md:col-span-2">
               <span className="text-sm font-medium">Краткое описание</span>
               <textarea
-                className={cn(ADMIN_FIELD_CLASS, "min-h-[72px] py-2")}
+                className={cn(ADMIN_FIELD_CLASS, "min-h-[72px] resize-y py-2")}
                 value={form.excerpt}
                 onChange={(e) => setForm((f) => ({ ...f, excerpt: e.target.value }))}
               />
             </label>
-            <label className="space-y-1 md:col-span-2">
+            <label className="min-w-0 space-y-1 md:col-span-2">
               <span className="text-sm font-medium">Текст поста</span>
               <textarea
-                className={cn(ADMIN_FIELD_CLASS, "min-h-[120px] py-2")}
+                className={cn(ADMIN_FIELD_CLASS, "min-h-[120px] resize-y py-2")}
                 value={form.body}
                 onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
               />
             </label>
-            <label className="space-y-1 md:col-span-2">
-              <span className="text-sm font-medium">URL изображения</span>
-              <input
-                className={ADMIN_FIELD_CLASS}
+            <div className="min-w-0 max-w-full md:col-span-2">
+              <AdminImageUploadField
+                zone="seasonality"
                 value={form.image_url}
-                onChange={(e) => setForm((f) => ({ ...f, image_url: e.target.value }))}
+                aspectClassName="aspect-[16/10]"
+                onChange={(image_url) => setForm((f) => ({ ...f, image_url }))}
               />
-            </label>
+            </div>
 
-            <div className="space-y-2 md:col-span-2">
-              <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 max-w-full space-y-2 md:col-span-2">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-medium">Ссылки на цветы</span>
                 <Button
                   type="button"
@@ -340,7 +372,7 @@ export function SeasonalityEditorView() {
                   onClick={() =>
                     setForm((f) => ({
                       ...f,
-                      flower_links: [...f.flower_links, { label: "", href: "/catalog" }],
+                      flower_links: [...f.flower_links, { label: "", href: "" }],
                     }))
                   }
                 >
@@ -348,53 +380,72 @@ export function SeasonalityEditorView() {
                   Добавить ссылку
                 </Button>
               </div>
-              <ul className="space-y-2">
+              <ul className="min-w-0 space-y-4">
                 {form.flower_links.map((link, index) => (
-                  <li key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                    <input
-                      className={ADMIN_FIELD_CLASS}
-                      placeholder="Название (например, Роза Red Naomi)"
-                      value={link.label}
-                      onChange={(e) =>
-                        setForm((f) => {
-                          const next = [...f.flower_links];
-                          next[index] = { ...next[index], label: e.target.value };
-                          return { ...f, flower_links: next };
-                        })
-                      }
-                    />
-                    <input
-                      className={ADMIN_FIELD_CLASS}
-                      placeholder="/catalog/…"
+                  <li
+                    key={index}
+                    className="min-w-0 max-w-full space-y-2 rounded-lg border border-border p-3"
+                  >
+                    <AdminLinkPickerField
+                      label="Куда ведёт"
+                      placeholder="Найти сорт или категорию…"
                       value={link.href}
-                      onChange={(e) =>
+                      onChange={(href) =>
                         setForm((f) => {
                           const next = [...f.flower_links];
-                          next[index] = { ...next[index], href: e.target.value };
+                          next[index] = { ...next[index], href };
+                          return { ...f, flower_links: next };
+                        })
+                      }
+                      onPick={(target) =>
+                        setForm((f) => {
+                          const next = [...f.flower_links];
+                          next[index] = {
+                            label: target.label,
+                            href: target.href,
+                          };
                           return { ...f, flower_links: next };
                         })
                       }
                     />
-                    <button
-                      type="button"
-                      className="rounded p-2 text-muted-foreground hover:text-destructive"
-                      aria-label="Удалить ссылку"
-                      disabled={form.flower_links.length <= 1}
-                      onClick={() =>
-                        setForm((f) => ({
-                          ...f,
-                          flower_links: f.flower_links.filter((_, i) => i !== index),
-                        }))
-                      }
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+                    <label className="block min-w-0 space-y-1">
+                      <span className="text-xs text-muted-foreground">
+                        Подпись на кнопке (можно изменить)
+                      </span>
+                      <input
+                        className={ADMIN_FIELD_CLASS}
+                        value={link.label}
+                        onChange={(e) =>
+                          setForm((f) => {
+                            const next = [...f.flower_links];
+                            next[index] = { ...next[index], label: e.target.value };
+                            return { ...f, flower_links: next };
+                          })
+                        }
+                      />
+                    </label>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        className="rounded p-2 text-sm text-muted-foreground hover:text-destructive"
+                        aria-label="Удалить ссылку"
+                        disabled={form.flower_links.length <= 1}
+                        onClick={() =>
+                          setForm((f) => ({
+                            ...f,
+                            flower_links: f.flower_links.filter((_, i) => i !== index),
+                          }))
+                        }
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <label className="space-y-1">
+            <label className="min-w-0 space-y-1">
               <span className="text-sm font-medium">Показывать с</span>
               <input
                 type="datetime-local"
@@ -403,7 +454,7 @@ export function SeasonalityEditorView() {
                 onChange={(e) => setForm((f) => ({ ...f, valid_from: e.target.value }))}
               />
             </label>
-            <label className="space-y-1">
+            <label className="min-w-0 space-y-1">
               <span className="text-sm font-medium">Показывать по</span>
               <input
                 type="datetime-local"
@@ -423,12 +474,6 @@ export function SeasonalityEditorView() {
               Активен
             </label>
           </div>
-
-          {previewSrc ? (
-            <div className="relative mx-auto aspect-[16/10] max-w-sm overflow-hidden rounded-lg border border-border">
-              <Image src={previewSrc} alt="" fill className="object-cover" sizes="320px" />
-            </div>
-          ) : null}
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           {saved ? (
@@ -454,9 +499,29 @@ export function SeasonalityEditorView() {
             >
               Отмена
             </Button>
+            {!isNew && selectedId ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="text-destructive"
+                onClick={() => {
+                  const p = sorted.find((x) => x.id === selectedId);
+                  if (p) setDeleteTarget(p);
+                }}
+              >
+                <Trash2 className="size-4" aria-hidden />
+                Удалить
+              </Button>
+            ) : null}
           </div>
-        </section>
-      ) : null}
+            </section>
+          ) : (
+            <p className="p-6 text-sm text-muted-foreground">
+              Выберите пост в списке слева или нажмите «Добавить».
+            </p>
+          )
+        }
+      />
 
       <AdminConfirmDialog
         open={deactivateOpen}

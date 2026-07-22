@@ -62,7 +62,7 @@ export function ProfileTabs() {
 
   return (
     <nav
-      className="mb-4 flex gap-1 overflow-x-auto rounded-[var(--radius-lg)] border border-border p-1 text-sm"
+      className="mb-4 flex gap-1 overflow-x-auto text-sm"
       aria-label="Разделы кабинета"
       data-testid="profile-tabs"
     >
@@ -73,7 +73,7 @@ export function ProfileTabs() {
             key={id}
             href={profileTabHref(id)}
             className={cn(
-              "shrink-0 rounded-md px-3 py-2 transition-colors",
+              "shrink-0 rounded-full px-3 py-2 transition-colors",
               isActive
                 ? "bg-surface text-foreground"
                 : "text-muted-foreground hover:text-foreground",

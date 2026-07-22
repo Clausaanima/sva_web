@@ -60,10 +60,7 @@ export function ProfileAccountSection({
   }
 
   return (
-    <section
-      className="rounded-[var(--radius-lg)] border border-border p-4"
-      data-testid="profile-account"
-    >
+    <section data-testid="profile-account">
       <h2 className="mb-1 text-lg font-medium">Личные данные</h2>
       <p className="mb-4 text-xs text-muted-foreground">
         Имя для входа и пароль меняются через администратора. Здесь — контакты для связи
@@ -132,7 +129,7 @@ export function ProfileAccountSection({
           </p>
         ) : null}
         {saved ? (
-          <p className="text-sm text-[var(--accent-green)]" role="status">
+          <p className="text-sm text-foreground" role="status">
             Сохранено
           </p>
         ) : null}

@@ -27,12 +27,13 @@ def _load_contract_openapi() -> dict:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    hide_docs = settings.is_production
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        docs_url="/docs",
-        redoc_url="/redoc",
-        openapi_url="/openapi.json",
+        docs_url=None if hide_docs else "/docs",
+        redoc_url=None if hide_docs else "/redoc",
+        openapi_url=None if hide_docs else "/openapi.json",
     )
 
     app.add_middleware(HttpMetricsMiddleware)
@@ -41,8 +42,17 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        # Явный список заголовков, которые реально шлёт фронт/EPF (H3-3).
+        allow_headers=[
+            "Content-Type",
+            "Authorization",
+            "X-Request-ID",
+            "Idempotency-Key",
+            "X-Api-Version",
+            "X-SVA-API-Password",
+            "X-SVA-Auth-Retry",
+        ],
         expose_headers=["X-Request-ID"],
     )
 

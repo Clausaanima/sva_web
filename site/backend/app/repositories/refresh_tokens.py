@@ -26,6 +26,7 @@ class RefreshTokensRepository:
         )
 
     def get_active(self, jti: UUID) -> dict | None:
+        """Только для чтения (без ротации). Используй revoke_and_get для refresh-флоу."""
         row = self._db.execute(
             text(
                 """
@@ -39,6 +40,24 @@ class RefreshTokensRepository:
         if not row or row["revoked_at"] is not None:
             return None
         return dict(row)
+
+    def revoke_and_get(self, jti: UUID) -> dict | None:
+        """Атомарный revoke+read (H3-4): UPDATE...RETURNING — защита от параллельного refresh.
+
+        Если возвращает None — токен уже отозван (параллельный запрос успел первым) → 401.
+        """
+        row = self._db.execute(
+            text(
+                """
+                UPDATE refresh_tokens
+                SET revoked_at = NOW()
+                WHERE token_jti = :jti AND revoked_at IS NULL
+                RETURNING user_id, token_jti, expires_at
+                """
+            ),
+            {"jti": str(jti)},
+        ).mappings().first()
+        return dict(row) if row else None
 
     def revoke(self, jti: UUID) -> None:
         self._db.execute(

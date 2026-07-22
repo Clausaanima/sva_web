@@ -5,7 +5,6 @@ import { Phone } from "lucide-react";
 
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
-import { StateIllustration } from "@/components/feedback/state-illustration";
 import { buttonVariants } from "@/components/ui/button";
 import { usePublicManagers } from "@/lib/auth/public-managers-api";
 import { cn } from "@/lib/utils";
@@ -14,19 +13,31 @@ export function ForgotPasswordView() {
   const { data: managers, isLoading, isError, refetch } = usePublicManagers();
 
   return (
-    <div className="w-full max-w-md text-center" data-testid="forgot-password">
-      <StateIllustration variant="empty" className="mb-5" />
-      <h1
-        className="mb-2 text-xl font-normal"
-        style={{ fontFamily: "var(--font-accent)" }}
-      >
-        Сброс пароля
-      </h1>
-      <p className="home-body text-sm leading-relaxed text-muted-foreground">
+    <div className="w-full" data-testid="forgot-password">
+      <h1 className="auth-page__title">Сброс пароля</h1>
+      <p className="auth-page__lead">
         Пароль в B2B-кабинете не сбрасывается автоматически — так мы защищаем доступ
-        к ценам и заказам вашей компании. Свяжитесь с менеджером SVA: он подтвердит
-        личность и выдаст новые данные для входа.
+        к ценам и заказам вашей компании.
       </p>
+
+      <section className="mt-6 space-y-3 rounded-xl border border-border bg-muted/20 p-4 text-left">
+        <h2 className="text-sm font-medium">Если менеджер прислал ссылку</h2>
+        <p className="text-sm text-muted-foreground">
+          Откройте персональную ссылку из сообщения SVA — на странице будут видны
+          ваши организации, после этого задайте новый пароль.
+        </p>
+        <Link href="/set-password" className={buttonVariants({ variant: "default" })}>
+          У меня есть ссылка или код
+        </Link>
+      </section>
+
+      <section className="mt-6 space-y-3 text-left">
+        <h2 className="text-sm font-medium">Если ссылки нет</h2>
+        <p className="text-sm text-muted-foreground">
+          Свяжитесь с менеджером SVA: он подтвердит личность и пришлёт новую ссылку
+          для сброса (как при первом входе).
+        </p>
+      </section>
 
       {isLoading ? (
         <LoadingState
@@ -48,15 +59,9 @@ export function ForgotPasswordView() {
       ) : null}
 
       {!isLoading && !isError && managers && managers.length > 0 ? (
-        <ul
-          className="sva-state-panel mt-6 space-y-3 px-4 py-4 text-left"
-          aria-label="Менеджеры SVA"
-        >
+        <ul className="auth-contact-list mt-4" aria-label="Менеджеры SVA">
           {managers.map((m) => (
-            <li
-              key={`${m.full_name}-${m.phone ?? ""}`}
-              className="rounded-[var(--radius-md)] border border-border bg-background px-3 py-2.5"
-            >
+            <li key={`${m.full_name}-${m.phone ?? ""}`}>
               <p className="text-sm font-medium text-foreground">{m.full_name}</p>
               {m.phone ? (
                 <a
@@ -91,15 +96,9 @@ export function ForgotPasswordView() {
         </p>
       ) : null}
 
-      <div className="mt-8 flex flex-col gap-2">
-        <Link href="/login" className={buttonVariants({ variant: "outline" })}>
+      <div className="mt-8">
+        <Link href="/login" className="auth-link">
           Вернуться ко входу
-        </Link>
-        <Link
-          href="/register"
-          className="text-sm text-muted-foreground underline hover:text-foreground"
-        >
-          Ещё не клиент? Заявка на регистрацию
         </Link>
       </div>
     </div>

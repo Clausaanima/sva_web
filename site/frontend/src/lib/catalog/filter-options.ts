@@ -13,11 +13,26 @@ export type CategoryAttributesFacet = {
   weights_g: number[];
 };
 
+export type ArrivalWaveOption = {
+  arrival_date: string;
+  countries: string[];
+  product_count: number;
+};
+
 export type CatalogFilterOptions = {
   categories: CategoryFacet[];
   colors: string[];
   countries: string[];
   attributesByCategory: Record<string, CategoryAttributesFacet>;
+  arrivalWaves: ArrivalWaveOption[];
+};
+
+export const EMPTY_CATALOG_FILTER_OPTIONS: CatalogFilterOptions = {
+  categories: [],
+  colors: [],
+  countries: [],
+  attributesByCategory: {},
+  arrivalWaves: [],
 };
 
 function normCategoryId(categoryId: string): string {

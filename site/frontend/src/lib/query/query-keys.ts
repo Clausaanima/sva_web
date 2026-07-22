@@ -37,6 +37,9 @@ export const queryKeys = {
   banners: {
     list: ["banners", "list"] as const,
   },
+  homeStock: {
+    list: ["home-stock", "list"] as const,
+  },
   seasonality: {
     list: ["seasonality", "list"] as const,
   },
@@ -74,6 +77,8 @@ export const queryKeys = {
         ["admin", "content", "product", productId, "images"] as const,
       banners: (params: Record<string, unknown>) =>
         ["admin", "content", "banners", params] as const,
+      homeStock: (params: Record<string, unknown>) =>
+        ["admin", "content", "home-stock", params] as const,
       seasonality: (params: Record<string, unknown>) =>
         ["admin", "content", "seasonality", params] as const,
     },

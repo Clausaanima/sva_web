@@ -26,6 +26,8 @@ function formatAuditAction(action: string): string {
     "content.seasonality.create": "создание поста сезонности",
     "content.seasonality.update": "изменение поста сезонности",
     "content.seasonality.delete": "удаление поста сезонности",
+    "content.sync.1c.nomenclature": "импорт номенклатуры из 1С",
+    "content.sync.1c.catalog": "импорт каталога из 1С",
   };
   return map[action] ?? action;
 }
@@ -131,8 +133,14 @@ export function ContentOverviewView() {
         <Link href="/admin/content/banners" className="underline">
           Баннеры
         </Link>
+        <Link href="/admin/content/home-stock" className="underline">
+          Сегодня на складе
+        </Link>
         <Link href="/admin/content/seasonality" className="underline">
           Сезонность
+        </Link>
+        <Link href="/admin/content/sync-1c" className="underline">
+          Синхронизация 1С
         </Link>
         <Link href="/admin/content/help" className="underline">
           Инструкция

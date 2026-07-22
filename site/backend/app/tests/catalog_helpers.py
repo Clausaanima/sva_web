@@ -32,3 +32,9 @@ def first_transit_line(client: TestClient, headers: dict) -> dict:
     items = catalog_items(client, headers=headers, scope="transit", limit=1)
     assert items, "No transit catalog items — run seed/import"
     return items[0]
+
+
+def pack_order_quantity(line: dict, packs: int = 1) -> int:
+    """Количество стеблей, кратное упаковке (как в UI корзины)."""
+    pack = int(line.get("pack_quantity") or 25)
+    return max(1, pack) * packs

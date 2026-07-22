@@ -13,6 +13,11 @@ export type CatalogFiltersApiResponse = {
     string,
     { growth_cm: number[]; sizes: string[]; weights_g: number[] }
   >;
+  arrival_waves?: {
+    arrival_date: string;
+    countries: string[];
+    product_count: number;
+  }[];
 };
 
 export function toFilterOptions(body: CatalogFiltersApiResponse): CatalogFilterOptions {
@@ -35,5 +40,10 @@ export function toFilterOptions(body: CatalogFiltersApiResponse): CatalogFilterO
         },
       ]),
     ),
+    arrivalWaves: (body.arrival_waves ?? []).map((w) => ({
+      arrival_date: String(w.arrival_date).slice(0, 10),
+      countries: w.countries ?? [],
+      product_count: w.product_count ?? 0,
+    })),
   };
 }

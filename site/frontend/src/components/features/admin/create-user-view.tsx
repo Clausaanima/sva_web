@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +10,8 @@ import {
   type ClientSearchItem,
 } from "@/lib/api/admin-api";
 import { formatAdminError } from "@/lib/api/admin-errors";
+import { suggestUsernameFromFullName } from "@/lib/admin/suggest-username";
+import { cn } from "@/lib/utils";
 
 const fieldClass =
   "w-full min-h-10 rounded-xl border px-3 py-2 text-sm";
@@ -17,6 +19,7 @@ const fieldClass =
 export function CreateUserView() {
   const router = useRouter();
   const [username, setUsername] = useState("");
+  const [usernameTouched, setUsernameTouched] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -25,14 +28,31 @@ export function CreateUserView() {
   const [clientQ, setClientQ] = useState("");
   const [hits, setHits] = useState<ClientSearchItem[]>([]);
   const [selected, setSelected] = useState<ClientSearchItem[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const selectedIds = new Set(selected.map((s) => s.id));
 
+  useEffect(() => {
+    if (usernameTouched) {
+      return;
+    }
+    const suggested = suggestUsernameFromFullName(fullName);
+    if (suggested) {
+      setUsername(suggested);
+    }
+  }, [fullName, usernameTouched]);
+
   async function search() {
-    const rows = await adminSearchClients(clientQ.trim());
-    setHits(rows.filter((r) => !selectedIds.has(r.id)));
+    setSearchError(null);
+    try {
+      const rows = await adminSearchClients(clientQ.trim());
+      setHits(rows.filter((r) => !selectedIds.has(r.id)));
+    } catch {
+      setSearchError("Поиск не удался");
+      setHits([]);
+    }
   }
 
   function toggleClient(c: ClientSearchItem) {
@@ -40,6 +60,14 @@ export function CreateUserView() {
       setSelected((prev) => prev.filter((x) => x.id !== c.id));
     } else {
       setSelected((prev) => [...prev, c]);
+    }
+  }
+
+  function applySuggestedUsername() {
+    const suggested = suggestUsernameFromFullName(fullName);
+    if (suggested) {
+      setUsername(suggested);
+      setUsernameTouched(false);
     }
   }
 
@@ -70,17 +98,40 @@ export function CreateUserView() {
       <h1 className="text-xl font-semibold">Новый пользователь B2B</h1>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <label className="block text-sm">
-        Логин *
+        ФИО
         <input
           className={fieldClass}
-          required
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Иванов Иван"
         />
       </label>
       <label className="block text-sm">
-        ФИО
-        <input className={fieldClass} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+        Логин *
+        <div className="mt-1 flex flex-wrap gap-2">
+          <input
+            className={cn(fieldClass, "min-w-[200px] flex-1")}
+            required
+            value={username}
+            onChange={(e) => {
+              setUsernameTouched(true);
+              setUsername(e.target.value.toLowerCase());
+            }}
+            placeholder="ivanov_ivan"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!fullName.trim()}
+            onClick={applySuggestedUsername}
+          >
+            Из ФИО
+          </Button>
+        </div>
+        <span className="mt-1 block text-xs text-muted-foreground">
+          Латиница, цифры, точка, дефис. Подставляется автоматически из ФИО.
+        </span>
       </label>
       <label className="block text-sm">
         Email
@@ -106,6 +157,9 @@ export function CreateUserView() {
             Найти
           </Button>
         </div>
+        {searchError ? (
+          <p className="text-sm text-destructive">{searchError}</p>
+        ) : null}
         {selected.length > 0 && (
           <ul className="text-sm space-y-1 rounded-lg bg-muted/40 p-2">
             {selected.map((c, i) => (
@@ -159,7 +213,7 @@ export function CreateUserView() {
       </label>
       <label className="flex gap-2 text-sm">
         <input type="checkbox" checked={issueCode} onChange={(e) => setIssueCode(e.target.checked)} />
-        Сразу выпустить код
+        Сразу выпустить ссылку приглашения
       </label>
       <Button type="submit" disabled={busy} data-testid="admin-create-user">
         {busy ? "Создание…" : "Создать"}

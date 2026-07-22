@@ -9,6 +9,10 @@ export function makeQueryClient(): QueryClient {
       queries: {
         ...cacheOptions(CACHE_MS.SSR_PREFETCH),
         retry: QUERY_RETRY.queries,
+        // H1-6: не рефетчить при возврате во вкладку — устраняет «мигание» заказов/профиля.
+        // Свежесть обеспечивается через invalidateQueries после мутаций и refetchOnMount.
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: true,
       },
     },
   });

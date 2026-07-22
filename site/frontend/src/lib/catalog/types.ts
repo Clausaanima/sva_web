@@ -20,10 +20,26 @@ export type CatalogProduct = components["schemas"]["Product"] & {
   is_new?: boolean;
   description?: string | null;
   image_url?: string | null;
+  earliest_arrival_date?: string | null;
+  variant_count?: number;
+  min_price_rub?: number | null;
+  characteristic_name?: string | null;
+  growth_cm?: number | null;
+  size?: string | null;
+  weight_g?: number | null;
+};
+
+export type TransitShipment = {
+  transit_id: string;
+  expected_arrival_date: string;
+  available_quantity: number;
+  price_rub?: number | null;
+  max_preorder_quantity?: number | null;
 };
 
 export type ProductVariant = {
   link_id: string;
+  characteristic_name?: string | null;
   growth_cm?: number | null;
   size?: string | null;
   weight_g?: number | null;
@@ -34,4 +50,5 @@ export type ProductVariant = {
   in_transit?: boolean;
   expected_arrival_date?: string | null;
   max_preorder_quantity?: number | null;
+  transit_shipments?: TransitShipment[];
 };

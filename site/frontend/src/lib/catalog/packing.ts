@@ -30,13 +30,23 @@ export function maxPackOrderQuantity(stock: number, packQty: number): number {
   return Math.floor(stock / step) * step;
 }
 
-/** Ограничение склада для ± пачки; для предзаказа не передавать stock. */
+/** Ограничение склада для ± пачки; для предзаказа — доступный остаток поставки. */
 export function packingStockCap(
   scope: "in_stock" | "transit",
   stock: number | undefined,
   maxPreorder?: number | null,
 ): number | undefined {
   if (scope === "transit") {
+    if (typeof stock === "number" && Number.isFinite(stock) && stock > 0) {
+      if (
+        typeof maxPreorder === "number" &&
+        Number.isFinite(maxPreorder) &&
+        maxPreorder > 0
+      ) {
+        return Math.min(stock, maxPreorder);
+      }
+      return stock;
+    }
     if (
       typeof maxPreorder === "number" &&
       Number.isFinite(maxPreorder) &&
@@ -88,6 +98,30 @@ export function packagingHint(packQty: number): string {
   return `Упаковка ${packQty} шт`;
 }
 
+/** Короткая метка упаковки на карточке (эталон Float). */
+export function packShortLabel(
+  packQty: number,
+  packType?: string | null,
+): string {
+  const ptype = (packType?.trim() || DEFAULT_PACK_TYPE).toLowerCase();
+  if (ptype.startsWith("пач")) {
+    return `пач. ${packQty}`;
+  }
+  if (ptype.startsWith("кор")) {
+    return `кор. ${packQty}`;
+  }
+  if (ptype.startsWith("уп")) {
+    return `уп. ${packQty}`;
+  }
+  return `${packQty} шт`;
+}
+
+/** Короткая подпись лимита предзаказа для PDP и поставок. */
+export function maxPreorderHintLabel(maxStems: number): string {
+  const n = Math.max(0, Math.floor(maxStems));
+  return `Макс. ${n.toLocaleString("ru-RU")} стеблей`;
+}
+
 export type OrderQuantityLimit = {
   packQuantity: number;
   stockQuantity?: number;
@@ -106,7 +140,11 @@ export function clampOrderQuantity(
   const step = Math.max(1, limits.packQuantity);
   let cap: number | undefined;
   if (limits.isPreorder) {
-    cap = packingStockCap("transit", undefined, limits.maxPreorderQuantity);
+    cap = packingStockCap(
+      "transit",
+      limits.stockQuantity,
+      limits.maxPreorderQuantity,
+    );
   } else if (limits.stockQuantity !== undefined) {
     cap = packingStockCap("in_stock", limits.stockQuantity);
   }

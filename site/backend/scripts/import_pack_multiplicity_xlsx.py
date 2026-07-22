@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,6 +53,55 @@ def _db_url() -> str:
 def _normalize_pack_type(raw: str | None) -> str:
     key = (raw or "").strip().lower()
     return PACK_TYPE_MAP.get(key, key or "пачка")
+
+
+def _normalize_product_name(name: str) -> str:
+    """Collapse spaces and strip parenthetical suffixes for fuzzy name match."""
+    s = name.casefold().strip()
+    s = re.sub(r"\s+", " ", s)
+    s = re.sub(r"\s*\([^)]*\)\s*", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _build_pack_indexes(
+    products: list[PackRow],
+) -> tuple[dict[str, PackRow], dict[str, PackRow], dict[str, tuple[int, str]]]:
+    by_name = {row.name: row for row in products}
+    by_norm: dict[str, PackRow] = {}
+    cat_buckets: dict[str, Counter[tuple[int, str]]] = defaultdict(Counter)
+    for row in products:
+        norm = _normalize_product_name(row.name)
+        by_norm.setdefault(norm, row)
+        cat_buckets[row.category_name][(row.pack_quantity, row.pack_type)] += 1
+    cat_mode = {
+        category: counter.most_common(1)[0][0]
+        for category, counter in cat_buckets.items()
+    }
+    return by_name, by_norm, cat_mode
+
+
+def _update_product_pack(
+    cur: psycopg.Cursor,
+    *,
+    product_id: str,
+    pack_quantity: int,
+    pack_type: str,
+) -> bool:
+    cur.execute(
+        """
+        UPDATE products
+        SET pack_quantity = %s,
+            pack_type = %s,
+            updated_at = NOW()
+        WHERE id = %s
+          AND (
+            pack_quantity IS DISTINCT FROM %s
+            OR pack_type IS DISTINCT FROM %s
+          )
+        """,
+        (pack_quantity, pack_type, product_id, pack_quantity, pack_type),
+    )
+    return cur.rowcount > 0
 
 
 def _is_category_row(packing: object) -> bool:
@@ -189,10 +239,13 @@ def import_pack_multiplicity(conn: psycopg.Connection, xlsx_path: Path) -> dict[
 
     stats = {
         "updated_pack": 0,
+        "updated_pack_by_norm": 0,
+        "updated_pack_by_category": 0,
         "inserted_products": 0,
         "inserted_categories": 0,
         "skipped_existing": 0,
     }
+    pack_by_name, pack_by_norm, pack_by_category = _build_pack_indexes(products)
 
     with conn.cursor() as cur:
         cur.execute(
@@ -227,27 +280,12 @@ def import_pack_multiplicity(conn: psycopg.Connection, xlsx_path: Path) -> dict[
 
         for row in products:
             if row.name in products_by_name:
-                cur.execute(
-                    """
-                    UPDATE products
-                    SET pack_quantity = %s,
-                        pack_type = %s,
-                        updated_at = NOW()
-                    WHERE id = %s
-                      AND (
-                        pack_quantity IS DISTINCT FROM %s
-                        OR pack_type IS DISTINCT FROM %s
-                      )
-                    """,
-                    (
-                        row.pack_quantity,
-                        row.pack_type,
-                        products_by_name[row.name],
-                        row.pack_quantity,
-                        row.pack_type,
-                    ),
-                )
-                if cur.rowcount:
+                if _update_product_pack(
+                    cur,
+                    product_id=products_by_name[row.name],
+                    pack_quantity=row.pack_quantity,
+                    pack_type=row.pack_type,
+                ):
                     stats["updated_pack"] += 1
                 else:
                     stats["skipped_existing"] += 1
@@ -297,6 +335,40 @@ def import_pack_multiplicity(conn: psycopg.Connection, xlsx_path: Path) -> dict[
             _insert_minimal_variant(cur, prod_id=prod_id, prod_ext=prod_ext)
             stats["inserted_products"] += 1
 
+        cur.execute(
+            """
+            SELECT p.id::text, p.name, c.name
+            FROM products p
+            LEFT JOIN categories c ON c.id = p.category_id
+            WHERE p.pack_quantity IS NULL
+            """
+        )
+        for product_id, product_name, category_name in cur.fetchall():
+            pack_row = pack_by_norm.get(_normalize_product_name(product_name))
+            if pack_row is not None:
+                if _update_product_pack(
+                    cur,
+                    product_id=product_id,
+                    pack_quantity=pack_row.pack_quantity,
+                    pack_type=pack_row.pack_type,
+                ):
+                    stats["updated_pack_by_norm"] += 1
+                continue
+
+            if not category_name:
+                continue
+            cat_pack = pack_by_category.get(category_name)
+            if cat_pack is None:
+                continue
+            pack_quantity, pack_type = cat_pack
+            if _update_product_pack(
+                cur,
+                product_id=product_id,
+                pack_quantity=pack_quantity,
+                pack_type=pack_type,
+            ):
+                stats["updated_pack_by_category"] += 1
+
     return stats
 
 
@@ -321,6 +393,8 @@ def main() -> None:
     print(
         "Pack import OK · "
         f"updated_pack={stats['updated_pack']} · "
+        f"updated_pack_by_norm={stats['updated_pack_by_norm']} · "
+        f"updated_pack_by_category={stats['updated_pack_by_category']} · "
         f"inserted_products={stats['inserted_products']} · "
         f"inserted_categories={stats['inserted_categories']} · "
         f"skipped_existing={stats['skipped_existing']} · "

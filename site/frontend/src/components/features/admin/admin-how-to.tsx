@@ -22,24 +22,24 @@ export function AdminHowTo({
   return (
     <section
       className={cn(
-        "rounded-xl border border-border bg-muted/20 text-sm",
+        "min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-muted/20 text-sm",
         className,
       )}
       data-testid="admin-how-to"
     >
       <button
         type="button"
-        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left font-medium"
+        className="flex w-full min-w-0 items-center justify-between gap-2 px-3 py-3 text-left font-medium sm:px-4"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span>{title}</span>
-        <span className="text-muted-foreground" aria-hidden>
+        <span className="min-w-0 break-words">{title}</span>
+        <span className="shrink-0 text-muted-foreground" aria-hidden>
           {open ? "−" : "+"}
         </span>
       </button>
       {open ? (
-        <div className="space-y-2 border-t border-border px-4 py-3 text-muted-foreground">
+        <div className="min-w-0 space-y-2 break-words border-t border-border px-3 py-3 text-muted-foreground [overflow-wrap:anywhere] sm:px-4">
           {children}
         </div>
       ) : null}

@@ -2,6 +2,8 @@
  * Утверждённые корпоративные показатели SVA Flora Group.
  * Обновляйте по внутренним отчётам / финансов / CRM (не из демо-каталога).
  */
+import { SVA_SUPPLY_GEOGRAPHY_SHORT } from "@/lib/home/constants";
+
 export const SVA_COMPANY_VERIFIED = {
   /** Годовой оборот группы, млрд ₽ */
   turnoverBillions: 1.2,
@@ -56,7 +58,7 @@ export function buildVerifiedFactCards(): CompanyFactCard[] {
       id: "suppliers",
       value: formatFactPlus(v.supplyPartners),
       label: "поставщиков",
-      detail: "Плантации и прямые каналы поставки",
+      detail: `Плантации и частные фермы — ${SVA_SUPPLY_GEOGRAPHY_SHORT}`,
       source: "verified",
     },
     {
@@ -106,7 +108,7 @@ export function buildCatalogFactCards(stats: CompanyCatalogStats): CompanyFactCa
       id: "countries",
       value: formatFactPlus(stats.countries_count),
       label: "стран происхождения",
-      detail: "География поставок в ассортименте",
+      detail: `Россия, Китай, Эквадор, Нидерланды и другие страны`,
       source: "catalog",
     });
   }

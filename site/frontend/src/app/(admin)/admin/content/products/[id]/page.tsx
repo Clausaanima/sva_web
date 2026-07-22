@@ -10,7 +10,7 @@ export default async function AdminContentProductPage({ params }: PageProps) {
   const { id } = await params;
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">Загрузка…</p>}>
-      <ProductEditorView productId={id} />
+      <ProductEditorView productId={id} embedded />
     </Suspense>
   );
 }

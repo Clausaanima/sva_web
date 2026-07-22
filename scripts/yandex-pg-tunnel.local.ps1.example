@@ -1,0 +1,10 @@
+# Скопируйте в yandex-pg-tunnel.local.ps1 и подставьте FQDN из консоли Yandex.
+# Managed PostgreSQL -> sva-prod-pg -> Подключение
+
+$PgHost = "rc1b-XXXXXXXX.mdb.yandexcloud.net"
+$PgPort = 6432   # или 5432 — как в консоли
+
+$VmHost = "111.88.150.244"
+$VmUser = "ubuntu"
+$KeyPath = "$env:USERPROFILE\.ssh\sva_prod_ed25519"
+$LocalPort = 15432

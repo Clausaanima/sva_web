@@ -113,7 +113,11 @@ def test_access_code_preview_activate_flow():
         headers=_HEADERS,
     )
     assert prev.status_code == 200
-    assert prev.json()["username"] == uname
+    body = prev.json()
+    assert body["username"] == uname
+    assert body["purpose"] == "first_access"
+    assert isinstance(body.get("clients"), list)
+    assert len(body["clients"]) >= 1
 
     act = client.post(
         "/api/v1/auth/access-code/activate",

@@ -65,7 +65,9 @@ class AuthService:
                 subcode="TOKEN_INVALID",
             )
         jti = UUID(payload.jti)
-        stored = self._refresh.get_active(jti)
+        # H3-4: атомарный revoke+read — параллельный refresh с тем же токеном
+        # получит None и упадёт с TOKEN_REVOKED, не выдав второй пары токенов.
+        stored = self._refresh.revoke_and_get(jti)
         if not stored:
             raise AuthError(
                 "AUTH_ERROR",
@@ -76,6 +78,7 @@ class AuthService:
         if exp.tzinfo is None:
             exp = exp.replace(tzinfo=UTC)
         if exp < datetime.now(UTC):
+            # Токен уже отозван выше — дополнительный revoke не нужен.
             raise AuthError(
                 "AUTH_ERROR",
                 "Refresh token expired",
@@ -88,7 +91,6 @@ class AuthService:
                 "Invalid refresh token",
                 subcode="TOKEN_INVALID",
             )
-        self._refresh.revoke(jti)
         row = self._users.get_by_id(user_id) or {}
         sv = int(row.get("session_version") or 0)
         access = jwt_tokens.create_access_token(user_id, session_version=sv)

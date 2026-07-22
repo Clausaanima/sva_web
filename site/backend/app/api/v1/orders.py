@@ -1,9 +1,13 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Query
 from sqlalchemy.orm import Session
 
-from app.api.dependencies.auth import get_admin_db, get_rls_db, require_approved_user
+from app.api.dependencies.auth import (
+    get_admin_db,
+    get_rls_db,
+    require_approved_user,
+)
 from app.api.exceptions import ApiException
 from app.domain.user_context import CurrentUser
 from app.schemas.orders import (
@@ -39,8 +43,10 @@ def _map_error(exc: OrdersError) -> ApiException:
 @router.get("", response_model=list[OrderOut])
 def list_orders(
     svc: OrdersService = Depends(get_orders_service),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
 ) -> list[OrderOut]:
-    return svc.list_orders()
+    return svc.list_orders(limit=limit, offset=offset)
 
 
 @router.post("", response_model=OrderOut, status_code=201)
@@ -91,3 +97,5 @@ def update_status(
         return svc.update_status(user, order_id, body)
     except OrdersError as exc:
         raise _map_error(exc) from exc
+
+

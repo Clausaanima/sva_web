@@ -32,6 +32,9 @@ export function AdminConfirmDialog({
     <div
       className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
       role="presentation"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
     >
       <button
         type="button"
@@ -53,7 +56,8 @@ export function AdminConfirmDialog({
           {description}
         </p>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={onCancel}>
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+          <Button type="button" variant="outline" autoFocus onClick={onCancel}>
             {cancelLabel}
           </Button>
           <Button

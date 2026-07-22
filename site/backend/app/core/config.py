@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     app_name: str = "SVA Web API"
     app_version: str = "1.0.0"
     debug: bool = False
+    environment: str = "development"
     api_prefix: str = "/api/v1"
 
     database_url: str = (
@@ -24,6 +25,7 @@ class Settings(BaseSettings):
     )
     database_api_url: str | None = None
     sva_api_password: str = "SvaApi_Dev_2026!"
+    access_code_pepper: str = "dev-access-code-pepper-min-16-ch"
 
     jwt_secret_key: str = "change-me-dev-only-min-32-chars-long!!"
     jwt_algorithm: str = "HS256"
@@ -33,21 +35,51 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     site_public_url: str = "http://127.0.0.1:3000"
 
-    # GigaChat — текстовый совет (Freemium, developers.sber.ru).
-    gigachat_credentials: str | None = None
-    gigachat_model: str = "GigaChat"
-    # Модель для text2image; если пусто — как gigachat_model (для эскиза часто GigaChat-2-Max).
-    gigachat_image_model: str | None = None
-    gigachat_scope: str = "GIGACHAT_API_PERS"
-    gigachat_verify_ssl: bool = False
-
-    # Локальный Ollama (запасной вариант, по умолчанию выключен).
-    ollama_enabled: bool = False
-    ollama_base_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "llama3.2:1b"
+    # Пул БД на воркер. Итог коннектов: workers × 2 движка × (pool_size + max_overflow).
+    # Свериться с max_connections Managed PostgreSQL перед ростом WEB_CONCURRENCY.
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+    db_pool_recycle_sec: int = 1800
+    # statement_timeout — только для API-движка (пользовательские запросы должны быть быстрыми).
+    # Админский движок обслуживает массовые импорты 1С и login — таймаут не вешаем (0 = выкл).
+    db_statement_timeout_ms: int = 15000
+    db_admin_statement_timeout_ms: int = 0
 
     # Redis read-through cache (staging/prod; пусто = BYPASS)
     redis_url: str | None = None
+
+    # Метрики (P3-15): Bearer-токен для GET /metrics. Пусто = 404 в проде.
+    # Пример: METRICS_TOKEN=<случайный 32 символа>; задать в Prometheus scrape_config.
+    metrics_token: str | None = None
+
+    # Логирование медленных HTTP-запросов и SQL-запросов (P3-15).
+    slow_request_threshold_ms: int = 500
+    slow_sql_threshold_ms: int = 500
+
+    # Yandex Object Storage (S3-compatible) — каталог фото; локальный диск если выкл.
+    s3_catalog_enabled: bool = False
+    s3_endpoint: str = "https://storage.yandexcloud.net"
+    s3_bucket: str | None = None
+    s3_access_key: str | None = None
+    s3_secret_key: str | None = None
+    s3_region: str = "ru-central1"
+    cdn_public_url: str | None = None
+    onec_exchange_root: str = str(_REPO_ROOT / "integration" / "1c" / "exchange")
+    # http — outbox + API only; file — outgoing files; both — dev fallback.
+    onec_sync_transport: str = "http"
+    # Audit actor for automated 1C file imports (default: seed staff user).
+    sync_1c_actor_user_id: str = "e1000002-0002-4002-8002-000000000002"
+    sync_1c_poll_interval_sec: float = 3.0
+
+    @property
+    def s3_catalog_configured(self) -> bool:
+        return bool(
+            self.s3_catalog_enabled
+            and self.s3_bucket
+            and self.s3_access_key
+            and self.s3_secret_key
+            and self.cdn_public_url
+        )
 
     @property
     def api_database_url(self) -> str:
@@ -68,7 +100,47 @@ class Settings(BaseSettings):
     def openapi_path(self) -> Path:
         return _OPENAPI_PATH
 
+    @property
+    def is_production(self) -> bool:
+        return self.environment.strip().lower() == "production"
+
+
+_DEV_JWT_SECRETS = frozenset(
+    {
+        "change-me-dev-only-min-32-chars-long!!",
+        "change-me-prod-min-32-chars-random!!",
+    }
+)
+_DEV_API_PASSWORDS = frozenset({"SvaApi_Dev_2026!"})
+_DEV_ACCESS_CODE_PEPPERS = frozenset(
+    {
+        "dev-access-code-pepper-min-16-ch",
+        "change-me-access-code-pepper",
+    }
+)
+
+
+def _validate_production_settings(settings: Settings) -> None:
+    errors: list[str] = []
+    if (
+        settings.jwt_secret_key in _DEV_JWT_SECRETS
+        or settings.jwt_secret_key.strip().lower().startswith("change-me")
+    ):
+        errors.append("JWT_SECRET_KEY must not use a dev placeholder in production")
+    if settings.sva_api_password in _DEV_API_PASSWORDS:
+        errors.append("SVA_API_PASSWORD must not use the dev default in production")
+    if (
+        settings.access_code_pepper in _DEV_ACCESS_CODE_PEPPERS
+        or len(settings.access_code_pepper.strip()) < 16
+    ):
+        errors.append("ACCESS_CODE_PEPPER must be a unique secret (>=16 chars) in production")
+    if errors:
+        raise RuntimeError("; ".join(errors))
+
 
 def get_settings() -> Settings:
     """Каждый вызов читает .env заново (удобно при правке без рестарта uvicorn)."""
-    return Settings()
+    settings = Settings()
+    if settings.is_production:
+        _validate_production_settings(settings)
+    return settings

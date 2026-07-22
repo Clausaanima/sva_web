@@ -41,6 +41,7 @@ npm run lint
 | Variable | Description |
 |----------|-------------|
 | `NEXT_PUBLIC_API_URL` | Base URL FastAPI (`http://localhost:8000`) |
+| `NEXT_PUBLIC_YM_COUNTER_ID` | Номер счётчика Яндекс.Метрики (опционально; загрузка только после «Принять» в cookie-баннере) |
 
 ## Структура (целевая)
 
@@ -81,8 +82,7 @@ npm run generate:api   # → src/lib/api/generated/schema.d.ts
 ## Дизайн-токены (development-plan 4.3)
 
 - `src/app/globals.css` + `src/app/fonts.css` — тёмная тема (`html.dark`), акцент `#8cc63f`, скроллбар §2.3.0.1
-- `public/fonts/geist/` — self-host Geist (woff2, кириллица)
-- `public/fonts/circe/` — положите `Circe-Regular.woff2` при появлении лицензии (пока fallback)
+- `public/fonts/manrope/` — self-host Manrope (единственный UI-шрифт, woff2, кириллица, SIL OFL 1.1)
 - `public/brand/` — SVG из `site/resources/brand/` (`scripts/copy-brand-assets.ps1`)
 
 ```bash

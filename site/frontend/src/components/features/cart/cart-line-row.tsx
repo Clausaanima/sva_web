@@ -5,10 +5,15 @@ import { Trash2 } from "lucide-react";
 
 import { ProductPhoto } from "@/components/features/catalog/product-photo";
 import { cartLineDetailHref } from "@/lib/cart/line-detail";
+import {
+  cartLineOrderCap,
+  cartLinePackQuantity,
+  cartLineUnavailableLabel,
+  isCartLineUnavailable,
+} from "@/lib/cart/line-availability";
 import { formatRubAmount, lineSubtotalRub } from "@/lib/cart/format";
 import { formatPriceRub, formatStockCount } from "@/lib/catalog/format";
 import {
-  DEFAULT_PACK_QUANTITY,
   isAtMaxPackQuantity,
   packCount,
   packagingHint,
@@ -25,34 +30,50 @@ type CartLineRowProps = {
 export function CartLineRow({ line }: CartLineRowProps) {
   const setLineQuantity = useCartStore((s) => s.setLineQuantity);
   const removeLine = useCartStore((s) => s.removeLine);
-  const packQty = line.packQuantity > 0 ? line.packQuantity : DEFAULT_PACK_QUANTITY;
+  const packQty = cartLinePackQuantity(line);
+  const unavailable = isCartLineUnavailable(line);
+  const orderCap = cartLineOrderCap(line);
   const packs = packCount(line.quantity, packQty);
   const detailHref = cartLineDetailHref(line);
-  const stockCap = line.isPreorder ? undefined : line.stockQuantity;
-  const atMax = isAtMaxPackQuantity(line.quantity, packQty, stockCap);
+  const stockCap = unavailable ? 0 : orderCap;
+  const atMax = unavailable || isAtMaxPackQuantity(line.quantity, packQty, stockCap);
+  const strikeClass = unavailable
+    ? "opacity-70 line-through decoration-muted-foreground/60"
+    : undefined;
 
   function changeByPack(direction: -1 | 1) {
     const next = stepPackQuantity(line.quantity, direction, packQty, stockCap);
     if (next <= 0) {
-      removeLine(line.linkId);
+      removeLine(line.linkId, line.transitId);
       return;
     }
-    setLineQuantity(line.linkId, next);
+    setLineQuantity(line.linkId, next, line.transitId);
   }
 
   const productInner = (
     <>
-      <div className="photo-wrap relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-muted-foreground/60 bg-[#0a0a0a]">
+      <div
+        className={cn(
+          "photo-wrap relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-[#0a0a0a]",
+          unavailable && "opacity-60",
+        )}
+      >
         <ProductPhoto src={line.imageUrl} alt="" sizes="80px" fit="cover" />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className={cn("min-w-0 flex-1", strikeClass)}>
         <h2 className="text-[15px] leading-snug">{line.productName}</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           {formatPriceRub(line.priceRub)}
           {line.isPreorder ? " · предзаказ" : ""}
+          {line.isPreorder && line.expectedArrivalDate
+            ? ` · прибытие ${new Date(line.expectedArrivalDate.slice(0, 10)).toLocaleDateString("ru-RU")}`
+            : null}
           {!line.isPreorder && line.stockQuantity != null
             ? ` · ${formatStockCount(line.stockQuantity)}`
             : null}
+          {unavailable ? (
+            <span className="text-destructive">{cartLineUnavailableLabel(line)}</span>
+          ) : null}
           {" · "}
           {packagingHint(packQty)}
         </p>
@@ -62,8 +83,9 @@ export function CartLineRow({ line }: CartLineRowProps) {
 
   return (
     <article
-      className="cart-line flex flex-col gap-3 rounded-[var(--radius-lg)] border border-border bg-background p-3 sm:flex-row sm:items-center"
+      className="cart-line flex flex-col gap-3 py-3 sm:flex-row sm:items-center"
       data-testid="cart-line"
+      data-unavailable={unavailable ? "true" : undefined}
     >
       {detailHref ? (
         <Link
@@ -81,17 +103,20 @@ export function CartLineRow({ line }: CartLineRowProps) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 sm:shrink-0 sm:flex-col sm:items-end">
-        <div className="inline-flex items-center gap-1 rounded-[10px] border border-muted-foreground/60 bg-surface p-1">
+        <div className="inline-flex items-center gap-1 rounded-[10px] bg-surface p-1">
           <button
             type="button"
-            className="min-w-8 rounded-lg border border-muted-foreground/60 px-2 py-1 text-sm"
+            className="min-w-8 rounded-lg px-2 py-1 text-sm hover:bg-muted/60"
             aria-label="Убрать одну пачку"
             onClick={() => changeByPack(-1)}
           >
             −
           </button>
           <span
-            className="min-w-12 text-center text-sm tabular-nums"
+            className={cn(
+              "min-w-12 text-center text-sm tabular-nums",
+              strikeClass,
+            )}
             data-testid="cart-line-qty"
           >
             {line.quantity}
@@ -103,7 +128,7 @@ export function CartLineRow({ line }: CartLineRowProps) {
           </span>
           <button
             type="button"
-            className="min-w-8 rounded-lg border border-muted-foreground/60 px-2 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+            className="min-w-8 rounded-lg px-2 py-1 text-sm hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="Добавить одну пачку"
             disabled={atMax}
             onClick={() => changeByPack(1)}
@@ -112,17 +137,19 @@ export function CartLineRow({ line }: CartLineRowProps) {
           </button>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold tabular-nums">
+          <span
+            className={cn("text-sm font-semibold tabular-nums", strikeClass)}
+          >
             {formatRubAmount(lineSubtotalRub(line))}
           </span>
           <button
             type="button"
             className={cn(
-              "inline-flex size-8 items-center justify-center rounded-lg border border-muted-foreground/60",
-              "text-muted-foreground transition-colors hover:border-foreground hover:text-foreground",
+              "inline-flex size-8 items-center justify-center rounded-lg",
+              "text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground",
             )}
             aria-label="Удалить позицию"
-            onClick={() => removeLine(line.linkId)}
+            onClick={() => removeLine(line.linkId, line.transitId)}
             data-testid="cart-line-remove"
           >
             <Trash2 className="size-4" aria-hidden />

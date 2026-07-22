@@ -1,16 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ExternalLink, GripVertical, Plus, Trash2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { AdminConfirmDialog } from "@/components/features/admin/admin-confirm-dialog";
 import { AdminHowTo } from "@/components/features/admin/admin-how-to";
+import { AdminImageUploadField } from "@/components/features/admin/admin-image-upload-field";
+import { AdminLinkPickerField } from "@/components/features/admin/admin-link-picker-field";
 import { AdminPageHeader } from "@/components/features/admin/admin-page-header";
+import { AdminSplitLayout } from "@/components/features/admin/admin-split-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AdminBanner } from "@/lib/admin/content/api";
+import { bulkUpdateContentBanners } from "@/lib/admin/content/api";
 import { ADMIN_FIELD_CLASS } from "@/lib/admin/content/product-schema";
 import {
   useContentBanners,
@@ -18,14 +22,13 @@ import {
   useDeleteContentBanner,
   useUpdateContentBanner,
 } from "@/lib/admin/content/queries";
-import { bannerImageSrc } from "@/lib/banners/fetch-banners";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 const bannerSchema = z.object({
   title: z.string().trim().min(1, "Введите заголовок").max(200),
   subtitle: z.string().max(500),
-  image_url: z.string().trim().min(1, "Укажите URL изображения").max(500),
+  image_url: z.string().trim().min(1, "Загрузите изображение").max(500),
   link_url: z.string().max(500),
   is_active: z.boolean(),
   valid_from: z.string(),
@@ -38,8 +41,8 @@ function emptyForm(): BannerForm {
   return {
     title: "",
     subtitle: "",
-    image_url: "/brand/sva-10.svg",
-    link_url: "/catalog",
+    image_url: "",
+    link_url: "",
     is_active: true,
     valid_from: "",
     valid_to: "",
@@ -81,6 +84,7 @@ function reorderList(items: AdminBanner[], dragId: string, targetId: string) {
 }
 
 export function BannersEditorView() {
+  const queryClient = useQueryClient();
   const { data: banners = [], isLoading, isError } = useContentBanners();
   const createMutation = useCreateContentBanner();
   const updateMutation = useUpdateContentBanner();
@@ -99,8 +103,39 @@ export function BannersEditorView() {
   const [saved, setSaved] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminBanner | null>(null);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
 
-  const previewItems = sorted.filter((b) => b.is_active).slice(0, 3);
+  const allChecked =
+    sorted.length > 0 && sorted.every((b) => checkedIds.has(b.id));
+
+  function toggleCheck(id: string) {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function runBulk(is_active: boolean) {
+    const ids = [...checkedIds];
+    if (ids.length === 0) return;
+    setBulkBusy(true);
+    setBulkError(null);
+    try {
+      await bulkUpdateContentBanners(ids, is_active);
+      await queryClient.invalidateQueries({ queryKey: ["admin", "content", "banners"] });
+      setCheckedIds(new Set());
+    } catch (e) {
+      setBulkError(
+        e instanceof ApiError ? e.body.message ?? e.message : "Не удалось применить",
+      );
+    } finally {
+      setBulkBusy(false);
+    }
+  }
 
   function openNew() {
     setIsNew(true);
@@ -166,7 +201,6 @@ export function BannersEditorView() {
   }
 
   const editing = isNew || selectedId !== null;
-  const previewSrc = bannerImageSrc(form.image_url);
 
   return (
     <div className="space-y-6" data-testid="admin-banners-editor">
@@ -187,128 +221,145 @@ export function BannersEditorView() {
 
       <AdminHowTo>
         <p>
-          До трёх активных баннеров показываются на главной. Укажите путь к
-          изображению в <code className="text-xs">public/</code> (например{" "}
-          <code className="text-xs">/brand/sva-10.svg</code>) или полный URL.
-          Период показа — по полям «с» / «по».
+          Загрузите фото баннера — файл сохранится в облаке. Ссылку выберите через
+          поиск: раздел сайта, категория или конкретный сорт.
         </p>
       </AdminHowTo>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Превью на главной
-        </h2>
-        {previewItems.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Нет активных баннеров</p>
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-3">
-            {previewItems.map((b) => (
-              <li
-                key={b.id}
-                className="overflow-hidden rounded-xl border border-border bg-card"
-              >
-                {bannerImageSrc(b.image_url) ? (
-                  <div className="relative aspect-[16/9] bg-muted/30">
-                    <Image
-                      src={bannerImageSrc(b.image_url)!}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="200px"
-                    />
-                  </div>
-                ) : null}
-                <div className="p-3 text-sm">
-                  <p className="font-medium">{b.title}</p>
-                  {b.subtitle ? (
-                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                      {b.subtitle}
-                    </p>
-                  ) : null}
+      <AdminSplitLayout
+        listLabel="Баннеры"
+        mobileDetailOnly={editing}
+        onMobileBack={() => {
+          setSelectedId(null);
+          setIsNew(false);
+          setForm(emptyForm());
+        }}
+        list={
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border p-3">
+              <p className="text-sm font-medium">Список</p>
+              <Button type="button" size="sm" onClick={openNew}>
+                <Plus className="size-4" aria-hidden />
+                Добавить
+              </Button>
+            </div>
+            {checkedIds.size > 0 ? (
+              <div className="space-y-1.5 border-b border-border bg-muted/40 px-3 py-2">
+                <p className="text-xs font-medium">Выбрано: {checkedIds.size}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={bulkBusy}
+                    onClick={() => void runBulk(true)}
+                  >
+                    Включить
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={bulkBusy}
+                    onClick={() => void runBulk(false)}
+                  >
+                    Отключить
+                  </Button>
+                  <button
+                    type="button"
+                    className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+                    onClick={() => setCheckedIds(new Set())}
+                  >
+                    Снять
+                  </button>
                 </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <div className="flex justify-end">
-        <Button type="button" onClick={openNew}>
-          <Plus className="size-4" aria-hidden />
-          Добавить баннер
-        </Button>
-      </div>
-
-      {isError ? (
-        <p className="text-sm text-destructive">Не удалось загрузить баннеры.</p>
-      ) : null}
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">Загрузка…</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                <th className="w-10 p-2" />
-                <th className="p-2">Заголовок</th>
-                <th className="p-2">Ссылка</th>
-                <th className="p-2">Активен</th>
-                <th className="w-12 p-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map((banner) => (
-                <tr
-                  key={banner.id}
-                  data-testid="admin-banner-row"
-                  draggable
-                  onDragStart={() => setDragId(banner.id)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => void applyReorder(dragId!, banner.id)}
-                  className={cn(
-                    "border-t border-border",
-                    !banner.is_active && "bg-muted/30",
-                    selectedId === banner.id && "bg-primary/5",
-                  )}
-                >
-                  <td className="p-2 text-muted-foreground">
-                    <GripVertical className="size-4 cursor-grab" />
-                  </td>
-                  <td className="p-2">
-                    <button
-                      type="button"
-                      className="text-left font-medium hover:underline"
-                      onClick={() => openEdit(banner)}
-                    >
-                      {banner.title}
-                    </button>
-                  </td>
-                  <td className="p-2 text-muted-foreground truncate max-w-[12rem]">
-                    {banner.link_url ?? "—"}
-                  </td>
-                  <td className="p-2">{banner.is_active ? "да" : "нет"}</td>
-                  <td className="p-2">
-                    <button
-                      type="button"
-                      className="rounded p-1 text-muted-foreground hover:text-destructive"
-                      aria-label="Удалить"
-                      onClick={() => setDeleteTarget(banner)}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {editing ? (
-        <section className="space-y-4 rounded-xl border border-border p-4">
-          <h3 className="font-medium">{isNew ? "Новый баннер" : "Редактирование"}</h3>
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="space-y-1 md:col-span-2">
+                {bulkError ? (
+                  <p className="text-xs text-destructive">{bulkError}</p>
+                ) : null}
+              </div>
+            ) : null}
+            {isError ? (
+              <p className="p-3 text-sm text-destructive">Не удалось загрузить.</p>
+            ) : null}
+            {isLoading ? (
+              <p className="p-3 text-sm text-muted-foreground">Загрузка…</p>
+            ) : (
+              <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="sticky top-0 bg-muted/80 text-xs text-muted-foreground backdrop-blur-sm">
+                    <tr>
+                      <th className="w-8 p-2">
+                        <input
+                          type="checkbox"
+                          className="size-4"
+                          checked={allChecked}
+                          aria-label="Выбрать все"
+                          onChange={() => {
+                            setCheckedIds(
+                              allChecked
+                                ? new Set()
+                                : new Set(sorted.map((b) => b.id)),
+                            );
+                          }}
+                        />
+                      </th>
+                      <th className="w-8 p-2" />
+                      <th className="p-2">Заголовок</th>
+                      <th className="p-2">Активен</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sorted.map((banner) => (
+                      <tr
+                        key={banner.id}
+                        data-testid="admin-banner-row"
+                        draggable
+                        onDragStart={() => setDragId(banner.id)}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={() => void applyReorder(dragId!, banner.id)}
+                        className={cn(
+                          "border-t border-border",
+                          !banner.is_active && "bg-muted/30",
+                          selectedId === banner.id && "bg-primary/5",
+                        )}
+                      >
+                        <td className="p-2">
+                          <input
+                            type="checkbox"
+                            className="size-4"
+                            checked={checkedIds.has(banner.id)}
+                            aria-label={`Выбрать ${banner.title}`}
+                            onChange={() => toggleCheck(banner.id)}
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </td>
+                        <td className="p-2 text-muted-foreground">
+                          <GripVertical className="size-4 cursor-grab" />
+                        </td>
+                        <td className="p-2">
+                          <button
+                            type="button"
+                            className="text-left font-medium hover:underline"
+                            onClick={() => openEdit(banner)}
+                          >
+                            {banner.title}
+                          </button>
+                        </td>
+                        <td className="p-2">{banner.is_active ? "да" : "нет"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        }
+        detail={
+          editing ? (
+            <section className="min-w-0 max-w-full space-y-4 p-3 sm:p-4">
+              <h3 className="font-medium">{isNew ? "Новый баннер" : "Редактирование"}</h3>
+          <div className="grid min-w-0 max-w-full grid-cols-1 gap-4 md:grid-cols-2">
+            <label className="min-w-0 space-y-1 md:col-span-2">
               <span className="text-sm font-medium">Заголовок</span>
               <input
                 className={ADMIN_FIELD_CLASS}
@@ -316,31 +367,28 @@ export function BannersEditorView() {
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               />
             </label>
-            <label className="space-y-1 md:col-span-2">
+            <label className="min-w-0 space-y-1 md:col-span-2">
               <span className="text-sm font-medium">Подзаголовок</span>
               <textarea
-                className={cn(ADMIN_FIELD_CLASS, "min-h-[80px] py-2")}
+                className={cn(ADMIN_FIELD_CLASS, "min-h-[80px] resize-y py-2")}
                 value={form.subtitle}
                 onChange={(e) => setForm((f) => ({ ...f, subtitle: e.target.value }))}
               />
             </label>
-            <label className="space-y-1 md:col-span-2">
-              <span className="text-sm font-medium">URL изображения</span>
-              <input
-                className={ADMIN_FIELD_CLASS}
+            <div className="min-w-0 max-w-full md:col-span-2">
+              <AdminImageUploadField
+                zone="banners"
                 value={form.image_url}
-                onChange={(e) => setForm((f) => ({ ...f, image_url: e.target.value }))}
+                onChange={(image_url) => setForm((f) => ({ ...f, image_url }))}
               />
-            </label>
-            <label className="space-y-1 md:col-span-2">
-              <span className="text-sm font-medium">Ссылка</span>
-              <input
-                className={ADMIN_FIELD_CLASS}
+            </div>
+            <div className="min-w-0 max-w-full md:col-span-2">
+              <AdminLinkPickerField
                 value={form.link_url}
-                onChange={(e) => setForm((f) => ({ ...f, link_url: e.target.value }))}
+                onChange={(link_url) => setForm((f) => ({ ...f, link_url }))}
               />
-            </label>
-            <label className="space-y-1">
+            </div>
+            <label className="min-w-0 space-y-1">
               <span className="text-sm font-medium">Показывать с</span>
               <input
                 type="datetime-local"
@@ -349,7 +397,7 @@ export function BannersEditorView() {
                 onChange={(e) => setForm((f) => ({ ...f, valid_from: e.target.value }))}
               />
             </label>
-            <label className="space-y-1">
+            <label className="min-w-0 space-y-1">
               <span className="text-sm font-medium">Показывать по</span>
               <input
                 type="datetime-local"
@@ -369,12 +417,6 @@ export function BannersEditorView() {
               Активен
             </label>
           </div>
-
-          {previewSrc ? (
-            <div className="relative mx-auto aspect-[16/9] max-w-sm overflow-hidden rounded-lg border border-border">
-              <Image src={previewSrc} alt="" fill className="object-cover" sizes="320px" />
-            </div>
-          ) : null}
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           {saved ? (
@@ -400,9 +442,29 @@ export function BannersEditorView() {
             >
               Отмена
             </Button>
+            {!isNew && selectedId ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="text-destructive"
+                onClick={() => {
+                  const b = sorted.find((x) => x.id === selectedId);
+                  if (b) setDeleteTarget(b);
+                }}
+              >
+                <Trash2 className="size-4" aria-hidden />
+                Удалить
+              </Button>
+            ) : null}
           </div>
-        </section>
-      ) : null}
+            </section>
+          ) : (
+            <p className="p-6 text-sm text-muted-foreground">
+              Выберите баннер в списке слева или нажмите «Добавить».
+            </p>
+          )
+        }
+      />
 
       <AdminConfirmDialog
         open={deactivateOpen}

@@ -1,14 +1,2 @@
-/* Self-hosted Geist (RU + Latin) — no fonts.googleapis.com */
-@font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src:
-    url("/fonts/geist/geist-cyrillic-ext-wght-normal.woff2") format("woff2"),
-    url("/fonts/geist/geist-cyrillic-wght-normal.woff2") format("woff2"),
-    url("/fonts/geist/geist-latin-ext-wght-normal.woff2") format("woff2"),
-    url("/fonts/geist/geist-latin-wght-normal.woff2") format("woff2");
-}
-
-/* Circe: add @font-face with url() after placing Circe-Regular.woff2 in public/fonts/circe/ */
+/* Manrope Variable — SIL OFL 1.1 (@fontsource, кириллица + латиница) */
+@import "@fontsource-variable/manrope/wght.css";

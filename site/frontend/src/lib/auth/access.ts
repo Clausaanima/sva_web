@@ -1,3 +1,5 @@
+import { safeReturnPath } from "@/lib/auth/safe-return-path";
+
 /** Маршруты, доступные без входа (согласовано с middleware). */
 export const GUEST_PUBLIC_PATH_PREFIXES = [
   "/",
@@ -12,6 +14,8 @@ export const GUEST_PUBLIC_PATH_PREFIXES = [
   "/login",
   "/register",
   "/forgot-password",
+  "/welcome",
+  "/set-password",
   "/auth-required",
   "/maintenance",
 ] as const;
@@ -70,8 +74,9 @@ export const AUTH_GATE_COPY: Record<AuthGateReason, AuthGateCopy> = {
 
 export function authRequiredUrl(from: string, reason: AuthGateReason = "default"): string {
   const params = new URLSearchParams();
-  if (from.startsWith("/") && !from.startsWith("/login")) {
-    params.set("from", from);
+  const safeFrom = safeReturnPath(from, "");
+  if (safeFrom) {
+    params.set("from", safeFrom);
   }
   if (reason !== "default") {
     params.set("reason", reason);
@@ -81,10 +86,11 @@ export function authRequiredUrl(from: string, reason: AuthGateReason = "default"
 }
 
 export function loginUrl(from?: string): string {
-  if (!from || !from.startsWith("/") || from.startsWith("/login")) {
+  const safeFrom = safeReturnPath(from, "");
+  if (!safeFrom) {
     return "/login";
   }
-  return `/login?from=${encodeURIComponent(from)}`;
+  return `/login?from=${encodeURIComponent(safeFrom)}`;
 }
 
 export function parseAuthGateReason(value: string | null): AuthGateReason {

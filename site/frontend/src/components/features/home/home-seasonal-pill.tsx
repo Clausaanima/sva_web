@@ -16,7 +16,7 @@ export function HomeSeasonalPill() {
       role="status"
     >
       <Icon
-        className="mt-0.5 size-4 shrink-0 text-[var(--accent-green)] sm:mt-0"
+        className="mt-0.5 size-4 shrink-0 text-foreground/70 sm:mt-0"
         strokeWidth={1.5}
         aria-hidden
       />

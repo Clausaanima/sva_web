@@ -11,8 +11,7 @@ import {
   formatAccessCodeInput,
   normalizeAccessCodeForApi,
 } from "@/lib/auth/format-access-code";
-const fieldClass =
-  "w-full min-h-10 rounded-xl border border-muted-foreground/60 bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
+const fieldClass = "auth-field";
 
 export function FirstLoginView() {
   const router = useRouter();
@@ -85,7 +84,7 @@ export function FirstLoginView() {
   }
 
   return (
-    <div className="w-full max-w-sm space-y-4 text-left">
+    <div className="w-full space-y-4 text-left">
       <p className="text-sm text-muted-foreground">
         {step === 1
           ? "Введите код доступа, который вам отправил менеджер SVA."
@@ -190,7 +189,7 @@ export function FirstLoginView() {
         </form>
       )}
 
-      <Link href="/login" className="block text-center text-sm text-muted-foreground underline">
+      <Link href="/login" className="block text-sm text-muted-foreground underline md:text-left">
         Уже есть пароль — войти
       </Link>
     </div>

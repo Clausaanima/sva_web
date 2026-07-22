@@ -5,13 +5,13 @@ from app.cache.redis import CACHE_TTL_FAQ_SEC, cached_read
 from app.core.cache_headers import CACHE_FAQ, build_cached_json_response
 from app.core.database import get_admin_db
 from app.schemas.banners import HomeBannerListOut, HomeBannerOut
-from app.services.admin_content_service import AdminContentService
+from app.services.admin_cms.banners_service import AdminBannerService
 
 router = APIRouter(prefix="/banners", tags=["Banners"])
 
 
 def _build_banners_payload(db: Session) -> dict:
-    rows = AdminContentService(db).list_banners_public()
+    rows = AdminBannerService(db).list_banners_public()
     items = [HomeBannerOut.model_validate(row) for row in rows]
     return HomeBannerListOut(items=items).model_dump(mode="json")
 

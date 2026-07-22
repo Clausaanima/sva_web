@@ -17,6 +17,7 @@ export async function prefetchSeasonalityPosts(
   return (
     queryClient.getQueryData<SeasonalityPostList>(queryKeys.seasonality.list) ?? {
       items: [],
+      supply_schedule: [],
     }
   );
 }

@@ -17,9 +17,9 @@ export function InlineBusy({ label = "Обновляем данные…", class
       aria-live="polite"
     >
       <span className="inline-flex gap-0.5" aria-hidden>
-        <span className="sva-state-dot size-1 rounded-full bg-[var(--accent-green)]" />
-        <span className="sva-state-dot size-1 rounded-full bg-[var(--accent-green)]" />
-        <span className="sva-state-dot size-1 rounded-full bg-[var(--accent-magenta)]/50" />
+        <span className="sva-state-dot size-1 rounded-full bg-foreground/35" />
+        <span className="sva-state-dot size-1 rounded-full bg-foreground/35" />
+        <span className="sva-state-dot size-1 rounded-full bg-foreground/20" />
       </span>
       {label}
     </p>

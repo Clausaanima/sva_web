@@ -5,7 +5,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ApiError, type ApiClient } from "@/lib/api/client";
 import { apiParams } from "@/lib/api/request-params";
 import { useApiClient } from "@/lib/api/use-api-client";
-import { formatUserFacingError } from "@/lib/auth";
 import type { components } from "@/lib/api/generated/schema";
 import { CACHE_MS, cacheOptions } from "@/lib/query/cache-policy";
 import { queryKeys } from "@/lib/query/query-keys";
@@ -16,13 +15,16 @@ export type Order = components["schemas"]["Order"] & {
   client_id?: string;
   client_name?: string;
   items?: OrderLine[];
+  items_snapshot?: OrderLine[];
   comment?: string | null;
+  manager_comment?: string | null;
   status_history?: OrderStatusHistoryEntry[];
   changes?: OrderChangeItem[];
+  has_changes?: boolean;
 };
 
 export type OrderLine = {
-  link_id: string;
+  link_id?: string | null;
   product_name: string;
   variant_label?: string | null;
   quantity: number;
@@ -30,6 +32,9 @@ export type OrderLine = {
   line_total_rub: number;
   is_preorder?: boolean;
   is_canceled?: boolean;
+  is_new?: boolean;
+  price_changed?: boolean;
+  quantity_changed?: boolean;
 };
 
 export type OrderStatusHistoryEntry = {
@@ -146,10 +151,11 @@ export function useOrderDetail(orderId: string | undefined) {
   });
 }
 
-export function useOrdersList() {
+export function useOrdersList(options?: { enabled?: boolean }) {
   const client = useApiClient();
   return useQuery({
     queryKey: queryKeys.orders.list,
+    enabled: options?.enabled ?? true,
     queryFn: async (): Promise<Order[]> => {
       const { data, error, response } = await client.GET("/api/v1/orders", {
         ...apiParams(),
@@ -163,11 +169,4 @@ export function useOrdersList() {
   });
 }
 
-export function orderErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.status === 422) {
-    if (error.body.subcode === "VALIDATION_ERROR" || !error.body.message) {
-      return "Проверьте дату, адрес и интервал доставки — все обязательные поля должны быть заполнены.";
-    }
-  }
-  return formatUserFacingError(error);
-}
+export { orderErrorMessage } from "@/lib/orders/order-errors";

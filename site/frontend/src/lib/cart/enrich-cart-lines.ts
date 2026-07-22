@@ -1,14 +1,10 @@
 import { fetchWithAuth } from "@/lib/api/authenticated-fetch";
 import { getApiBaseUrl } from "@/lib/api/env";
 
-export type ResolvedCartLine = {
-  link_id: string;
-  product_id: string;
-  name: string;
-  image_url: string | null;
-  stock_quantity: number;
-  in_transit: boolean;
-};
+import type { ResolvedCartLinePayload } from "./apply-resolved-cart-line";
+import { CartEnrichError, cartEnrichErrorMessage } from "./cart-enrich-error";
+
+export type ResolvedCartLine = ResolvedCartLinePayload;
 
 export async function fetchResolvedCartLines(
   linkIds: string[],
@@ -32,7 +28,7 @@ export async function fetchResolvedCartLines(
         })
       : await fetchWithAuth(path, init);
   if (!res.ok) {
-    return [];
+    throw new CartEnrichError(cartEnrichErrorMessage(res.status));
   }
   return (await res.json()) as ResolvedCartLine[];
 }

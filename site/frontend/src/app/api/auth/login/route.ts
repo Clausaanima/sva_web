@@ -8,8 +8,14 @@ import {
   LOGIN_RATE_LIMIT,
   LOGIN_RATE_WINDOW_MS,
 } from "@/lib/security/rate-limit";
+import { rejectCrossOriginMutation } from "@/lib/security/same-origin";
 
 export async function POST(request: Request) {
+  const originBlock = rejectCrossOriginMutation(request);
+  if (originBlock) {
+    return originBlock;
+  }
+
   const rate = checkRateLimit(
     `login:${getClientIp(request)}`,
     LOGIN_RATE_LIMIT,

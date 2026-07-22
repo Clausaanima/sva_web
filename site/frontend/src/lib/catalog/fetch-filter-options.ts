@@ -8,6 +8,7 @@ import {
   toFilterOptions,
 } from "./fetch-filter-options-shared";
 import type { CatalogFilterOptions } from "./filter-options";
+import { EMPTY_CATALOG_FILTER_OPTIONS } from "./filter-options";
 import type { CatalogListResult } from "./normalize";
 import type { CatalogProduct } from "./types";
 
@@ -86,7 +87,5 @@ export async function fetchCatalogFilterOptions(
     throw e;
   }
 
-  throw new Error(
-    "Не удалось загрузить фильтры каталога. Проверьте, что сервер приложения запущен.",
-  );
+  return EMPTY_CATALOG_FILTER_OPTIONS;
 }

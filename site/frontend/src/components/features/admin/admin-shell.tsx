@@ -25,8 +25,13 @@ function AdminSidebarNav({
   className?: string;
 }) {
   const pathname = usePathname();
-  const { canManageContent } = useAdminStaff();
-  const groups = flattenAdminNav(ADMIN_NAV_GROUPS, canManageContent);
+  const { canManageContent, canManageB2BFull, canManagePlatform } = useAdminStaff();
+  const groups = flattenAdminNav(
+    ADMIN_NAV_GROUPS,
+    canManageContent,
+    canManageB2BFull,
+    canManagePlatform,
+  );
 
   return (
     <nav className={cn("space-y-5", className)} aria-label="Админ-навигация">
@@ -99,9 +104,29 @@ function AdminFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function isWideAdminRoute(pathname: string): boolean {
+  return (
+    pathname.startsWith("/admin/content/products") ||
+    pathname.startsWith("/admin/content/banners") ||
+    pathname.startsWith("/admin/content/home-stock") ||
+    pathname.startsWith("/admin/content/seasonality") ||
+    pathname.startsWith("/admin/content/supplies") ||
+    pathname.startsWith("/admin/content/market-overview") ||
+    pathname.startsWith("/admin/content/faq") ||
+    pathname.startsWith("/admin/content/categories") ||
+    pathname.startsWith("/admin/content/sync-1c") ||
+    pathname.startsWith("/admin/clients") ||
+    pathname.startsWith("/admin/managers") ||
+    pathname.startsWith("/admin/sync-1c") ||
+    pathname.startsWith("/admin/users") ||
+    pathname.startsWith("/admin/platform")
+  );
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const wideMain = isWideAdminRoute(pathname);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -110,7 +135,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <AdminGuard>
       <div className="min-h-screen bg-background text-foreground">
-        <div className="lg:flex">
+        <div className="min-w-0 lg:flex">
           <aside className="hidden w-64 shrink-0 border-r border-border lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:px-4 lg:py-6">
             <Link href="/admin" className="mb-6 px-3 text-base font-semibold">
               SVA — админ
@@ -169,7 +194,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </div>
             ) : null}
 
-            <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+            <main
+              className={cn(
+                "mx-auto w-full min-w-0 max-w-full flex-1 px-3 py-5 sm:px-4 sm:py-6",
+                wideMain ? "max-w-none" : "max-w-7xl",
+              )}
+            >
+              {children}
+            </main>
           </div>
         </div>
       </div>

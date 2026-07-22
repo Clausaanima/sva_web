@@ -1,4 +1,5 @@
-from typing import Annotated
+from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -6,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.exceptions import ApiException
 from app.core.database import get_admin_db, get_db, set_rls_user
+from app.domain.admin_role import has_full_admin_access, has_platform_access
 from app.domain.user_context import CurrentUser
 from app.repositories.users import UsersRepository
 from app.services.auth_service import AuthError, AuthService
@@ -71,8 +73,8 @@ def load_profile(
         id=current_user.id,
         username=row["username"],
         full_name=row.get("full_name"),
-        is_approved=bool(row["is_approved"]),
-        is_staff=bool(row.get("is_staff")),
+        is_approved=bool(row.get("is_approved")) or current_user.is_approved,
+        is_staff=bool(row.get("is_staff")) or current_user.is_staff,
         password_set_at=row.get("password_set_at"),
         roles=roles,
         client_ids=current_user.client_ids,
@@ -93,3 +95,54 @@ def require_staff_user(
             subcode="STAFF_REQUIRED",
         )
     return current_user
+
+
+def require_admin_role(required: Literal["full", "codes_only"]):
+    """Staff with at least the given admin_role (NULL staff = full)."""
+
+    def _dep(
+        staff: CurrentUser = Depends(require_staff_user),
+        admin_db: Session = Depends(get_admin_db),
+    ) -> CurrentUser:
+        from app.repositories.admin_users import AdminUsersRepository
+
+        raw = AdminUsersRepository(admin_db).get_admin_role(staff.id)
+        if required == "full" and not has_full_admin_access(raw):
+            raise ApiException(
+                403,
+                "FORBIDDEN",
+                "Full admin role required",
+                subcode="ADMIN_ROLE_FULL_REQUIRED",
+            )
+        return staff
+
+    return _dep
+
+
+def require_platform_role(
+    staff: CurrentUser = Depends(require_staff_user),
+    admin_db: Session = Depends(get_admin_db),
+) -> CurrentUser:
+    from app.repositories.admin_users import AdminUsersRepository
+
+    raw = AdminUsersRepository(admin_db).get_admin_role(staff.id)
+    if not has_platform_access(raw):
+        raise ApiException(
+            403,
+            "FORBIDDEN",
+            "Platform admin role required",
+            subcode="ADMIN_ROLE_PLATFORM_REQUIRED",
+        )
+    return staff
+
+
+def assert_full_admin_role(user_id: UUID, admin_db: Session) -> None:
+    from app.repositories.admin_users import AdminUsersRepository
+
+    if not has_full_admin_access(AdminUsersRepository(admin_db).get_admin_role(user_id)):
+        raise ApiException(
+            403,
+            "FORBIDDEN",
+            "Full admin role required",
+            subcode="ADMIN_ROLE_FULL_REQUIRED",
+        )

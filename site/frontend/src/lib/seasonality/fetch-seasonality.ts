@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from "@/lib/api/env";
+import type { SeasonalitySectionId } from "@/lib/seasonality/sections";
 
 import type { SeasonalityPostList } from "./types";
 
@@ -9,14 +10,28 @@ export function seasonalityImageSrc(path: string | null | undefined): string | u
   return `/${path}`;
 }
 
+function normalizeSeasonalityList(data: SeasonalityPostList): SeasonalityPostList {
+  return {
+    items: (data.items ?? []).map((post) => ({
+      ...post,
+      section: (post.section ?? "season") as SeasonalitySectionId,
+    })),
+    supply_schedule: (data.supply_schedule ?? []).map((day) => ({
+      date: day.date,
+      tags: day.tags ?? [],
+    })),
+  };
+}
+
 export async function fetchSeasonalityPosts(): Promise<SeasonalityPostList> {
   const base = getApiBaseUrl();
   const res = await fetch(`${base}/api/v1/seasonality`, {
     headers: { "X-Request-ID": crypto.randomUUID() },
-    next: { revalidate: 300 },
+    cache: "no-store",
   });
   if (!res.ok) {
-    return { items: [] };
+    return { items: [], supply_schedule: [] };
   }
-  return (await res.json()) as SeasonalityPostList;
+  const data = (await res.json()) as SeasonalityPostList;
+  return normalizeSeasonalityList(data);
 }

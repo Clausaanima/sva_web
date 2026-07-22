@@ -59,9 +59,9 @@ export function LoadingState({
         aria-live="polite"
       >
         <span className="sva-state-pulse-soft inline-flex gap-1" aria-hidden>
-          <span className="sva-state-dot size-1.5 rounded-full bg-[var(--accent-green)]" />
-          <span className="sva-state-dot size-1.5 rounded-full bg-[var(--accent-green)]" />
-          <span className="sva-state-dot size-1.5 rounded-full bg-[var(--accent-magenta)]/60" />
+        <span className="sva-state-dot size-1.5 rounded-full bg-foreground/35" />
+        <span className="sva-state-dot size-1.5 rounded-full bg-foreground/35" />
+        <span className="sva-state-dot size-1.5 rounded-full bg-foreground/20" />
         </span>
         <div className="min-w-0">
           <p className="text-sm text-foreground">{title}</p>

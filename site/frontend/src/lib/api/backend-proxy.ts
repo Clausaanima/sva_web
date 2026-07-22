@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getAccessTokenFromCookies } from "@/lib/auth/server-auth-cookies";
 import { getApiBaseUrl } from "@/lib/api/env";
+import { rejectCrossOriginMutation } from "@/lib/security/same-origin";
 
 const FORWARD_REQUEST_HEADERS = [
   "content-type",
@@ -9,9 +10,14 @@ const FORWARD_REQUEST_HEADERS = [
   "x-api-version",
 ] as const;
 
+const BFF_DENY_PREFIXES = ["api/v1/sync/"] as const;
+
 function buildUpstreamUrl(pathSegments: string[], search: string): string | null {
   const subpath = pathSegments.join("/");
   if (!subpath.startsWith("api/v1/")) {
+    return null;
+  }
+  if (BFF_DENY_PREFIXES.some((prefix) => subpath.startsWith(prefix))) {
     return null;
   }
   const base = getApiBaseUrl().replace(/\/$/, "");
@@ -22,6 +28,11 @@ export async function proxyToBackend(
   request: NextRequest,
   pathSegments: string[],
 ): Promise<NextResponse> {
+  const originBlock = rejectCrossOriginMutation(request);
+  if (originBlock) {
+    return originBlock;
+  }
+
   const upstreamUrl = buildUpstreamUrl(pathSegments, request.nextUrl.search);
   if (!upstreamUrl) {
     return NextResponse.json(

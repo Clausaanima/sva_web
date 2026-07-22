@@ -19,75 +19,103 @@ export const SVA_CONTACT = {
   emailHref: "mailto:main@svaflora.ru",
 } as const;
 
+/** Соцсети и каналы компании */
+export const SVA_SOCIAL = [
+  {
+    id: "instagram",
+    label: "Instagram",
+    href: "https://instagram.com/svaflora?igshid=YmMyMTA2M2Y=",
+  },
+  {
+    id: "telegram",
+    label: "Телеграм",
+    href: "https://t.me/svaflora",
+  },
+  {
+    id: "max",
+    label: "MAX",
+    href: "https://max.ru/id235308747712_biz",
+  },
+] as const;
+
+/** Склад / самовывоз */
+export const SVA_LOCATION = {
+  hours: "08:00–19:00 ежедневно",
+  address: "г. Москва, ул. Дорогобужская, 14, ст. 29",
+  /** lon, lat — Дорогобужская 14 стр. 29 */
+  lon: 37.414481,
+  lat: 55.713588,
+  mapsUrl:
+    "https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D1%83%D0%BB.%20%D0%94%D0%BE%D1%80%D0%BE%D0%B3%D0%BE%D0%B1%D1%83%D0%B6%D1%81%D0%BA%D0%B0%D1%8F%2C%2014%2C%20%D1%81%D1%82%D1%80.%2029",
+} as const;
+
 export const SVA_TAGLINE = "Оптовая цветочная компания нового формата";
+
+/** География каналов поставки (копирайт главной и фактов). */
+export const SVA_SUPPLY_GEOGRAPHY_SHORT =
+  "от России до Китая, Эквадора и Нидерланд";
+export const SVA_SUPPLY_GEOGRAPHY =
+  `Поставщики ${SVA_SUPPLY_GEOGRAPHY_SHORT} — плантации и частные фермеры по всему миру.`;
 
 export const SVA_INTRO =
   "Склад, предзаказ и менеджер — в одном кабинете для вашей компании.";
 
 /** Семь принципов работы SVA. */
 export type SvaValue = {
-  num: number;
+  id: string;
   title: string;
-  shortTitle: string;
   description: string;
   icon: LucideIcon;
 };
 
 export const SVA_VALUES: SvaValue[] = [
   {
-    num: 1,
+    id: "variety",
     title: "Разнообразие",
-    shortTitle: "Ассортимент",
     description:
-      "Всё нужное в одном месте: широкий и востребованный ассортимент, актуальный под меняющийся рынок.",
+      `${SVA_SUPPLY_GEOGRAPHY} Розы, экзотика и сезон — в каталоге видно, что на складе и что в пути.`,
     icon: Layers,
   },
   {
-    num: 2,
+    id: "quality",
     title: "Качество",
-    shortTitle: "Качество",
     description:
-      "Цветы высочайшего уровня — выгода и удовольствие от работы с продукцией SVA.",
+      "Контроль на приёмке и в холодильниках. Срезка одного уровня — стабильный результат в работе студии или декоратора.",
     icon: Sparkles,
   },
   {
-    num: 3,
+    id: "speed",
     title: "Скорость",
-    shortTitle: "Скорость",
     description:
-      "Чёткие процессы без потери качества — своевременность при любых объёмах.",
+      "Комплектация под объём заказа и отгрузка в согласованное окно. Крупные партии — без сдвига сроков.",
     icon: Zap,
   },
   {
-    num: 4,
+    id: "openness",
     title: "Открытость",
-    shortTitle: "Открытость",
     description:
-      "Прозрачные процессы: честность, ответственность и качество — основа репутации.",
+      "Остатки и статусы в кабинете, без скрытых условий. Если меняется срок или состав — сообщаем сразу.",
     icon: ShieldCheck,
   },
   {
-    num: 5,
+    id: "commitments",
     title: "Договорённости",
-    shortTitle: "Слово",
     description:
-      "Соблюдаем дату, время и цену — на нас можно положиться как на партнёра.",
+      "Цена, дата и состав заказа фиксируются до отгрузки. Работаем по договору и закрывающим документам.",
     icon: Handshake,
   },
   {
-    num: 6,
+    id: "regions",
     title: "Регионы",
-    shortTitle: "Регионы",
     description:
-      "Налаженная доставка в другие города — удобный процесс для региональных клиентов.",
+      "Доставка по России: адрес и срок согласуем с менеджером, статус отслеживается в кабинете.",
     icon: MapPin,
   },
   {
-    num: 7,
+    id: "trust",
     title: "Нам доверяют",
-    shortTitle: "Доверие",
     description:
-      "Крупнейшие студии и декораторы — долгосрочные отношения через сервис и ответственность.",
+      "Студии, декораторы и оптовые точки — от разовых заказов до регулярных поставок.",
     icon: Globe,
   },
 ];
@@ -105,23 +133,23 @@ export const HOME_QUICK_ACTIONS: HomeQuickAction[] = [
   {
     id: "catalog",
     title: "Каталог в наличии",
-    description: "Остатки, ростовки, заказ пачками — за минуты",
+    description: "Остатки в реальном времени",
     href: "/catalog",
     hrefGuest: "/catalog",
     accent: "green",
   },
   {
-    id: "fitting-room",
-    title: "Примерочная",
-    description: "Сравните гамму и масштаб срезок рядом до заказа",
-    href: "/fitting-room",
-    hrefGuest: "/fitting-room",
+    id: "seasonality",
+    title: "Сезонность",
+    description: "Сезон, поставки, обзор рынка",
+    href: "/seasonality",
+    hrefGuest: "/seasonality",
     accent: "pink",
   },
   {
     id: "transit",
     title: "Цветы в пути",
-    description: "Предзаказ с прозрачными сроками поставки",
+    description: "Предзаказ до прихода",
     href: "/transit",
     hrefGuest: authRequiredUrl("/transit", "transit"),
     accent: "magenta",
@@ -129,7 +157,7 @@ export const HOME_QUICK_ACTIONS: HomeQuickAction[] = [
   {
     id: "reorder",
     title: "Сводка закупок",
-    description: "Частые позиции и повтор заказа из кабинета",
+    description: "Повтор заказа из кабинета",
     href: "/profile",
     hrefGuest: authRequiredUrl("/profile", "profile"),
     accent: "pink",
@@ -137,7 +165,7 @@ export const HOME_QUICK_ACTIONS: HomeQuickAction[] = [
   {
     id: "help",
     title: "Помощь и менеджер",
-    description: "Ответы на вопросы и контакты для согласования заказа",
+    description: "FAQ и контакты",
     href: "/faq",
     hrefGuest: "/faq",
     accent: "green",

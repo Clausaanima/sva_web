@@ -40,7 +40,7 @@ export type ProductCreateInput = z.infer<typeof productCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
 
 export const ADMIN_FIELD_CLASS =
-  "min-h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
+  "box-border block min-h-10 w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors [overflow-wrap:anywhere] focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
 
 export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MAX_PRODUCT_IMAGES = 12;

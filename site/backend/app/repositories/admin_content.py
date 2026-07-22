@@ -9,20 +9,6 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-_WEB_STUB_PREFIXES = ("xlsx-", "seed-", "ci-", "cms-")
-
-
-def is_web_stub_external_id(external_id_1c: str) -> bool:
-    return external_id_1c.startswith(_WEB_STUB_PREFIXES)
-
-
-def synced_from_1c(external_id_1c: str) -> bool:
-    return not is_web_stub_external_id(external_id_1c)
-
-
-def pack_fields_editable(external_id_1c: str) -> bool:
-    return is_web_stub_external_id(external_id_1c)
-
 
 class AdminContentRepository:
     def __init__(self, db: Session) -> None:
@@ -381,6 +367,75 @@ class AdminContentRepository:
         sql = f"UPDATE products SET {', '.join(sets)} WHERE id = :pid"
         result = self._db.execute(text(sql), params)
         return result.rowcount > 0
+
+    def bulk_update_products(self, product_ids: list[UUID], fields: dict) -> int:
+        if not fields or not product_ids:
+            return 0
+        allowed = {
+            "category_id",
+            "is_hit",
+            "is_new",
+            "is_seasonal",
+            "is_active",
+        }
+        sets: list[str] = []
+        params: dict = {"ids": [str(pid) for pid in product_ids]}
+        for key, value in fields.items():
+            if key not in allowed:
+                continue
+            sets.append(f"{key} = :{key}")
+            if key == "category_id" and value is not None:
+                params[key] = str(value)
+            else:
+                params[key] = value
+        if not sets:
+            return 0
+        sets.append("updated_at = NOW()")
+        sql = (
+            f"UPDATE products SET {', '.join(sets)} "
+            "WHERE id = ANY(CAST(:ids AS uuid[]))"
+        )
+        result = self._db.execute(text(sql), params)
+        return int(result.rowcount or 0)
+
+    def bulk_update_faq(self, faq_ids: list[UUID], fields: dict) -> int:
+        if not fields or not faq_ids:
+            return 0
+        allowed = {"category", "is_active"}
+        sets: list[str] = []
+        params: dict = {"ids": [str(fid) for fid in faq_ids]}
+        for key, value in fields.items():
+            if key not in allowed:
+                continue
+            sets.append(f"{key} = :{key}")
+            params[key] = value
+        if not sets:
+            return 0
+        sets.append("updated_at = NOW()")
+        sql = f"UPDATE faq SET {', '.join(sets)} WHERE id = ANY(CAST(:ids AS uuid[]))"
+        result = self._db.execute(text(sql), params)
+        return int(result.rowcount or 0)
+
+    def bulk_update_banners(self, banner_ids: list[UUID], fields: dict) -> int:
+        if not fields or not banner_ids:
+            return 0
+        allowed = {"is_active"}
+        sets: list[str] = []
+        params: dict = {"ids": [str(bid) for bid in banner_ids]}
+        for key, value in fields.items():
+            if key not in allowed:
+                continue
+            sets.append(f"{key} = :{key}")
+            params[key] = value
+        if not sets:
+            return 0
+        sets.append("updated_at = NOW()")
+        sql = (
+            f"UPDATE banners SET {', '.join(sets)} "
+            "WHERE id = ANY(CAST(:ids AS uuid[]))"
+        )
+        result = self._db.execute(text(sql), params)
+        return int(result.rowcount or 0)
 
     def list_categories(self) -> list[dict]:
         rows = self._db.execute(
@@ -855,6 +910,128 @@ class AdminContentRepository:
         )
         return result.rowcount > 0
 
+    def count_home_stock_cards(self) -> int:
+        val = self._db.execute(
+            text("SELECT COUNT(*) FROM home_stock_cards"),
+        ).scalar_one()
+        return int(val)
+
+    def list_home_stock_cards(self, *, is_active: bool | None = None) -> list[dict]:
+        clauses = ["TRUE"]
+        params: dict = {}
+        if is_active is not None:
+            clauses.append("is_active = :is_active")
+            params["is_active"] = is_active
+        where = " AND ".join(clauses)
+        rows = self._db.execute(
+            text(
+                f"""
+                SELECT
+                    id, title, price_label, image_url, link_url,
+                    sort_order, is_active, updated_at
+                FROM home_stock_cards
+                WHERE {where}
+                ORDER BY sort_order, title
+                """
+            ),
+            params,
+        ).mappings().all()
+        return [dict(r) for r in rows]
+
+    def list_home_stock_cards_public(self, *, limit: int = 4) -> list[dict]:
+        rows = self._db.execute(
+            text(
+                """
+                SELECT id, title, price_label, image_url, link_url, sort_order
+                FROM home_stock_cards
+                WHERE is_active
+                ORDER BY sort_order, title
+                LIMIT :limit
+                """
+            ),
+            {"limit": limit},
+        ).mappings().all()
+        return [dict(r) for r in rows]
+
+    def get_home_stock_card(self, card_id: UUID) -> dict | None:
+        row = self._db.execute(
+            text(
+                """
+                SELECT
+                    id, title, price_label, image_url, link_url,
+                    sort_order, is_active, updated_at
+                FROM home_stock_cards
+                WHERE id = :id
+                """
+            ),
+            {"id": str(card_id)},
+        ).mappings().first()
+        return dict(row) if row else None
+
+    def next_home_stock_sort_order(self) -> int:
+        val = self._db.execute(
+            text(
+                "SELECT COALESCE(MAX(sort_order), -1) + 1 FROM home_stock_cards"
+            ),
+        ).scalar_one()
+        return int(val)
+
+    def insert_home_stock_card(
+        self,
+        *,
+        card_id: UUID,
+        title: str,
+        price_label: str | None,
+        image_url: str,
+        link_url: str | None,
+        sort_order: int,
+        is_active: bool,
+    ) -> None:
+        self._db.execute(
+            text(
+                """
+                INSERT INTO home_stock_cards (
+                    id, title, price_label, image_url, link_url,
+                    sort_order, is_active
+                ) VALUES (
+                    :id, :title, :price_label, :image_url, :link_url,
+                    :sort_order, :is_active
+                )
+                """
+            ),
+            {
+                "id": str(card_id),
+                "title": title,
+                "price_label": price_label,
+                "image_url": image_url,
+                "link_url": link_url,
+                "sort_order": sort_order,
+                "is_active": is_active,
+            },
+        )
+
+    def update_home_stock_card(self, card_id: UUID, fields: dict) -> bool:
+        if not fields:
+            return True
+        sets = []
+        params: dict = {"id": str(card_id)}
+        for key, value in fields.items():
+            sets.append(f"{key} = :{key}")
+            params[key] = value
+        sets.append("updated_at = NOW()")
+        result = self._db.execute(
+            text(f"UPDATE home_stock_cards SET {', '.join(sets)} WHERE id = :id"),
+            params,
+        )
+        return result.rowcount > 0
+
+    def delete_home_stock_card(self, card_id: UUID) -> bool:
+        result = self._db.execute(
+            text("DELETE FROM home_stock_cards WHERE id = :id"),
+            {"id": str(card_id)},
+        )
+        return result.rowcount > 0
+
     def _map_seasonality_row(self, row: dict) -> dict:
         data = dict(row)
         links = data.get("flower_links")
@@ -871,6 +1048,10 @@ class AdminContentRepository:
             if label and href:
                 normalized.append({"label": label, "href": href})
         data["flower_links"] = normalized
+        section = str(data.get("section") or "season").strip()
+        if section not in ("season", "supply", "trends"):
+            section = "season"
+        data["section"] = section
         return data
 
     def list_seasonality_posts(self, *, is_active: bool | None = None) -> list[dict]:
@@ -884,7 +1065,7 @@ class AdminContentRepository:
             text(
                 f"""
                 SELECT
-                    id, title, excerpt, body, image_url, flower_links,
+                    id, title, excerpt, body, image_url, section, flower_links,
                     sort_order, is_active, valid_from, valid_to, updated_at
                 FROM seasonality_posts
                 WHERE {where}
@@ -900,7 +1081,8 @@ class AdminContentRepository:
             text(
                 """
                 SELECT
-                    id, title, excerpt, body, image_url, flower_links, sort_order
+                    id, title, excerpt, body, image_url, section, flower_links,
+                    sort_order, valid_from, valid_to
                 FROM seasonality_posts
                 WHERE is_active
                   AND (valid_from IS NULL OR valid_from <= NOW())
@@ -916,7 +1098,7 @@ class AdminContentRepository:
             text(
                 """
                 SELECT
-                    id, title, excerpt, body, image_url, flower_links,
+                    id, title, excerpt, body, image_url, section, flower_links,
                     sort_order, is_active, valid_from, valid_to, updated_at
                 FROM seasonality_posts
                 WHERE id = :id
@@ -943,6 +1125,7 @@ class AdminContentRepository:
         flower_links: list[dict],
         sort_order: int,
         is_active: bool,
+        section: str,
         valid_from,
         valid_to,
     ) -> None:
@@ -951,11 +1134,11 @@ class AdminContentRepository:
                 """
                 INSERT INTO seasonality_posts (
                     id, title, excerpt, body, image_url, flower_links,
-                    sort_order, is_active, valid_from, valid_to
+                    sort_order, is_active, section, valid_from, valid_to
                 ) VALUES (
                     :id, :title, :excerpt, :body, :image_url,
                     CAST(:flower_links AS jsonb),
-                    :sort_order, :is_active, :valid_from, :valid_to
+                    :sort_order, :is_active, :section, :valid_from, :valid_to
                 )
                 """
             ),
@@ -968,6 +1151,7 @@ class AdminContentRepository:
                 "flower_links": json.dumps(flower_links),
                 "sort_order": sort_order,
                 "is_active": is_active,
+                "section": section,
                 "valid_from": valid_from,
                 "valid_to": valid_to,
             },
@@ -999,6 +1183,59 @@ class AdminContentRepository:
         )
         return result.rowcount > 0
 
+    def list_supply_schedule_days_public(self) -> list[dict]:
+        rows = self._db.execute(
+            text(
+                """
+                SELECT schedule_date, tags
+                FROM supply_schedule_days
+                ORDER BY schedule_date
+                """
+            ),
+        ).mappings().all()
+        result: list[dict] = []
+        for row in rows:
+            tags = row.get("tags")
+            if isinstance(tags, str):
+                tags = json.loads(tags)
+            if not isinstance(tags, list):
+                tags = []
+            normalized = [str(t).strip() for t in tags if str(t).strip()]
+            result.append(
+                {
+                    "date": row["schedule_date"],
+                    "tags": normalized,
+                },
+            )
+        return result
+
+    def upsert_supply_schedule_day(self, schedule_date, tags: list[str]) -> None:
+        payload = json.dumps([t.strip() for t in tags if t.strip()], ensure_ascii=False)
+        self._db.execute(
+            text(
+                """
+                INSERT INTO supply_schedule_days (schedule_date, tags)
+                VALUES (:schedule_date, CAST(:tags AS jsonb))
+                ON CONFLICT (schedule_date) DO UPDATE SET
+                  tags = EXCLUDED.tags,
+                  updated_at = NOW()
+                """
+            ),
+            {"schedule_date": schedule_date, "tags": payload},
+        )
+
+    def delete_supply_schedule_day(self, schedule_date) -> bool:
+        result = self._db.execute(
+            text(
+                """
+                DELETE FROM supply_schedule_days
+                WHERE schedule_date = :schedule_date
+                """
+            ),
+            {"schedule_date": schedule_date},
+        )
+        return result.rowcount > 0
+
 
 def slugify(text: str, max_len: int = 48) -> str:
     s = text.lower().strip()
@@ -1010,5 +1247,5 @@ def slugify(text: str, max_len: int = 48) -> str:
 
 
 def _stable_uuid_str(prefix: str, key: str) -> str:
-    digest = hashlib.md5(f"{prefix}:{key}".encode()).hexdigest()
+    digest = hashlib.md5(f"{prefix}:{key}".encode()).hexdigest()  # noqa: S324 — не для крипто
     return str(uuid.UUID(digest))

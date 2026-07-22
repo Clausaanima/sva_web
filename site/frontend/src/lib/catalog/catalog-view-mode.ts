@@ -1,4 +1,4 @@
-export type CatalogViewMode = "grid" | "list" | "album";
+export type CatalogViewMode = "grid" | "list" | "text";
 
 export const CATALOG_VIEW_MODES: {
   id: CatalogViewMode;
@@ -6,5 +6,5 @@ export const CATALOG_VIEW_MODES: {
 }[] = [
   { id: "grid", label: "Сетка" },
   { id: "list", label: "Список" },
-  { id: "album", label: "Альбом" },
+  { id: "text", label: "Без фото" },
 ];

@@ -12,6 +12,7 @@ type FiltersMobileSheetProps = {
   options?: CatalogFilterOptions;
   optionsLoading?: boolean;
   optionsError?: string | null;
+  emptyCatalogMessage?: string | null;
   onRetryOptions?: () => void;
   onPatch: (patch: Partial<CatalogFiltersState>) => void;
   onReset: () => void;
@@ -24,6 +25,7 @@ export function FiltersMobileSheet({
   options,
   optionsLoading,
   optionsError,
+  emptyCatalogMessage,
   onRetryOptions,
   onPatch,
   onReset,
@@ -62,6 +64,7 @@ export function FiltersMobileSheet({
           options={options}
           optionsLoading={optionsLoading}
           optionsError={optionsError}
+          emptyCatalogMessage={emptyCatalogMessage}
           onRetryOptions={onRetryOptions}
           onPatch={onPatch}
           onReset={() => {

@@ -110,11 +110,16 @@ def build_catalog_name_search_clause(
     *,
     param_prefix: str = "catalog_q",
 ) -> tuple[str, dict[str, str]]:
+    """Строит SQL-предикат для поиска по имени.
+
+    Использует ILIKE на исходном столбце — позволяет PostgreSQL применять
+    GIN-индекс idx_products_name_trgm (gin_trgm_ops) вместо seq-scan.
+    Токены предварительно нормализованы Python-слоем (ё→е, убраны ь/ъ).
+    """
     groups = expand_catalog_search_tokens(q)
     if not groups:
         return "TRUE", {}
 
-    key_expr = catalog_name_key_sql(name_column)
     parts: list[str] = []
     params: dict[str, str] = {}
 
@@ -122,7 +127,8 @@ def build_catalog_name_search_clause(
         or_parts: list[str] = []
         for j, variant in enumerate(variants):
             pname = f"{param_prefix}_{i}_{j}"
-            or_parts.append(f"position(:{pname} in {key_expr}) > 0")
+            # ILIKE + '%token%' позволяет GIN trgm-индексу работать (в отличие от position()).
+            or_parts.append(f"{name_column} ILIKE '%' || :{pname} || '%'")
             params[pname] = variant
         parts.append(f"({' OR '.join(or_parts)})")
 

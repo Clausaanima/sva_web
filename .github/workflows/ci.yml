@@ -108,6 +108,14 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Check generated API client is up-to-date
+        run: |
+          npm run generate:api
+          if ! git diff --exit-code src/lib/api/generated/schema.d.ts; then
+            echo "::error::Generated API client is out of date. Run 'npm run generate:api' and commit."
+            exit 1
+          fi
+
       - name: ESLint
         run: npm run lint
 

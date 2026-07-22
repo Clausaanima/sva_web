@@ -1,10 +1,13 @@
 """Pydantic models for /api/v1/admin/content (Epic E02, phase 13)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+SeasonalitySection = Literal["season", "supply", "trends"]
 
 
 class AdminContentAuditItem(BaseModel):
@@ -95,6 +98,58 @@ class AdminProductUpdate(BaseModel):
     is_new: bool | None = None
     is_seasonal: bool | None = None
     is_active: bool | None = None
+
+
+class AdminContentBulkResult(BaseModel):
+    updated: int = Field(ge=0)
+    requested: int = Field(ge=0)
+
+
+class AdminProductBulkUpdate(BaseModel):
+    product_ids: list[UUID] = Field(min_length=1, max_length=200)
+    category_id: UUID | None = None
+    is_hit: bool | None = None
+    is_new: bool | None = None
+    is_seasonal: bool | None = None
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def require_patch_field(self) -> AdminProductBulkUpdate:
+        if all(
+            value is None
+            for value in (
+                self.category_id,
+                self.is_hit,
+                self.is_new,
+                self.is_seasonal,
+                self.is_active,
+            )
+        ):
+            raise ValueError("Укажите хотя бы одно поле для изменения")
+        return self
+
+
+class AdminFaqBulkUpdate(BaseModel):
+    faq_ids: list[UUID] = Field(min_length=1, max_length=200)
+    category: str | None = Field(default=None, min_length=1, max_length=100)
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def require_patch_field(self) -> AdminFaqBulkUpdate:
+        if self.category is None and self.is_active is None:
+            raise ValueError("Укажите хотя бы одно поле для изменения")
+        return self
+
+
+class AdminBannerBulkUpdate(BaseModel):
+    banner_ids: list[UUID] = Field(min_length=1, max_length=200)
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def require_patch_field(self) -> AdminBannerBulkUpdate:
+        if self.is_active is None:
+            raise ValueError("Укажите is_active")
+        return self
 
 
 class AdminProductImage(BaseModel):
@@ -194,6 +249,35 @@ class AdminBannerUpdate(BaseModel):
     valid_to: datetime | None = None
 
 
+class AdminHomeStockCard(BaseModel):
+    id: UUID
+    title: str
+    price_label: str | None = None
+    image_url: str
+    link_url: str | None = None
+    sort_order: int = 0
+    is_active: bool = True
+    updated_at: datetime | None = None
+
+
+class AdminHomeStockCardCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    price_label: str | None = Field(default=None, max_length=120)
+    image_url: str = Field(min_length=1, max_length=500)
+    link_url: str | None = Field(default=None, max_length=500)
+    sort_order: int | None = Field(default=None, ge=0)
+    is_active: bool = True
+
+
+class AdminHomeStockCardUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    price_label: str | None = Field(default=None, max_length=120)
+    image_url: str | None = Field(default=None, min_length=1, max_length=500)
+    link_url: str | None = Field(default=None, max_length=500)
+    sort_order: int | None = Field(default=None, ge=0)
+    is_active: bool | None = None
+
+
 class AdminSeasonalityFlowerLink(BaseModel):
     label: str = Field(min_length=1, max_length=120)
     href: str = Field(min_length=1, max_length=500)
@@ -205,6 +289,7 @@ class AdminSeasonalityPost(BaseModel):
     excerpt: str | None = None
     body: str | None = None
     image_url: str
+    section: SeasonalitySection = "season"
     flower_links: list[AdminSeasonalityFlowerLink] = Field(default_factory=list)
     sort_order: int = 0
     is_active: bool = True
@@ -218,6 +303,7 @@ class AdminSeasonalityPostCreate(BaseModel):
     excerpt: str | None = Field(default=None, max_length=500)
     body: str | None = Field(default=None, max_length=4000)
     image_url: str = Field(min_length=1, max_length=500)
+    section: SeasonalitySection = "season"
     flower_links: list[AdminSeasonalityFlowerLink] = Field(default_factory=list)
     sort_order: int | None = Field(default=None, ge=0)
     is_active: bool = True
@@ -230,8 +316,74 @@ class AdminSeasonalityPostUpdate(BaseModel):
     excerpt: str | None = Field(default=None, max_length=500)
     body: str | None = Field(default=None, max_length=4000)
     image_url: str | None = Field(default=None, min_length=1, max_length=500)
+    section: SeasonalitySection | None = None
     flower_links: list[AdminSeasonalityFlowerLink] | None = None
     sort_order: int | None = Field(default=None, ge=0)
     is_active: bool | None = None
     valid_from: datetime | None = None
     valid_to: datetime | None = None
+
+
+class AdminSupplyScheduleDay(BaseModel):
+    date: date
+    tags: list[str] = Field(default_factory=list)
+
+
+class AdminSupplyScheduleDayUpsert(BaseModel):
+    tags: list[str] = Field(default_factory=list, max_length=20)
+
+
+class Admin1cNomenclatureSample(BaseModel):
+    external_id_1c: str
+    name: str
+    article: str | None = None
+
+
+class Admin1cNomenclaturePreview(BaseModel):
+    sync_type: str
+    file_name: str
+    products_total: int = Field(ge=0)
+    prices_total: int = Field(default=0, ge=0)
+    stocks_total: int = Field(default=0, ge=0)
+    characteristics_total: int = Field(default=0, ge=0)
+    errors: list[str] = Field(default_factory=list)
+    sample: list[Admin1cNomenclatureSample] = Field(default_factory=list)
+
+
+class Admin1cNomenclatureImportResult(BaseModel):
+    sync_type: str
+    file_name: str
+    products_total: int = Field(ge=0)
+    inserted: int = Field(ge=0)
+    updated: int = Field(ge=0)
+    prices_applied: int = Field(default=0, ge=0)
+    stocks_applied: int = Field(default=0, ge=0)
+    characteristics_applied: int = Field(default=0, ge=0)
+    errors: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class Admin1cSyncLogItem(BaseModel):
+    created_at: datetime
+    message: str
+    sync_type: str | None = None
+    status: str | None = None
+
+
+class Admin1cSyncStatus(BaseModel):
+    recent: list[Admin1cSyncLogItem] = Field(default_factory=list)
+
+
+class AdminCmsMediaUploadResult(BaseModel):
+    image_url: str
+
+
+class AdminLinkTarget(BaseModel):
+    type: Literal["page", "category", "product"]
+    label: str
+    href: str
+    hint: str
+
+
+class AdminLinkTargetListResponse(BaseModel):
+    items: list[AdminLinkTarget] = Field(default_factory=list)

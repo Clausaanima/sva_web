@@ -23,7 +23,7 @@ def test_fixed_window_blocks_after_limit():
 
 @pytest.mark.integration
 def test_login_rate_limit_returns_429():
-    login_rate_limiter._hits.clear()
+    login_rate_limiter.reset_for_tests()
     payload = {"username": "nobody", "password": "wrong"}
     for _ in range(10):
         r = client.post("/api/v1/auth/login", json=payload, headers=_HEADERS)

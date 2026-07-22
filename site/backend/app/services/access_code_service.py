@@ -6,18 +6,19 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.repositories.refresh_tokens import RefreshTokensRepository
 from app.repositories.user_invites import UserInvitesRepository
 from app.repositories.users import UsersRepository
+from app.security import jwt_tokens
 from app.security.access_codes import (
+    access_code_lookup_hashes,
     generate_access_code,
     hash_access_code,
     is_valid_access_code_format,
     normalize_access_code,
 )
-from app.security import jwt_tokens
 from app.security.passwords import hash_password
-from app.services.auth_service import AuthError
 
 INVITE_TTL_DAYS = 7
 _PASSWORD_MIN_LEN = 10
@@ -33,9 +34,27 @@ class AccessCodeService:
 
     def preview(self, raw_code: str) -> dict:
         invite = self._resolve_invite(raw_code)
+        user_id = UUID(str(invite["user_id"]))
+        clients_raw = self._users.list_clients_for_user(user_id)
+        clients = [
+            {
+                "name": row["name"],
+                "inn": row.get("inn"),
+                "client_type": row.get("client_type"),
+                "is_default": bool(row.get("is_default")),
+            }
+            for row in clients_raw
+        ]
+        exp = invite["expires_at"]
+        if exp is not None and exp.tzinfo is None:
+            exp = exp.replace(tzinfo=UTC)
         return {
             "ok": True,
             "username": invite["username"],
+            "full_name": invite.get("full_name"),
+            "purpose": invite.get("purpose") or "first_access",
+            "clients": clients,
+            "expires_at": exp,
         }
 
     def activate(self, raw_code: str, password: str) -> tuple[str, str]:
@@ -78,9 +97,10 @@ class AccessCodeService:
         plain = generate_access_code()
         normalized = normalize_access_code(plain)
         expires = datetime.now(UTC) + timedelta(days=INVITE_TTL_DAYS)
+        pepper = get_settings().access_code_pepper
         self._invites.create(
             user_id,
-            hash_access_code(normalized),
+            hash_access_code(normalized, pepper=pepper),
             expires,
             purpose,
             created_by,
@@ -95,7 +115,12 @@ class AccessCodeService:
                 "ACCESS_CODE_INVALID",
                 "Invalid access code format",
             )
-        invite = self._invites.find_active_by_hash(hash_access_code(normalized))
+        invite = None
+        pepper = get_settings().access_code_pepper
+        for code_hash in access_code_lookup_hashes(normalized, pepper=pepper):
+            invite = self._invites.find_active_by_hash(code_hash)
+            if invite:
+                break
         if not invite:
             raise AccessCodeError(
                 "ACCESS_CODE_INVALID",

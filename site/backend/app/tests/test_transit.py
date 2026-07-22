@@ -42,18 +42,52 @@ def test_in_stock_and_transit_catalogs_are_separate_scopes():
         params={"scope": "in_stock", "limit": 200},
         headers=_HEADERS,
     )
+    assert r_stock.status_code == 200
+    headers = _auth_headers()
     r_transit = client.get(
         "/api/v1/catalog",
         params={"scope": "transit", "limit": 200},
-        headers=_HEADERS,
+        headers=headers,
     )
-    assert r_stock.status_code == 200
     assert r_transit.status_code == 200
     stock_items = r_stock.json()["items"]
     transit_items = r_transit.json()["items"]
     assert len(stock_items) >= 1
     assert len(transit_items) >= 1
     assert all(i.get("in_transit") for i in transit_items)
+
+
+def test_catalog_transit_sorts_by_quantity_desc():
+    headers = _auth_headers()
+    r = client.get(
+        "/api/v1/catalog",
+        params={"scope": "transit", "limit": 20, "sort": "stock_desc"},
+        headers=headers,
+    )
+    assert r.status_code == 200
+    items = r.json()["items"]
+    assert len(items) >= 2
+    qtys = [int(i["stock_quantity"]) for i in items]
+    assert qtys == sorted(qtys, reverse=True)
+
+
+def test_catalog_transit_scope_requires_auth():
+    r = client.get(
+        "/api/v1/catalog",
+        params={"scope": "transit", "limit": 10},
+        headers=_HEADERS,
+    )
+    assert r.status_code == 401
+    assert r.json()["subcode"] == "TOKEN_MISSING"
+
+
+def test_catalog_transit_facets_require_auth():
+    r = client.get(
+        "/api/v1/meta/catalog/filters",
+        params={"scope": "transit"},
+        headers=_HEADERS,
+    )
+    assert r.status_code == 401
 
 
 def test_preorder_order_type_and_status():

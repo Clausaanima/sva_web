@@ -1,0 +1,140 @@
+# SVA Web production stack on App VPS (Yandex Cloud).
+# PostgreSQL — Managed Service (VPC); redis + api + web in Docker; TLS on host nginx.
+#
+# First deploy: see scripts/deploy-prod.ps1 and deploy/bootstrap-vm.sh
+#
+# URLs: https://svabot.ru
+
+name: sva-prod
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # maxmemory + LRU: кэш вытесняется, а не убивается по OOM при достижении лимита.
+    command:
+      - "redis-server"
+      - "--save"
+      - ""
+      - "--appendonly"
+      - "no"
+      - "--maxmemory"
+      - "${REDIS_MAXMEMORY:-384mb}"
+      - "--maxmemory-policy"
+      - "allkeys-lru"
+    networks: [sva]
+    mem_limit: ${REDIS_MEM_LIMIT:-512m}
+    cpus: ${REDIS_CPUS:-1}
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: site/backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env.prod
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      SVA_SKIP_MIGRATIONS: "1"
+      SVA_RUN_SEED: "0"
+      DEBUG: "false"
+      ONEC_EXCHANGE_ROOT: /exchange
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ${ONEC_EXCHANGE_MOUNT:-./integration/1c/exchange}:/exchange:rw
+    networks: [sva]
+    mem_limit: ${API_MEM_LIMIT:-3g}
+    cpus: ${API_CPUS:-4}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+
+  web:
+    build:
+      context: .
+      dockerfile: site/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_SITE_URL:-https://svabot.ru}
+        NEXT_PUBLIC_YM_COUNTER_ID: ${NEXT_PUBLIC_YM_COUNTER_ID:-}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SVA_API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ${PUBLIC_SITE_URL:-https://svabot.ru}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://svabot.ru}
+      SITE_PUBLIC_URL: ${PUBLIC_SITE_URL:-https://svabot.ru}
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [sva]
+    mem_limit: ${WEB_MEM_LIMIT:-1536m}
+    cpus: ${WEB_CPUS:-2}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 45s
+
+  sync-worker:
+    build:
+      context: .
+      dockerfile: site/backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env.prod
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SVA_SKIP_MIGRATIONS: "1"
+      SVA_RUN_SEED: "0"
+      DEBUG: "false"
+      ONEC_EXCHANGE_ROOT: /exchange
+    command: ["python", "scripts/run_sync_1c_file_watcher.py", "--watch"]
+    volumes:
+      - ${ONEC_EXCHANGE_MOUNT:-./integration/1c/exchange}:/exchange:rw
+    networks: [sva]
+    # Крупные импорты 1С держат JSON в памяти — лимит щедрый, только против утечек.
+    mem_limit: ${SYNC_MEM_LIMIT:-2g}
+    cpus: ${SYNC_CPUS:-2}
+    # Liveness по доступности БД. Падение самого watcher уже покрыто restart: unless-stopped.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os,psycopg; psycopg.connect(os.environ['DATABASE_URL'].replace('postgresql+psycopg://','postgresql://',1), connect_timeout=3).close()",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+networks:
+  sva:
+    driver: bridge

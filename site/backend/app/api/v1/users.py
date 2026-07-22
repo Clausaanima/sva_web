@@ -4,10 +4,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.dependencies.auth import get_current_user, get_rls_db, load_profile
+from app.api.dependencies.auth import get_admin_db, get_current_user, get_rls_db, load_profile
 from app.api.exceptions import ApiException
 from app.core.database import set_rls_user
+from app.domain.admin_role import effective_admin_role
 from app.domain.user_context import CurrentUser
+from app.repositories.admin_users import AdminUsersRepository
 from app.repositories.users import UsersRepository
 from app.schemas.auth import ClientOut, UpdateUserProfileRequest, UserProfile
 from app.schemas.orders import ManagerContactOut
@@ -18,21 +20,32 @@ from app.services.purchase_stats_service import PurchaseStatsService
 router = APIRouter(tags=["Users"])
 
 
-def _profile_from_user(user: CurrentUser, repo: UsersRepository) -> UserProfile:
+def _profile_from_user(
+    user: CurrentUser,
+    repo: UsersRepository,
+    admin_db: Session | None = None,
+) -> UserProfile:
     row = repo.get_by_id(user.id) or {}
     clients = repo.list_clients_for_user(user.id)
     default_client_id = repo.get_default_client_id(user.id)
     default_address = None
     if clients:
         default_address = clients[0].get("delivery_address")
+    admin_role = None
+    is_staff = bool(row.get("is_staff")) if row else user.is_staff
+    is_approved = bool(row.get("is_approved")) if row else user.is_approved
+    if is_staff and admin_db is not None:
+        raw_role = AdminUsersRepository(admin_db).get_admin_role(user.id)
+        admin_role = effective_admin_role(raw_role)
     return UserProfile(
         user_id=user.id,
         username=row.get("username") or user.username,
         full_name=row.get("full_name"),
         email=row.get("email"),
         phone=row.get("phone"),
-        is_approved=bool(row.get("is_approved")),
-        is_staff=bool(row.get("is_staff")),
+        is_approved=is_approved,
+        is_staff=is_staff,
+        admin_role=admin_role,
         needs_password_setup=row.get("password_set_at") is None
         and not row.get("is_staff"),
         roles=user.roles,
@@ -57,8 +70,9 @@ def _client_out(row: dict) -> ClientOut:
 def me(
     user: CurrentUser = Depends(load_profile),
     db: Session = Depends(get_rls_db),
+    admin_db: Session = Depends(get_admin_db),
 ) -> UserProfile:
-    return _profile_from_user(user, UsersRepository(db))
+    return _profile_from_user(user, UsersRepository(db), admin_db)
 
 
 @router.patch("/me", response_model=UserProfile)
@@ -66,11 +80,12 @@ def update_me(
     body: UpdateUserProfileRequest,
     user: CurrentUser = Depends(load_profile),
     db: Session = Depends(get_rls_db),
+    admin_db: Session = Depends(get_admin_db),
 ) -> UserProfile:
     repo = UsersRepository(db)
     updates = body.model_dump(exclude_unset=True)
     if not updates:
-        return _profile_from_user(user, repo)
+        return _profile_from_user(user, repo, admin_db)
     try:
         repo.update_profile(user.id, updates)
         db.commit()
@@ -83,7 +98,7 @@ def update_me(
             "Email уже используется другим пользователем",
             subcode="EMAIL_ALREADY_TAKEN",
         ) from exc
-    return _profile_from_user(user, repo)
+    return _profile_from_user(user, repo, admin_db)
 
 
 @router.get("/me/stats", response_model=PurchaseStatsOut)

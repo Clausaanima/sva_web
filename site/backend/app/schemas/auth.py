@@ -1,6 +1,7 @@
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 
 class LoginRequest(BaseModel):
@@ -31,6 +32,7 @@ class UserProfile(BaseModel):
     phone: str | None = None
     is_approved: bool = False
     is_staff: bool = False
+    admin_role: Literal["full", "codes_only", "platform"] | None = None
     needs_password_setup: bool = False
     roles: list[str] = Field(default_factory=list)
     default_delivery_address: str | None = None
@@ -39,7 +41,7 @@ class UserProfile(BaseModel):
 
 class UpdateUserProfileRequest(BaseModel):
     full_name: str | None = Field(None, max_length=200)
-    email: str | None = Field(None, max_length=255)
+    email: EmailStr | None = None
     phone: str | None = Field(None, max_length=50)
 
 

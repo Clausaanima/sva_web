@@ -2,96 +2,89 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 
-import { ErrorState } from "@/components/feedback/error-state";
-import { buttonVariants } from "@/components/ui/button";
+import { authRequiredUrl, useClientSession } from "@/lib/auth";
 import { HOME_FAQ_PREVIEW_LIMIT } from "@/lib/home/constants";
 import { pickFaqPreviewItems } from "@/lib/home/faq-preview";
+import { LAND_FAQ } from "@/lib/home/landing-content";
 import { useFaqList } from "@/lib/faq/api";
 import type { FaqList } from "@/lib/faq/types";
 import { cn } from "@/lib/utils";
-
-import { HomeSectionHeading } from "./home-section-heading";
 
 type HomeFaqPreviewProps = {
   initialFaq?: FaqList;
 };
 
+type FaqRow = { id: string; question: string; answer?: string };
+
 export function HomeFaqPreview({ initialFaq }: HomeFaqPreviewProps = {}) {
-  const { data, isLoading, isError, refetch } = useFaqList(initialFaq);
-  const items = pickFaqPreviewItems(
+  const { loggedIn } = useClientSession();
+  const { data } = useFaqList(initialFaq);
+  const managerHref = loggedIn
+    ? "/profile?tab=manager"
+    : authRequiredUrl("/profile?tab=manager", "profile");
+
+  const fromApi = pickFaqPreviewItems(
     data?.categories ?? [],
     HOME_FAQ_PREVIEW_LIMIT,
-  );
+  ).map((item) => ({
+    id: item.id,
+    question: item.question,
+    answer: item.answer,
+  }));
+  const items: FaqRow[] =
+    fromApi.length > 0 ? fromApi : [...LAND_FAQ.fallback];
+
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
     <section
-      className="rounded-[var(--radius-lg)] border border-border bg-card px-4 py-4 sm:px-5 sm:py-5"
+      className="land-faq"
       aria-labelledby="home-faq-title"
       data-testid="home-faq-preview"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <HomeSectionHeading id="home-faq-title" title="Помощь" className="mb-0" />
-        <Link
-          href="/faq"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          Все вопросы
-        </Link>
-      </div>
+      <div className="land-faq__grid">
+        <div className="land-faq__aside">
+          <p className="land-eyebrow">{LAND_FAQ.eyebrow}</p>
+          <h2 id="home-faq-title" className="land-section-title">
+            {LAND_FAQ.title}
+          </h2>
+          <p className="land-faq__intro">{LAND_FAQ.intro}</p>
+          <Link href={managerHref} className="land-btn land-btn--outline">
+            {LAND_FAQ.cta}
+          </Link>
+        </div>
 
-      {isLoading ? (
-        <ul className="space-y-2" aria-hidden>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <li key={i} className="h-12 sva-state-shimmer rounded-lg" />
-          ))}
-        </ul>
-      ) : isError ? (
-        <ErrorState
-          title="Вопросы не загрузились"
-          message="Повторите попытку или откройте полный раздел помощи."
-          onRetry={() => refetch()}
-          compact
-        />
-      ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Раздел помощи скоро появится.
-        </p>
-      ) : (
-        <ul className="divide-y divide-border">
+        <ul className="land-faq__list">
           {items.map((item) => {
             const open = openId === item.id;
             return (
-              <li key={item.id}>
+              <li key={item.id} className="land-faq__item">
                 <button
                   type="button"
-                  className="flex w-full items-start justify-between gap-3 py-3 text-left text-sm font-medium"
+                  className="land-faq__q"
                   aria-expanded={open}
-                  onClick={() =>
-                    setOpenId((id) => (id === item.id ? null : item.id))
-                  }
+                  onClick={() => setOpenId(open ? null : item.id)}
                 >
                   <span>{item.question}</span>
-                  <ChevronDown
+                  <Plus
                     className={cn(
-                      "mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform",
-                      open && "rotate-180",
+                      "land-faq__icon size-4 shrink-0 transition-transform",
+                      open && "rotate-45",
                     )}
+                    strokeWidth={1.5}
                     aria-hidden
                   />
                 </button>
-                {open ? (
-                  <p className="pb-3 text-sm leading-relaxed text-muted-foreground">
-                    {item.answer}
-                  </p>
+                {open && item.answer ? (
+                  <p className="land-faq__a">{item.answer}</p>
                 ) : null}
               </li>
             );
           })}
         </ul>
-      )}
+      </div>
     </section>
   );
 }

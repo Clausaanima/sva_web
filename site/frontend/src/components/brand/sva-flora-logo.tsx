@@ -1,54 +1,45 @@
-import Image, { type ImageProps } from "next/image";
+import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-export const SVA_FLORA_LOGO_BLACK = "/brand/sva-flora-logo-black.png";
-export const SVA_FLORA_LOGO_WHITE = "/brand/sva-flora-logo-white.png";
+/** Фирменный знак SVA Flora (белый на прозрачном). */
+export const SVA_FLORA_MARK = "/brand/sva-flora-mark-white.png";
+
+/** @deprecated Используйте `SVA_FLORA_MARK`. */
+export const SVA_FLORA_LOGO_BLACK = SVA_FLORA_MARK;
+/** @deprecated Используйте `SVA_FLORA_MARK`. */
+export const SVA_FLORA_LOGO_WHITE = SVA_FLORA_MARK;
 
 type SvaFloraLogoProps = {
   className?: string;
   priority?: boolean;
-  /** Пропорции lockup ~ 3.5:1 при height 32px */
+  /** Квадратный знак ~1:1 */
   width?: number;
   height?: number;
-} & Pick<ImageProps, "sizes">;
-
-const DEFAULT_WIDTH = 200;
-const DEFAULT_HEIGHT = 48;
+};
 
 /**
- * Горизонтальный lockup SVA FLORA: чёрный на светлой теме, белый на тёмной.
+ * Фирменный знак SVA Flora без надписей.
+ * На светлом фоне — чёрный, на тёмном — белый.
  */
 export function SvaFloraLogo({
   className,
   priority = false,
-  width = DEFAULT_WIDTH,
-  height = DEFAULT_HEIGHT,
-  sizes,
+  width = 48,
+  height = 48,
 }: SvaFloraLogoProps) {
-  const shared = {
-    alt: "SVA Flora Group",
-    width,
-    height,
-    sizes,
-    priority,
-    className: cn("h-auto w-auto object-contain object-left", className),
-  };
-
   return (
-    <>
-      <Image
-        {...shared}
-        alt="SVA Flora Group"
-        src={SVA_FLORA_LOGO_BLACK}
-        className={cn(shared.className, "dark:hidden")}
-      />
-      <Image
-        {...shared}
-        alt="SVA Flora Group"
-        src={SVA_FLORA_LOGO_WHITE}
-        className={cn(shared.className, "hidden dark:block")}
-      />
-    </>
+    <Image
+      src={SVA_FLORA_MARK}
+      alt="SVA Flora Group"
+      width={width}
+      height={height}
+      priority={priority}
+      className={cn(
+        "h-auto w-auto shrink-0 object-contain",
+        "brightness-0 dark:brightness-100",
+        className,
+      )}
+    />
   );
 }

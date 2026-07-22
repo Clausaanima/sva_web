@@ -18,10 +18,7 @@ export function ProfileSecuritySection() {
   }
 
   return (
-    <section
-      className="rounded-[var(--radius-lg)] border border-border p-4"
-      data-testid="profile-security"
-    >
+    <section data-testid="profile-security">
       <h2 className="mb-2 text-lg font-medium">Безопасность</h2>
       <p className="mb-4 text-sm text-muted-foreground">
         Смена пароля выполняется через менеджера SVA. Здесь можно завершить

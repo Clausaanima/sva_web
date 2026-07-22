@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { ChevronDown, ChevronUp, ExternalLink, Plus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { AdminConfirmDialog } from "@/components/features/admin/admin-confirm-dialog";
@@ -17,6 +18,7 @@ import {
   useDeleteContentFaq,
   useUpdateContentFaq,
 } from "@/lib/admin/content/queries";
+import { bulkUpdateContentFaq } from "@/lib/admin/content/api";
 import { ADMIN_FIELD_CLASS } from "@/lib/admin/content/product-schema";
 import {
   FAQ_CATEGORY_ORDER,
@@ -66,46 +68,8 @@ function groupByCategory(items: AdminFaqItem[]): Map<string, AdminFaqItem[]> {
   return map;
 }
 
-function FaqPreviewAccordion({ items }: { items: AdminFaqItem[] }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const previewItems = items.filter((i) => i.is_active);
-
-  if (previewItems.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Нет активных вопросов в категории для превью.
-      </p>
-    );
-  }
-
-  return (
-    <div className="rounded-xl border border-border">
-      {previewItems.map((item) => {
-        const open = openId === item.id;
-        return (
-          <div key={item.id} className="border-b border-border last:border-b-0">
-            <button
-              type="button"
-              className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left text-sm font-medium"
-              aria-expanded={open}
-              onClick={() => setOpenId(open ? null : item.id)}
-            >
-              <span>{item.question}</span>
-              <span className="shrink-0 text-muted-foreground">{open ? "−" : "+"}</span>
-            </button>
-            {open ? (
-              <div className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground">
-                {item.answer}
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export function FaqEditorView() {
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const inactiveOnly = searchParams.get("is_active") === "false";
 
@@ -135,9 +99,48 @@ export function FaqEditorView() {
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [customCategory, setCustomCategory] = useState(false);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [bulkCategory, setBulkCategory] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
 
   const categoryItems = grouped.get(activeCategory) ?? [];
   const selected = items.find((i) => i.id === selectedId) ?? null;
+  const categoryItemIds = categoryItems.map((i) => i.id);
+  const allCategoryChecked =
+    categoryItemIds.length > 0 &&
+    categoryItemIds.every((id) => checkedIds.has(id));
+
+  useEffect(() => {
+    setCheckedIds(new Set());
+  }, [activeCategory]);
+
+  function toggleCheck(id: string) {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function runFaqBulk(patch: { is_active?: boolean; category?: string }) {
+    const ids = [...checkedIds];
+    if (ids.length === 0) return;
+    setBulkBusy(true);
+    setBulkError(null);
+    try {
+      await bulkUpdateContentFaq(ids, patch);
+      await queryClient.invalidateQueries({ queryKey: ["admin", "content", "faq"] });
+      setCheckedIds(new Set());
+    } catch (e) {
+      setBulkError(
+        e instanceof ApiError ? e.body.message ?? e.message : "Не удалось применить",
+      );
+    } finally {
+      setBulkBusy(false);
+    }
+  }
 
   function openNew() {
     setIsNew(true);
@@ -273,7 +276,12 @@ export function FaqEditorView() {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="space-y-1">
+        <aside
+          className={cn(
+            "space-y-1",
+            editing && "hidden lg:block",
+          )}
+        >
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Категории
           </p>
@@ -303,7 +311,27 @@ export function FaqEditorView() {
         </aside>
 
         <div className="space-y-6 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {editing ? (
+            <div className="border-b border-border pb-3 lg:hidden">
+              <button
+                type="button"
+                className="text-sm font-medium text-primary hover:underline"
+                onClick={() => {
+                  setSelectedId(null);
+                  setIsNew(false);
+                }}
+              >
+                ← К списку
+              </button>
+            </div>
+          ) : null}
+
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-2",
+              editing && "hidden lg:flex",
+            )}
+          >
             <h2 className="text-lg font-medium">{faqCategoryTitle(activeCategory)}</h2>
             <Button type="button" onClick={openNew}>
               <Plus className="size-4" aria-hidden />
@@ -311,15 +339,89 @@ export function FaqEditorView() {
             </Button>
           </div>
 
-          <section className="space-y-2">
-            <h3 className="text-sm font-medium text-muted-foreground">
-              Превью (как на сайте)
-            </h3>
-            <FaqPreviewAccordion items={categoryItems} />
-          </section>
-
-          <section className="space-y-2">
+          <section className={cn("space-y-2", editing && "hidden lg:block")}>
             <h3 className="text-sm font-medium text-muted-foreground">Список</h3>
+            {checkedIds.size > 0 ? (
+              <div
+                className="space-y-2 rounded-xl border border-border bg-muted/40 p-3"
+                data-testid="admin-faq-bulk-bar"
+              >
+                <p className="text-xs font-medium">Выбрано: {checkedIds.size}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={bulkBusy}
+                    onClick={() => void runFaqBulk({ is_active: true })}
+                  >
+                    Включить
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={bulkBusy}
+                    onClick={() => void runFaqBulk({ is_active: false })}
+                  >
+                    Отключить
+                  </Button>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <select
+                    className="min-h-8 max-w-[12rem] rounded-md border border-border bg-background px-2 text-xs"
+                    value={bulkCategory}
+                    onChange={(e) => setBulkCategory(e.target.value)}
+                  >
+                    <option value="">Перенести в…</option>
+                    {categories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {faqCategoryTitle(cat)}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={bulkBusy || !bulkCategory}
+                    onClick={() => void runFaqBulk({ category: bulkCategory })}
+                  >
+                    Применить
+                  </Button>
+                  <button
+                    type="button"
+                    className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+                    onClick={() => setCheckedIds(new Set())}
+                  >
+                    Снять
+                  </button>
+                </div>
+                {bulkError ? (
+                  <p className="text-xs text-destructive">{bulkError}</p>
+                ) : null}
+              </div>
+            ) : null}
+            <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                className="size-4"
+                checked={allCategoryChecked}
+                aria-label="Выбрать все в категории"
+                onChange={() => {
+                  setCheckedIds((prev) => {
+                    const next = new Set(prev);
+                    if (allCategoryChecked) {
+                      categoryItemIds.forEach((id) => next.delete(id));
+                    } else {
+                      categoryItemIds.forEach((id) => next.add(id));
+                    }
+                    return next;
+                  });
+                }}
+              />
+              <span>Выбрать все в категории</span>
+            </div>
             <ul className="divide-y divide-border rounded-xl border border-border">
               {categoryItems.length === 0 ? (
                 <li className="p-4 text-sm text-muted-foreground">Нет вопросов в категории</li>
@@ -329,11 +431,19 @@ export function FaqEditorView() {
                     key={item.id}
                     data-testid="admin-faq-item"
                     className={cn(
-                      "flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between",
+                      "flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:gap-3",
                       !item.is_active && "bg-muted/30",
                       selectedId === item.id && "bg-primary/5",
                     )}
                   >
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4 shrink-0"
+                      checked={checkedIds.has(item.id)}
+                      aria-label={`Выбрать ${item.question}`}
+                      onChange={() => toggleCheck(item.id)}
+                      onClick={(e) => e.stopPropagation()}
+                    />
                     <button
                       type="button"
                       className="min-w-0 flex-1 text-left text-sm"
@@ -341,7 +451,7 @@ export function FaqEditorView() {
                     >
                       <span className="font-medium">{item.question}</span>
                       {!item.is_active ? (
-                        <span className="ml-2 text-xs text-amber-700 dark:text-amber-400">
+                        <span className="ml-2 text-xs text-amber-700">
                           черновик
                         </span>
                       ) : null}
@@ -464,7 +574,7 @@ export function FaqEditorView() {
               </div>
 
               {answerWarning ? (
-                <p className="text-sm text-amber-700 dark:text-amber-400" role="status">
+                <p className="text-sm text-amber-700" role="status">
                   {answerWarning}
                 </p>
               ) : null}

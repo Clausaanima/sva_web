@@ -2,41 +2,41 @@
 
 import { usePathname } from "next/navigation";
 
-import { MAIN_NAV } from "@/config/navigation";
 import { GuestAwareNavLink } from "@/components/layout/guest-aware-nav-link";
-import { isNavActive } from "@/config/navigation";
+import { cartItemCount } from "@/lib/cart/format";
+import { useCartHydrated } from "@/lib/cart/use-cart-hydration";
+import { MOBILE_NAV, isNavActive } from "@/config/navigation";
+import { useCartStore } from "@/stores/cart";
 import { cn } from "@/lib/utils";
-
-const GUEST_GATED: Record<string, "cart" | "profile"> = {
-  "/cart": "cart",
-  "/profile": "profile",
-};
 
 export function BottomNav() {
   const pathname = usePathname();
+  const hydrated = useCartHydrated();
+  const lines = useCartStore((s) => s.lines);
+  const cartCount = hydrated ? cartItemCount(lines) : 0;
 
   return (
     <nav
-      className="mobile-bottom-nav fixed inset-x-2.5 bottom-2.5 z-[45] flex gap-1.5 rounded-full border border-border bg-background p-1.5 md:hidden"
+      className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 flex gap-0 border-t border-[#e5e5e5] bg-white px-1 py-1.5 md:hidden"
       aria-label="Основная навигация"
     >
-      {MAIN_NAV.map(({ href, label, icon: Icon }) => {
+      {MOBILE_NAV.map(({ href, label, icon: Icon, guestOnly, guestReason }) => {
         const active = isNavActive(pathname, href);
+        const badge = href === "/cart" ? cartCount : undefined;
         return (
           <GuestAwareNavLink
             key={href}
             href={href}
             label={label}
             pathname={pathname}
-            guestOnly={href in GUEST_GATED}
-            guestReason={GUEST_GATED[href]}
+            guestOnly={guestOnly}
+            guestReason={guestReason}
             icon={Icon}
-            iconClassName="size-4 shrink-0"
+            iconClassName="size-[18px]"
+            badge={badge}
             className={cn(
-              "inline-flex min-h-[34px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full border px-1 text-[11px] transition-colors",
-              active
-                ? "border-foreground text-foreground"
-                : "border-muted-foreground/60 text-muted-foreground",
+              "inline-flex min-h-12 flex-1 flex-col items-center justify-center gap-1 px-1 text-[10px] uppercase tracking-[0.08em] transition-colors",
+              active ? "is-active text-foreground" : "text-[#8a8a8a]",
             )}
           />
         );

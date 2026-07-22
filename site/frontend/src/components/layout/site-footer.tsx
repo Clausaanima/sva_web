@@ -1,8 +1,22 @@
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
 
+import { SvaFloraLogo } from "@/components/brand/sva-flora-logo";
 import { SVA_CONTACT } from "@/lib/home/constants";
 import { LEGAL_DOCUMENTS, type LegalDocumentId } from "@/lib/legal/paths";
+
+const SECTION_LINKS = [
+  { href: "/", label: "Главная" },
+  { href: "/catalog", label: "Каталог" },
+  { href: "/seasonality", label: "Сезонность" },
+  { href: "/faq", label: "Помощь" },
+] as const;
+
+const CABINET_LINKS = [
+  { href: "/register", label: "Заявка на доступ" },
+  { href: "/login?from=/", label: "Войти в ЛК" },
+  { href: "/transit", label: "Цветы в пути" },
+  { href: "/cart", label: "Корзина" },
+] as const;
 
 const LEGAL_LINK_ORDER: LegalDocumentId[] = [
   "privacy",
@@ -16,73 +30,67 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer
-      className="home-body mt-auto border-t border-border px-3 py-6 text-xs text-muted-foreground md:px-4 sm:text-sm"
-      data-testid="site-footer"
-    >
-      <div className="mx-auto flex max-w-6xl flex-col gap-4">
-        <nav
-          className="flex flex-wrap gap-x-4 gap-y-1"
-          aria-label="Разделы сайта"
-          data-testid="footer-nav-main"
-        >
-          <Link href="/catalog" className="hover:text-foreground">
-            Каталог
-          </Link>
-          <Link href="/seasonality" className="hover:text-foreground">
-            Сезонность
-          </Link>
-          <Link href="/faq" className="hover:text-foreground">
-            Помощь
-          </Link>
-          <Link href="/anketa" className="hover:text-foreground">
-            Опрос
-          </Link>
-          <Link href="/register" className="hover:text-foreground">
-            Заявка на доступ
-          </Link>
-        </nav>
-
-        <nav
-          className="flex flex-wrap gap-x-4 gap-y-1"
-          aria-label="Юридическая информация"
-          data-testid="legal-footer-links"
-        >
-          {LEGAL_LINK_ORDER.map((id) => (
-            <Link
-              key={id}
-              href={LEGAL_DOCUMENTS[id].path}
-              className="hover:text-foreground"
-              data-testid={`footer-legal-${id}`}
-            >
-              {LEGAL_DOCUMENTS[id].navLabel}
+    <footer className="site-footer home-body" data-testid="site-footer">
+      <div className="site-footer__inner site-footer__inner--land">
+        <div className="site-footer__grid site-footer__grid--land">
+          <div className="site-footer__brand">
+            <Link href="/" aria-label="SVA Flora — главная" className="site-footer__logo">
+              <SvaFloraLogo width={44} height={44} className="h-10 w-10" />
             </Link>
-          ))}
-        </nav>
+            <p className="site-footer__tagline">
+              B2B-платформа для оптовых клиентов
+            </p>
+          </div>
 
-        <div className="flex flex-wrap gap-x-4 gap-y-1">
-          <a
-            href={SVA_CONTACT.phoneHref}
-            className="inline-flex items-center gap-1.5 hover:text-foreground"
-          >
-            <Phone className="size-3.5" strokeWidth={1.5} aria-hidden />
-            {SVA_CONTACT.phone}
-          </a>
-          <a
-            href={SVA_CONTACT.emailHref}
-            className="inline-flex items-center gap-1.5 hover:text-foreground"
-          >
-            <Mail className="size-3.5" strokeWidth={1.5} aria-hidden />
-            {SVA_CONTACT.email}
-          </a>
-          <Link href="/rekvizity" className="hover:text-foreground" data-testid="footer-rekvizity">
-            Реквизиты
-          </Link>
+          <div className="site-footer__col">
+            <p className="site-footer__heading">Разделы</p>
+            <nav className="site-footer__nav" aria-label="Разделы сайта" data-testid="footer-nav-main">
+              {SECTION_LINKS.map(({ href, label }) => (
+                <Link key={href} href={href}>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="site-footer__col">
+            <p className="site-footer__heading">Кабинет</p>
+            <nav className="site-footer__nav" aria-label="Кабинет">
+              {CABINET_LINKS.map(({ href, label }) => (
+                <Link key={href} href={href}>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="site-footer__col">
+            <p className="site-footer__heading">Контакты</p>
+            <div className="site-footer__contacts">
+              <a href={SVA_CONTACT.phoneHref}>{SVA_CONTACT.phone}</a>
+              <a href={SVA_CONTACT.emailHref}>{SVA_CONTACT.email}</a>
+            </div>
+          </div>
         </div>
 
-        <p className="text-[11px] text-muted-foreground">
-          © {year} SVA Flora Group · B2B-платформа для оптовых клиентов
-        </p>
+        <div className="site-footer__bottom">
+          <nav
+            className="site-footer__nav site-footer__nav--legal"
+            aria-label="Юридическая информация"
+            data-testid="legal-footer-links"
+          >
+            {LEGAL_LINK_ORDER.map((id) => (
+              <Link
+                key={id}
+                href={LEGAL_DOCUMENTS[id].path}
+                data-testid={`footer-legal-${id}`}
+              >
+                {LEGAL_DOCUMENTS[id].navLabel}
+              </Link>
+            ))}
+          </nav>
+          <p className="site-footer__copy">© {year} SVA Flora Group</p>
+        </div>
       </div>
     </footer>
   );

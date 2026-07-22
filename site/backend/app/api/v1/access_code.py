@@ -6,6 +6,7 @@ from app.core.database import get_admin_db
 from app.schemas.access_code import (
     AccessCodeActivateRequest,
     AccessCodeActivateResponse,
+    AccessCodePreviewClient,
     AccessCodePreviewRequest,
     AccessCodePreviewResponse,
 )
@@ -28,7 +29,18 @@ def preview(
 ) -> AccessCodePreviewResponse:
     try:
         result = AccessCodeService(db).preview(body.code)
-        return AccessCodePreviewResponse(**result)
+        clients = [
+            AccessCodePreviewClient.model_validate(row)
+            for row in result.get("clients", [])
+        ]
+        return AccessCodePreviewResponse(
+            ok=result.get("ok", True),
+            username=result["username"],
+            full_name=result.get("full_name"),
+            purpose=result.get("purpose") or "first_access",
+            clients=clients,
+            expires_at=result.get("expires_at"),
+        )
     except AccessCodeError as exc:
         raise _map_error(exc) from exc
 

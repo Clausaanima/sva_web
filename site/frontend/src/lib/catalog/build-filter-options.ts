@@ -69,5 +69,6 @@ export function buildFilterOptionsFromCatalogItems(
     colors: [...colors].sort((a, b) => a.localeCompare(b, "ru")),
     countries: [...countries].sort((a, b) => a.localeCompare(b, "ru")),
     attributesByCategory,
+    arrivalWaves: [],
   };
 }

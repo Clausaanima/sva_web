@@ -41,6 +41,10 @@ def test_catalog_resolve_links_for_cart():
     assert row["product_id"] == items[0]["id"]
     assert "name" in row
     assert "stock_quantity" in row
+    assert "price_rub" in row
+    assert row["price_rub"] == items[0]["price_rub"]
+    assert row["pack_quantity"] == items[0]["pack_quantity"]
+    assert "max_preorder_quantity" in row
 
 
 def test_catalog_list_returns_products():
@@ -119,6 +123,39 @@ def test_catalog_empty_filter_200():
     assert r.status_code == 200
     assert _catalog(r.json()) == []
     assert r.json()["total"] == 0
+
+
+def test_catalog_sort_price_asc():
+    r = client.get(
+        "/api/v1/catalog",
+        params={"limit": 20, "sort": "price_asc"},
+        headers=_HEADERS,
+    )
+    assert r.status_code == 200
+    prices = [float(i["price_rub"]) for i in _catalog(r.json())]
+    assert len(prices) >= 2
+    assert prices == sorted(prices)
+
+
+def test_catalog_sort_name_asc():
+    r = client.get(
+        "/api/v1/catalog",
+        params={"limit": 20, "sort": "name_asc"},
+        headers=_HEADERS,
+    )
+    assert r.status_code == 200
+    names = [i["name"] for i in _catalog(r.json())]
+    assert len(names) >= 2
+    assert names == sorted(names)
+
+
+def test_catalog_sort_invalid_returns_422():
+    r = client.get(
+        "/api/v1/catalog",
+        params={"sort": "not_a_sort"},
+        headers=_HEADERS,
+    )
+    assert r.status_code == 422
 
 
 def test_catalog_name_search_fuzzy():
@@ -223,17 +260,33 @@ def test_catalog_product_detail():
 
 
 def test_catalog_scopes_do_not_mix():
+    headers = _auth_headers()
     r_stock = client.get(
         "/api/v1/catalog", params={"scope": "in_stock", "limit": 200}, headers=_HEADERS
     )
     r_transit = client.get(
-        "/api/v1/catalog", params={"scope": "transit", "limit": 200}, headers=_HEADERS
+        "/api/v1/catalog",
+        params={"scope": "transit", "limit": 200},
+        headers=headers,
     )
     assert r_stock.status_code == 200
     assert r_transit.status_code == 200
-    assert len(_catalog(r_stock.json())) >= 10
-    assert all(not i.get("in_transit") for i in _catalog(r_stock.json()))
-    assert len(_catalog(r_transit.json())) >= 1
+    stock_items = _catalog(r_stock.json())
+    transit_items = _catalog(r_transit.json())
+    assert len(stock_items) >= 10
+    assert len(transit_items) >= 1
+    # Складской список — только позиции с остатком; in_transit может быть true,
+    # если у того же SKU есть и предзаказ (товар виден в обоих scope).
+    assert all(int(i.get("stock_quantity") or 0) > 0 for i in stock_items)
+    assert all(i.get("in_transit") for i in transit_items)
+
+def test_catalog_transit_scope_unauthorized():
+    r = client.get(
+        "/api/v1/catalog",
+        params={"scope": "transit", "limit": 10},
+        headers=_HEADERS,
+    )
+    assert r.status_code == 401
 
 
 def test_catalog_product_not_found():

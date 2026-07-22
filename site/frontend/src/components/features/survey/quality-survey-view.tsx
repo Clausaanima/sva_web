@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { YandexFormEmbed } from "@/components/forms/yandex-form-embed";
 import { StateIllustration } from "@/components/feedback/state-illustration";
-import { buttonVariants } from "@/components/ui/button";
 import { getYandexQualitySurveyFormUrl } from "@/lib/forms/yandex-forms";
 
 type QualitySurveyViewProps = {
@@ -64,17 +63,17 @@ export function QualitySurveyView({ embedded = false }: QualitySurveyViewProps) 
       />
 
       {!embedded ? (
-        <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-          <Link href="/catalog" className={buttonVariants({ variant: "outline" })}>
+        <nav
+          className="mt-6 flex justify-center gap-6 text-center text-sm text-foreground"
+          aria-label="Дальнейшие действия"
+        >
+          <Link href="/catalog" className="underline-offset-4 hover:underline">
             В каталог
           </Link>
-          <Link
-            href="/profile"
-            className="text-sm text-muted-foreground underline hover:text-foreground"
-          >
+          <Link href="/profile" className="underline-offset-4 hover:underline">
             В кабинет
           </Link>
-        </div>
+        </nav>
       ) : null}
     </div>
   );

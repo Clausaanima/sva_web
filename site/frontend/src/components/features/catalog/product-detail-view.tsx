@@ -1,53 +1,56 @@
 "use client";
 
 import Link from "next/link";
-import { use, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { use, useEffect, useMemo, useState, type CSSProperties } from "react";
 
 import { ProductGallery } from "@/components/features/catalog/product-gallery";
 import { ProductNotFound } from "@/components/features/catalog/product-not-found";
+import { QuantityBuyBar } from "@/components/features/catalog/quantity-buy-bar";
+import { PdpSpecTable } from "@/components/features/catalog/pdp-spec-table";
+import { TransitShipmentPicker } from "@/components/features/catalog/transit-shipment-picker";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
-import { ProductPromoBadges } from "@/components/features/catalog/product-promo-badges";
 import { VariantPicker } from "@/components/features/catalog/variant-picker";
-import { Button, buttonVariants } from "@/components/ui/button";
 import type { CatalogScope } from "@/lib/catalog/catalog-scope";
-import {
-  formatPriceRub,
-  formatStockCount,
-  productPdpSubtitle,
-} from "@/lib/catalog/format";
+import { formatPriceRubShort } from "@/lib/catalog/format";
 import {
   clampOrderQuantity,
   isAtMaxPackQuantity,
-  packagingHint,
+  maxPreorderHintLabel,
   packingStockCap,
   productPackQuantity,
   stepPackQuantity,
 } from "@/lib/catalog/packing";
+import {
+  resolvePdpStock,
+  cartVariantLabel,
+  categoryVariantMode,
+  formatCartLineTitle,
+  productCartVariantLabel,
+} from "@/lib/catalog/variant-display";
 import {
   catalogErrorMessage,
   isProductNotFound,
   useCatalogProduct,
   useProductVariants,
 } from "@/lib/catalog/queries";
-import type { CatalogProduct, ProductVariant } from "@/lib/catalog/types";
+import type { CatalogProduct, ProductVariant, TransitShipment } from "@/lib/catalog/types";
+import { findCartLine } from "@/lib/cart/line-key";
 import { authRequiredUrl } from "@/lib/auth/access";
 import { useClientSession } from "@/lib/auth/use-client-session";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
 import { useCartStore } from "@/stores/cart";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { id: "desc", label: "Описание" },
-  { id: "delivery", label: "Доставка" },
-] as const;
+type AsidePanel = "similar" | "delivery" | null;
 
 type ProductDetailViewProps = {
   params: Promise<{ id: string }>;
   initialProduct?: CatalogProduct;
   initialVariants?: ProductVariant[];
+  initialTransitProduct?: CatalogProduct;
+  initialTransitVariants?: ProductVariant[];
 };
 
 function parseScope(value: string | null): CatalogScope {
@@ -58,17 +61,21 @@ export function ProductDetailView({
   params,
   initialProduct,
   initialVariants,
+  initialTransitProduct,
+  initialTransitVariants,
 }: ProductDetailViewProps) {
   const router = useRouter();
   const { id } = use(params);
   const searchParams = useSearchParams();
   const scope = parseScope(searchParams.get("scope"));
-  const loggedIn = useClientSession();
+  const { loggedIn, ready: sessionReady } = useClientSession();
   const gateReason = scope === "transit" ? "transit" : "cart";
   const { requireAuth } = useRequireAuth(gateReason);
 
-  const useInitialProduct = scope === "in_stock" ? initialProduct : undefined;
-  const useInitialVariants = scope === "in_stock" ? initialVariants : undefined;
+  const useInitialProduct =
+    scope === "in_stock" ? initialProduct : initialTransitProduct;
+  const useInitialVariants =
+    scope === "in_stock" ? initialVariants : initialTransitVariants;
   const { data: product, isLoading, isError, error } = useCatalogProduct(
     id,
     scope,
@@ -80,8 +87,11 @@ export function ProductDetailView({
   } = useProductVariants(id, scope, useInitialVariants);
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [selectedShipment, setSelectedShipment] = useState<TransitShipment | null>(
+    null,
+  );
   const [qty, setQty] = useState(25);
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("desc");
+  const [asidePanel, setAsidePanel] = useState<AsidePanel>(null);
 
   const addLine = useCartStore((s) => s.addLine);
   const setLineQuantity = useCartStore((s) => s.setLineQuantity);
@@ -91,10 +101,13 @@ export function ProductDetailView({
   const catalogBackHref = scope === "transit" ? "/transit" : "/catalog";
 
   useEffect(() => {
-    if (!loggedIn && scope === "transit") {
+    if (!sessionReady || scope !== "transit") {
+      return;
+    }
+    if (!loggedIn) {
       router.replace(authRequiredUrl(`/catalog/${id}?scope=transit`, "transit"));
     }
-  }, [loggedIn, scope, id, router]);
+  }, [loggedIn, sessionReady, scope, id, router]);
 
   useEffect(() => {
     if (!variants?.length) {
@@ -110,6 +123,28 @@ export function ProductDetailView({
     });
   }, [variants]);
 
+  const shipments = useMemo(
+    () => selectedVariant?.transit_shipments ?? [],
+    [selectedVariant?.transit_shipments],
+  );
+
+  useEffect(() => {
+    if (scope !== "transit") {
+      setSelectedShipment(null);
+      return;
+    }
+    if (!shipments.length) {
+      setSelectedShipment(null);
+      return;
+    }
+    setSelectedShipment((prev) => {
+      if (prev && shipments.some((s) => s.transit_id === prev.transit_id)) {
+        return prev;
+      }
+      return shipments[0] ?? null;
+    });
+  }, [scope, selectedVariant?.link_id, shipments]);
+
   const packQty = productPackQuantity(
     selectedVariant
       ? { pack_quantity: selectedVariant.pack_quantity }
@@ -121,11 +156,26 @@ export function ProductDetailView({
   }, [selectedVariant?.link_id, packQty]);
 
   const linkId = selectedVariant?.link_id ?? product?.link_id ?? "";
-  const cartLine = cartLines.find((l) => l.linkId === linkId);
-  const stock = selectedVariant?.stock_quantity ?? product?.stock_quantity ?? 0;
-  const stockCap = packingStockCap(scope, stock);
-  const price = selectedVariant?.price_rub ?? product?.price_rub ?? 0;
-  const canAdd = scope === "transit" || stock > 0;
+  const transitId = scope === "transit" ? selectedShipment?.transit_id : undefined;
+  const cartLine = findCartLine(cartLines, linkId, transitId);
+  const stock = product
+    ? scope === "transit" && selectedShipment
+      ? selectedShipment.available_quantity
+      : resolvePdpStock(product, variants ?? [], selectedVariant)
+    : 0;
+  const stockCap = packingStockCap(
+    scope,
+    stock,
+    selectedShipment?.max_preorder_quantity,
+  );
+  const price =
+    (scope === "transit" && selectedShipment?.price_rub != null
+      ? selectedShipment.price_rub
+      : selectedVariant?.price_rub) ?? product?.price_rub ?? 0;
+  const canAdd =
+    scope === "transit"
+      ? Boolean(selectedShipment && stock > 0)
+      : stock > 0;
 
   const similarCategoryHref = useMemo(() => {
     if (!product?.category_id) {
@@ -145,14 +195,34 @@ export function ProductDetailView({
     return `${catalogBackHref}?${p.toString()}`;
   }, [product?.color_name, catalogBackHref]);
 
+  if (scope === "transit" && !sessionReady) {
+    return (
+      <div className="pdp-etalon theme-light layout-bea photo-round bea-style-tableplain">
+        <div className="proto-frame">
+          <LoadingState
+            title="Проверяем доступ"
+            context="product"
+            className="max-w-none border-0 bg-transparent py-8"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (scope === "transit" && sessionReady && !loggedIn) {
+    return null;
+  }
+
   if (isLoading) {
     return (
-      <div className="px-3 py-6 md:px-4">
-        <LoadingState
-          title="Открываем карточку товара"
-          context="product"
-          className="max-w-none border-0 bg-transparent py-8"
-        />
+      <div className="pdp-etalon theme-light layout-bea photo-round bea-style-tableplain">
+        <div className="proto-frame">
+          <LoadingState
+            title="Открываем карточку товара"
+            context="product"
+            className="max-w-none border-0 bg-transparent py-8"
+          />
+        </div>
       </div>
     );
   }
@@ -162,16 +232,18 @@ export function ProductDetailView({
       return <ProductNotFound />;
     }
     return (
-      <div className="px-3 py-4 md:px-4">
-        <ErrorState
-          title="Карточка недоступна"
-          message={catalogErrorMessage(error)}
-          illustration="offline"
-          secondaryHref={catalogBackHref}
-          secondaryLabel="Вернуться в каталог"
-          onRetry={() => window.location.reload()}
-          className="max-w-none"
-        />
+      <div className="pdp-etalon theme-light layout-bea photo-round bea-style-tableplain">
+        <div className="proto-frame">
+          <ErrorState
+            title="Карточка недоступна"
+            message={catalogErrorMessage(error)}
+            illustration="offline"
+            secondaryHref={catalogBackHref}
+            secondaryLabel="Вернуться в каталог"
+            onRetry={() => window.location.reload()}
+            className="max-w-none"
+          />
+        </div>
       </div>
     );
   }
@@ -180,12 +252,16 @@ export function ProductDetailView({
     return <ProductNotFound />;
   }
 
-  const pdpSubtitle = productPdpSubtitle(product);
+  const longName = (product.name?.length ?? 0) > 25;
   const inCartQty = cartLine?.quantity ?? 0;
   const atMax = isAtMaxPackQuantity(qty, packQty, stockCap);
-  const descriptionText =
-    product.description?.trim() ||
-    `${product.name} — оптовая поставка SVA Flora Group.`;
+  const lineTotal = formatPriceRubShort(price * qty);
+  const addLabel =
+    inCartQty > 0
+      ? `В корзине · ${formatPriceRubShort(price * inCartQty)}`
+      : loggedIn
+        ? `В корзину · ${lineTotal}`
+        : `Войти · ${lineTotal}`;
 
   function handleAdd() {
     if (!product || !canAdd || !linkId) {
@@ -195,42 +271,63 @@ export function ProductDetailView({
       return;
     }
     const variant = selectedVariant;
-    const suffix =
-      variant?.growth_cm != null
-        ? ` · ${variant.growth_cm} см`
-        : variant?.size
-          ? ` · ${variant.size}`
-          : variant?.weight_g != null
-            ? ` · ${variant.weight_g} г`
-            : "";
-    const name = `${product.name}${suffix}`;
-    const line = {
-      linkId,
-      productId: product.id,
-      productName: name,
-      imageUrl: product.image_url,
-      stockQuantity: stock,
-      quantity: qty,
-      packQuantity: packQty,
-      priceRub: price,
-      isPreorder: scope === "transit",
-    };
+    const mode = categoryVariantMode(product.category_id, {
+      available_growths:
+        variants?.map((v) => v.growth_cm).filter((g): g is number => g != null) ??
+        product.available_growths ??
+        [],
+      available_sizes:
+        variants?.map((v) => v.size).filter((s): s is string => Boolean(s)) ??
+        product.available_sizes ??
+        [],
+      available_weights:
+        variants?.map((v) => v.weight_g).filter((w): w is number => w != null) ??
+        product.available_weights ??
+        [],
+    });
+    const label = variant
+      ? cartVariantLabel(variant, mode)
+      : productCartVariantLabel(product);
+    const name = formatCartLineTitle(product.name ?? "Товар", label);
     const totalQty = clampOrderQuantity(inCartQty + qty, {
       packQuantity: packQty,
       stockQuantity: stock,
       isPreorder: scope === "transit",
+      maxPreorderQuantity: selectedShipment?.max_preorder_quantity,
     });
     if (totalQty <= 0) {
       return;
     }
+    const line = {
+      linkId,
+      productId: product.id,
+      productName: name,
+      variantLabel: label,
+      imageUrl: product.image_url,
+      stockQuantity: stock,
+      quantity: totalQty,
+      packQuantity: packQty,
+      priceRub: price,
+      isPreorder: scope === "transit",
+      transitId: selectedShipment?.transit_id,
+      expectedArrivalDate: selectedShipment?.expected_arrival_date ?? null,
+      maxPreorderQuantity: selectedShipment?.max_preorder_quantity ?? null,
+    };
     if (cartLine) {
-      setLineQuantity(linkId, totalQty);
-      updateLineMeta(linkId, {
-        productId: product.id,
-        imageUrl: product.image_url,
-        stockQuantity: stock,
-        isPreorder: scope === "transit",
-      });
+      setLineQuantity(linkId, totalQty, transitId);
+      updateLineMeta(
+        linkId,
+        {
+          productId: product.id,
+          imageUrl: product.image_url,
+          stockQuantity: stock,
+          isPreorder: scope === "transit",
+          transitId: selectedShipment?.transit_id,
+          expectedArrivalDate: selectedShipment?.expected_arrival_date ?? null,
+          maxPreorderQuantity: selectedShipment?.max_preorder_quantity ?? null,
+        },
+        transitId,
+      );
     } else {
       addLine({ ...line, quantity: totalQty });
     }
@@ -244,44 +341,50 @@ export function ProductDetailView({
   }
 
   return (
-    <div className="px-3 py-3 md:px-4 lg:py-4">
-      <nav className="mb-3" aria-label="Хлебные крошки">
-        <Link
-          href={catalogBackHref}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          {scope === "transit" ? "Каталог в пути" : "Каталог в наличии"}
+    <div
+      className="pdp-etalon theme-light layout-bea photo-round bea-style-tableplain"
+      style={
+        {
+          "--photo-radius": "14px",
+          "--thumb-radius": "8px",
+        } as CSSProperties
+      }
+    >
+      <div className="proto-frame">
+        <Link href={catalogBackHref} className="back">
+          ← {scope === "transit" ? "Каталог в пути" : "Каталог в наличии"}
         </Link>
-      </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(300px,0.95fr)] lg:items-start">
-        <ProductGallery
-          product={product}
-          scope={scope}
-          className="lg:sticky lg:top-[4.5rem]"
-        />
+        <div className="bea-split">
+          <ProductGallery product={product} scope={scope} />
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <section className="rounded-[var(--radius-lg)] border border-border p-4">
-            <div className="relative mb-2 lg:hidden">
-              <ProductPromoBadges product={product} />
-            </div>
-            <h1
-              className="text-xl font-normal leading-tight sm:text-2xl"
-              style={{ fontFamily: "var(--font-accent)" }}
-            >
-              {product.name}
-            </h1>
-            {pdpSubtitle ? (
-              <p className="mt-1 text-sm text-muted-foreground">{pdpSubtitle}</p>
+          <div className="bea-info bea-info--tableplain">
+            {product.category_name ? (
+              <p className="bea-eyebrow">{product.category_name}</p>
             ) : null}
-            <p className="mt-2 text-lg font-semibold">{formatPriceRub(price)}</p>
-            <p className="mt-1 text-sm font-medium text-foreground" role="status">
-              {formatStockCount(stock)}
-            </p>
 
-            <div className="mt-4">
+            <div
+              className={cn(
+                "bea-head bea-head--table",
+                longName && "bea-head--table-long",
+              )}
+            >
+              <h1 className="bea-title bea-title--lg">{product.name}</h1>
+              <div className="bea-price-col">
+                <p className="bea-price">{formatPriceRubShort(price)}</p>
+              </div>
+            </div>
+
+            <PdpSpecTable
+              product={product}
+              variants={variants ?? []}
+              selectedVariant={selectedVariant}
+              selectedShipment={selectedShipment}
+              scope={scope}
+              categoryId={product.category_id}
+            />
+
+            {(variants?.length ?? 0) > 1 ? (
               <VariantPicker
                 variants={variants ?? []}
                 selectedLinkId={selectedVariant?.link_id ?? null}
@@ -289,107 +392,101 @@ export function ProductDetailView({
                 categoryId={product.category_id}
                 disabled={!canAdd && !variantsLoading}
                 loading={variantsLoading}
+                variant="bea"
               />
-            </div>
+            ) : null}
+
+            {scope === "transit" && shipments.length > 0 ? (
+              <TransitShipmentPicker
+                shipments={shipments}
+                selectedTransitId={selectedShipment?.transit_id ?? null}
+                onSelect={setSelectedShipment}
+                disabled={variantsLoading}
+              />
+            ) : null}
+
+            {scope === "transit" &&
+            selectedShipment?.max_preorder_quantity != null &&
+            selectedShipment.max_preorder_quantity > 0 ? (
+              <p className="text-sm text-muted-foreground" data-testid="pdp-max-preorder">
+                {maxPreorderHintLabel(selectedShipment.max_preorder_quantity)}
+              </p>
+            ) : null}
 
             {!canAdd && !variantsLoading ? (
-              <p className="mt-2 text-sm text-[var(--accent-pink)]">
+              <p className="text-sm text-muted-foreground">
                 Недоступно для заказа в выбранной характеристике.
               </p>
             ) : null}
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1 rounded-[10px] border border-muted-foreground/60 bg-surface p-1">
+            <QuantityBuyBar
+              variant="pdp"
+              displayQty={qty}
+              label={addLabel}
+              canAdd={canAdd}
+              atMax={atMax}
+              disabled={variantsLoading}
+              unitPrice={price}
+              qtyMax={stockCap ?? stock}
+              onDec={() => changeByPack(-1)}
+              onInc={() => changeByPack(1)}
+              onCommit={handleAdd}
+            />
+
+            <div className="bea-aside-wrap" data-aside>
+              <div className="bea-aside">
                 <button
                   type="button"
-                  className="min-w-9 rounded-lg border border-muted-foreground/60 px-2 py-1 text-sm"
-                  aria-label="Убрать одну упаковку"
-                  disabled={!canAdd}
-                  onClick={() => changeByPack(-1)}
+                  className={cn("bea-aside-btn", asidePanel === "similar" && "on")}
+                  data-aside-toggle="similar"
+                  aria-expanded={asidePanel === "similar"}
+                  onClick={() =>
+                    setAsidePanel((p) => (p === "similar" ? null : "similar"))
+                  }
                 >
-                  −
+                  Похожие
                 </button>
-                <span
-                  className="min-w-10 text-center text-sm tabular-nums"
-                  title={packagingHint(packQty)}
-                >
-                  {qty}
-                </span>
                 <button
                   type="button"
-                  className="min-w-9 rounded-lg border border-muted-foreground/60 px-2 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-40"
-                  aria-label="Добавить одну упаковку"
-                  disabled={!canAdd || atMax}
-                  onClick={() => changeByPack(1)}
+                  className={cn("bea-aside-btn", asidePanel === "delivery" && "on")}
+                  data-aside-toggle="delivery"
+                  aria-expanded={asidePanel === "delivery"}
+                  onClick={() =>
+                    setAsidePanel((p) => (p === "delivery" ? null : "delivery"))
+                  }
                 >
-                  +
+                  Доставка
                 </button>
               </div>
-              <Button
-                type="button"
-                disabled={!canAdd || variantsLoading}
-                onClick={handleAdd}
-                data-testid="pdp-add-to-cart"
-              >
-                {inCartQty > 0
-                  ? `В корзине: ${inCartQty}`
-                  : loggedIn
-                    ? "В корзину"
-                    : "Войти для заказа"}
-              </Button>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
-              <Link
-                href={similarCategoryHref}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Похожие в категории
-              </Link>
-              {product.color_name ? (
-                <Link
-                  href={similarColorHref}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Та же гамма
-                </Link>
+              {asidePanel === "similar" ? (
+                <div className="bea-aside-panel" data-aside-panel="similar">
+                  <p className="bea-aside-lead">Подборка в каталоге</p>
+                  <ul className="bea-aside-links">
+                    <li>
+                      <Link href={similarCategoryHref}>
+                        В категории «{product.category_name ?? "каталог"}»
+                      </Link>
+                    </li>
+                    {product.color_name ? (
+                      <li>
+                        <Link href={similarColorHref}>
+                          Та же гамма «{product.color_name}»
+                        </Link>
+                      </li>
+                    ) : null}
+                  </ul>
+                </div>
+              ) : null}
+              {asidePanel === "delivery" ? (
+                <div className="bea-aside-panel" data-aside-panel="delivery">
+                  <p>
+                    Доставка в выбранный интервал при оформлении заказа. Адрес и
+                    дату указываете на шаге оформления.
+                  </p>
+                </div>
               ) : null}
             </div>
-          </section>
-
-          <section className="rounded-[var(--radius-lg)] border border-border">
-            <div
-              className="flex gap-1 border-b border-border px-2"
-              role="tablist"
-            >
-              {TABS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === t.id}
-                  className={cn(
-                    "shrink-0 border-b-2 px-3 py-2.5 text-sm",
-                    tab === t.id
-                      ? "border-foreground text-foreground"
-                      : "border-transparent text-muted-foreground",
-                  )}
-                  onClick={() => setTab(t.id)}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <div className="p-4 text-sm text-muted-foreground">
-              {tab === "desc" ? <p>{descriptionText}</p> : null}
-              {tab === "delivery" ? (
-                <p>
-                  Доставка в выбранный интервал при оформлении заказа. Адрес и дату
-                  указываете на шаге оформления.
-                </p>
-              ) : null}
-            </div>
-          </section>
+          </div>
         </div>
       </div>
     </div>

@@ -41,3 +41,7 @@ export async function getRefreshTokenFromCookies(): Promise<string | null> {
   const store = await cookies();
   return store.get(REFRESH_COOKIE)?.value ?? null;
 }
+
+export async function hasRefreshTokenCookie(): Promise<boolean> {
+  return Boolean(await getRefreshTokenFromCookies());
+}

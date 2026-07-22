@@ -8,6 +8,7 @@ import {
   cartSubtotalRub,
   formatRubAmount,
 } from "@/lib/cart/format";
+import { isCartLineUnavailable } from "@/lib/cart/line-availability";
 import {
   checkoutHref,
   checkoutScopeLabel,
@@ -23,13 +24,16 @@ type CartSummaryProps = {
 };
 
 export function CartSummary({ lines, scope, className }: CartSummaryProps) {
-  const subtotal = cartSubtotalRub(lines);
-  const count = cartItemCount(lines);
+  const availableLines = lines.filter((line) => !isCartLineUnavailable(line));
+  const hasUnavailable = availableLines.length !== lines.length;
+  const subtotal = cartSubtotalRub(availableLines);
+  const count = cartItemCount(availableLines);
+  const canCheckout = availableLines.length > 0;
 
   return (
     <aside
       className={cn(
-        "cart-summary rounded-[var(--radius-lg)] border border-border bg-background p-4",
+        "cart-summary p-4 lg:rounded-[var(--radius-lg)] lg:bg-surface/50",
         className,
       )}
       aria-label={scope === "transit" ? "Итог предзаказа" : "Итог заказа в наличии"}
@@ -55,16 +59,19 @@ export function CartSummary({ lines, scope, className }: CartSummaryProps) {
       <p className="mt-3 text-xs text-muted-foreground">
         Цены зафиксированы при добавлении в корзину.
         {scope === "transit" ? " Склад и «в пути» оформляются отдельными заказами." : null}
+        {hasUnavailable
+          ? " Недоступные позиции не войдут в заказ — удалите их или замените."
+          : null}
       </p>
       <Link
-        href="/fitting-room"
-        className={cn(buttonVariants({ variant: "outline" }), "mt-3 w-full")}
-      >
-        Примерочная — смотреть рядом
-      </Link>
-      <Link
         href={checkoutHref(scope)}
-        className={cn(buttonVariants(), "mt-4 w-full justify-center")}
+        className={cn(
+          buttonVariants(),
+          "mt-4 w-full justify-center",
+          !canCheckout && "pointer-events-none opacity-50",
+        )}
+        aria-disabled={!canCheckout}
+        tabIndex={canCheckout ? undefined : -1}
         data-testid={scope === "transit" ? "cart-checkout-transit" : "cart-checkout-stock"}
       >
         {checkoutScopeLabel(scope)}

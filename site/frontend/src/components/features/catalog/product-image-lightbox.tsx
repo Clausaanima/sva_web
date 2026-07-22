@@ -3,7 +3,7 @@
 import { useCallback, useEffect } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-import { ProductPhoto } from "@/components/features/catalog/product-photo";
+import { catalogImageSrc } from "@/lib/catalog/image-url";
 
 export type GallerySlide = {
   id: string;
@@ -28,6 +28,7 @@ export function ProductImageLightbox({
 }: ProductImageLightboxProps) {
   const total = slides.length;
   const slide = slides[index];
+  const imageSrc = slide?.src ? catalogImageSrc(slide.src) ?? slide.src : undefined;
 
   const go = useCallback(
     (delta: number) => {
@@ -68,7 +69,7 @@ export function ProductImageLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black"
       role="dialog"
       aria-modal="true"
       aria-label="Галерея товара"
@@ -76,7 +77,7 @@ export function ProductImageLightbox({
     >
       <button
         type="button"
-        className="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-full border border-muted-foreground/60 bg-surface text-foreground"
+        className="absolute right-4 top-4 z-20 inline-flex size-10 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white"
         aria-label="Закрыть галерею"
         onClick={(e) => {
           e.stopPropagation();
@@ -90,7 +91,7 @@ export function ProductImageLightbox({
         <>
           <button
             type="button"
-            className="absolute left-3 top-1/2 z-10 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-muted-foreground/60 bg-surface/90"
+            className="absolute left-3 top-1/2 z-20 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white"
             aria-label="Предыдущее фото"
             onClick={(e) => {
               e.stopPropagation();
@@ -101,7 +102,7 @@ export function ProductImageLightbox({
           </button>
           <button
             type="button"
-            className="absolute right-3 top-1/2 z-10 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-muted-foreground/60 bg-surface/90"
+            className="absolute right-3 top-1/2 z-20 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white"
             aria-label="Следующее фото"
             onClick={(e) => {
               e.stopPropagation();
@@ -114,23 +115,18 @@ export function ProductImageLightbox({
       ) : null}
 
       <div
-        className="flex max-h-[85vh] w-full max-w-3xl flex-col items-center gap-3"
+        className="flex max-h-full max-w-full flex-col items-center justify-center gap-3 px-3 py-14"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className="relative aspect-[4/3] w-full max-h-[min(72vh,40rem)] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
-          role="img"
-          aria-label={slide.label}
-        >
-          <ProductPhoto
-            src={slide.src}
+        {imageSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={imageSrc}
             alt={slide.label}
-            fit="contain"
-            sizes="(max-width: 768px) 92vw, 768px"
-            priority
+            className="max-h-[calc(100vh-7rem)] max-w-[min(96vw,1200px)] object-contain"
           />
-        </div>
-        <p className="text-sm text-muted-foreground">
+        ) : null}
+        <p className="text-xs text-white/65">
           {slide.label} · {index + 1} / {total}
         </p>
       </div>

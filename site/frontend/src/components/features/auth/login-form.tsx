@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { mapLoginError } from "@/lib/auth/login-errors";
+import { safeReturnPath } from "@/lib/auth/safe-return-path";
 import { assertApprovedAccess, fetchMeProfile, login } from "@/lib/api/auth-api";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +15,7 @@ const loginSchema = z.object({
   password: z.string().min(1, "Введите пароль"),
 });
 
-const fieldClass =
-  "w-full min-h-10 rounded-xl border border-muted-foreground/60 bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
+const fieldClass = "auth-field";
 
 export function LoginForm() {
   const router = useRouter();
@@ -26,13 +26,7 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const redirectTo = (() => {
-    const from = searchParams.get("from");
-    if (from && from.startsWith("/") && !from.startsWith("/login")) {
-      return from;
-    }
-    return "/catalog";
-  })();
+  const redirectTo = safeReturnPath(searchParams.get("from"));
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,10 +47,9 @@ export function LoginForm() {
       if (!isStaff) {
         await assertApprovedAccess();
       }
-      const fromAdmin = searchParams.get("from")?.startsWith("/admin");
       const target = isStaff
-        ? fromAdmin
-          ? searchParams.get("from")!
+        ? redirectTo.startsWith("/admin")
+          ? redirectTo
           : redirectTo === "/catalog"
             ? "/admin"
             : redirectTo
@@ -71,11 +64,7 @@ export function LoginForm() {
   }
 
   return (
-    <form
-      className="w-full max-w-sm space-y-4"
-      onSubmit={handleSubmit}
-      noValidate
-    >
+    <form className="w-full space-y-4" onSubmit={handleSubmit} noValidate>
       <div className="space-y-1.5 text-left">
         <label htmlFor="username" className="text-sm text-muted-foreground">
           Имя для входа
@@ -117,7 +106,7 @@ export function LoginForm() {
           className={cn(
             "text-sm",
             formError?.includes("недоступен")
-              ? "text-[var(--accent-pink)]"
+              ? "text-muted-foreground"
               : "text-destructive",
           )}
           role="alert"

@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/api/client";
 import { apiParams } from "@/lib/api/request-params";
@@ -11,7 +11,7 @@ import { queryKeys } from "@/lib/query/query-keys";
 
 import type { CatalogScope } from "./catalog-scope";
 import { fetchCatalogFilterOptions } from "./fetch-filter-options";
-import { filtersToApiQuery, type CatalogFiltersState } from "./filters";
+import { filtersToApiQuery, type CatalogFiltersState, catalogFiltersEqual } from "./filters";
 import type { CatalogFilterOptions } from "./filter-options";
 import {
   normalizeCatalogList,
@@ -39,6 +39,7 @@ export function useCatalogFilterOptions(
     queryFn: () => fetchCatalogFilterOptions(client, scope),
     initialData,
     ...cacheOptions(CACHE_MS.CATALOG_FILTERS),
+    refetchOnMount: scope === "transit",
     retry: QUERY_RETRY.queries,
   });
 }
@@ -74,7 +75,29 @@ export function useCatalogProducts(
     },
     initialData,
     ...cacheOptions(CACHE_MS.CATALOG_LIST),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) => {
+      if (!previousData || !previousQuery) {
+        return undefined;
+      }
+      const key = previousQuery.queryKey;
+      if (!Array.isArray(key) || key.length < 6) {
+        return undefined;
+      }
+      const prevScope = key[2];
+      const prevFilters = key[3] as CatalogFiltersState;
+      const prevPage = key[4] as number;
+      const prevPageSize = key[5] as number;
+      if (
+        prevScope === scope &&
+        prevPageSize === pageSize &&
+        catalogFiltersEqual(prevFilters, filters) &&
+        prevPage !== page
+      ) {
+        return previousData;
+      }
+      return undefined;
+    },
+    refetchOnMount: scope === "transit",
   });
 }
 

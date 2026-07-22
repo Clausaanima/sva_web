@@ -1,5 +1,0 @@
-export const THEME_STORAGE_KEY = "sva-theme";
-
-export type Theme = "light" | "dark";
-
-export const DEFAULT_THEME: Theme = "dark";

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import type { ProductVariant } from "@/lib/catalog/types";
 import {
+  catalogVariantLabel,
   categoryVariantMode,
   variantPickerTitle,
   type CategoryVariantMode,
@@ -17,32 +18,12 @@ type VariantPickerProps = {
   categoryId?: string | null;
   disabled?: boolean;
   loading?: boolean;
+  /** bea — подчёркивание как в эталоне PDP */
+  variant?: "default" | "bea";
 };
 
 function variantLabel(v: ProductVariant, mode: CategoryVariantMode): string {
-  if (mode === "size" && v.size) {
-    return v.size;
-  }
-  if (mode === "growth_weight") {
-    const parts: string[] = [];
-    if (v.growth_cm != null) {
-      parts.push(`${v.growth_cm} см`);
-    }
-    if (v.weight_g != null) {
-      parts.push(`${v.weight_g} г`);
-    }
-    return parts.length ? parts.join(" · ") : "—";
-  }
-  if (v.growth_cm != null) {
-    return `${v.growth_cm} см`;
-  }
-  if (v.size) {
-    return v.size;
-  }
-  if (v.weight_g != null) {
-    return `${v.weight_g} г`;
-  }
-  return "Стандарт";
+  return catalogVariantLabel(v, mode);
 }
 
 export function VariantPicker({
@@ -52,6 +33,7 @@ export function VariantPicker({
   categoryId,
   disabled,
   loading,
+  variant = "default",
 }: VariantPickerProps) {
   const hints = useMemo(
     () => ({
@@ -85,10 +67,10 @@ export function VariantPicker({
   if (loading) {
     return (
       <div className="space-y-2" aria-busy="true">
-        <div className="h-4 w-32 sva-state-shimmer rounded" />
+        <div className="h-4 w-32 sva-state-shimmer--neutral rounded" />
         <div className="flex gap-2">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-9 w-20 sva-state-shimmer rounded-full" />
+            <div key={i} className="h-9 w-20 sva-state-shimmer--neutral rounded-full" />
           ))}
         </div>
       </div>
@@ -101,11 +83,41 @@ export function VariantPicker({
     );
   }
 
+  if (variant === "bea") {
+    return (
+      <div className="bea-field" data-growths>
+        <span className="bea-label">{legend}</span>
+        <div className="bea-growths">
+          {variants.map((v) => {
+            const label = variantLabel(v, mode);
+            const active = selectedLinkId === v.link_id;
+            const out = (v.stock_quantity ?? 0) <= 0 && !v.in_transit;
+            return (
+              <button
+                key={v.link_id}
+                type="button"
+                disabled={disabled || out}
+                onClick={() => onSelect(v)}
+                className={cn(
+                  active && "on",
+                  out && "cursor-not-allowed opacity-40",
+                )}
+                aria-pressed={active}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <fieldset disabled={disabled} className="min-w-0">
       <legend className="mb-2 text-sm font-medium text-foreground">
         {legend}
-        <span className="text-[var(--accent-pink)]"> *</span>
+        <span className="text-destructive"> *</span>
       </legend>
       <div className="flex flex-wrap gap-2">
         {variants.map((v) => {

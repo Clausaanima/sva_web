@@ -58,7 +58,7 @@ class UserInvitesRepository:
             text(
                 """
                 SELECT i.id, i.user_id, i.purpose, i.expires_at, i.used_at,
-                       u.username, u.is_approved, u.is_staff,
+                       u.username, u.full_name, u.is_approved, u.is_staff,
                        (SELECT COUNT(*)::int FROM user_client_links ucl
                         WHERE ucl.user_id = u.id) AS client_link_count
                 FROM user_invites i

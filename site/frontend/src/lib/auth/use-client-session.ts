@@ -1,26 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 import { subscribeAuthBroadcast } from "./auth-broadcast";
 import { hasClientSession, SESSION_CHANGED_EVENT } from "./session";
 
-/** Session hint safe for SSR: false until after mount, then reads `sva_session` cookie. */
-export function useClientSession(): boolean {
-  const [hasSession, setHasSession] = useState(false);
+export type ClientSessionState = {
+  loggedIn: boolean;
+  ready: boolean;
+};
 
-  useEffect(() => {
-    const sync = () => setHasSession(hasClientSession());
+/** Session hint safe for SSR: `ready` until cookie is read on the client. */
+export function useClientSession(): ClientSessionState {
+  const [state, setState] = useState<ClientSessionState>({
+    loggedIn: false,
+    ready: false,
+  });
+
+  useLayoutEffect(() => {
+    const sync = () =>
+      setState({ loggedIn: hasClientSession(), ready: true });
     sync();
-    const unsubBroadcast = subscribeAuthBroadcast(() => setHasSession(false));
-    window.addEventListener(SESSION_CHANGED_EVENT, sync);
-    window.addEventListener("focus", sync);
+    const unsubBroadcast = subscribeAuthBroadcast(() =>
+      setState({ loggedIn: false, ready: true }),
+    );
+    const onSessionChanged = () => sync();
+    window.addEventListener(SESSION_CHANGED_EVENT, onSessionChanged);
+    window.addEventListener("focus", onSessionChanged);
     return () => {
       unsubBroadcast();
-      window.removeEventListener(SESSION_CHANGED_EVENT, sync);
-      window.removeEventListener("focus", sync);
+      window.removeEventListener(SESSION_CHANGED_EVENT, onSessionChanged);
+      window.removeEventListener("focus", onSessionChanged);
     };
   }, []);
 
-  return hasSession;
+  return state;
 }

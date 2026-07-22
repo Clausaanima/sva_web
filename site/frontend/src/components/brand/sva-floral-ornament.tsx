@@ -10,28 +10,18 @@ export type FloralOrnamentVariant =
 type SvaFloralOrnamentProps = {
   variant: FloralOrnamentVariant;
   className?: string;
+  /** @deprecated Все тона — нейтральный foreground */
   tone?: "green" | "magenta" | "pink" | "blend";
 };
 
 /**
  * Лёгкий ботанический орнамент SVA — тонкие контуры, без заливок-градиентов.
- * Дополняет бренд, не конкурирует с контентом.
  */
 export function SvaFloralOrnament({
   variant,
   className,
-  tone = "green",
 }: SvaFloralOrnamentProps) {
-  const toneClass =
-    tone === "magenta"
-      ? "text-[var(--accent-magenta)]"
-      : tone === "pink"
-        ? "text-[var(--accent-pink)]"
-        : tone === "blend"
-          ? "text-[var(--accent-green)]"
-          : "text-[var(--accent-green)]";
-
-  const shared = cn("home-floral-svg block", toneClass, className);
+  const shared = cn("home-floral-svg block text-foreground", className);
 
   if (variant === "divider") {
     return (

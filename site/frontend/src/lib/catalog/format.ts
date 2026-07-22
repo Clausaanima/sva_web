@@ -1,8 +1,15 @@
 import type { CatalogProduct } from "./types";
+import { catalogCardGrowthLabel } from "./variant-display";
 
 export function formatPriceRub(price: number): string {
   const value = Number.isFinite(price) ? Math.round(price) : 0;
   return `${value.toLocaleString("ru-RU")} ₽ / шт`;
+}
+
+/** Цена без «/ шт» — карточки каталога и PDP (эталон). */
+export function formatPriceRubShort(price: number): string {
+  const value = Number.isFinite(price) ? Math.round(price) : 0;
+  return `${value.toLocaleString("ru-RU")} ₽`;
 }
 
 export function stockLabel(stock: number): string {
@@ -27,16 +34,13 @@ export function productTags(_product: CatalogProduct): string[] {
   return [];
 }
 
-/** Строка meta на карточке PLP: гамма и страна (без упаковки — она в qty). */
+/** Строка meta на карточке PLP: ростовка и гамма (как в эталоне). */
 export function productCardMeta(product: CatalogProduct): string {
-  const parts: string[] = [];
+  const parts: string[] = [catalogCardGrowthLabel(product)];
   if (product.color_name) {
     parts.push(product.color_name);
   }
-  if (product.country) {
-    parts.push(product.country);
-  }
-  return parts.join(" · ") || "—";
+  return parts.join(" · ");
 }
 
 /** Подзаголовок на PDP: страна и гамма. */

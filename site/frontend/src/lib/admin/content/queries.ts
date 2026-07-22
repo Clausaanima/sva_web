@@ -12,6 +12,8 @@ import type {
   AdminCategoryUpdateBody,
   AdminFaqCreateBody,
   AdminFaqUpdateBody,
+  AdminHomeStockCardCreateBody,
+  AdminHomeStockCardUpdateBody,
   AdminProductCreateBody,
   AdminProductUpdateBody,
   AdminSeasonalityPostCreateBody,
@@ -21,29 +23,38 @@ import {
   createContentBanner,
   createContentCategory,
   createContentFaq,
+  createContentHomeStockCard,
   createContentProduct,
   createContentSeasonalityPost,
   deleteContentBanner,
   deleteContentCategory,
   deleteContentFaq,
+  deleteContentHomeStockCard,
   deleteContentProductImage,
   deleteContentSeasonalityPost,
   fetchContentBanners,
   fetchContentCategories,
   fetchContentFaq,
+  fetchContentHomeStock,
   fetchContentOverview,
   fetchContentProduct,
   fetchContentProductImages,
   fetchContentProducts,
   fetchContentSeasonality,
+  fetchContentSupplySchedule,
   patchContentProductImage,
   reorderContentProductImages,
   updateContentBanner,
   updateContentCategory,
   updateContentFaq,
+  updateContentHomeStockCard,
   updateContentProduct,
   updateContentSeasonalityPost,
   uploadContentProductImage,
+  upsertContentSupplyScheduleDay,
+  fetchSync1cStatus,
+  preview1cNomenclature,
+  import1cNomenclature,
 } from "./api";
 
 function invalidateBannerQueries(qc: ReturnType<typeof useQueryClient>) {
@@ -51,8 +62,14 @@ function invalidateBannerQueries(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: queryKeys.banners.list });
 }
 
+function invalidateHomeStockQueries(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: ["admin", "content", "home-stock"] });
+  void qc.invalidateQueries({ queryKey: queryKeys.homeStock.list });
+}
+
 function invalidateSeasonalityQueries(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: ["admin", "content", "seasonality"] });
+  void qc.invalidateQueries({ queryKey: ["admin", "content", "supply-schedule"] });
   void qc.invalidateQueries({ queryKey: queryKeys.seasonality.list });
 }
 
@@ -323,6 +340,51 @@ export function useDeleteContentBanner() {
   });
 }
 
+export function useContentHomeStock(params?: { is_active?: boolean }) {
+  return useQuery({
+    queryKey: queryKeys.admin.content.homeStock(params ?? {}),
+    queryFn: () => fetchContentHomeStock(params),
+    ...cacheOptions(CACHE_MS.CATALOG_LIST),
+  });
+}
+
+export function useCreateContentHomeStockCard() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AdminHomeStockCardCreateBody) =>
+      createContentHomeStockCard(body),
+    onSuccess: () => {
+      invalidateHomeStockQueries(qc);
+    },
+  });
+}
+
+export function useUpdateContentHomeStockCard() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      cardId,
+      body,
+    }: {
+      cardId: string;
+      body: AdminHomeStockCardUpdateBody;
+    }) => updateContentHomeStockCard(cardId, body),
+    onSuccess: () => {
+      invalidateHomeStockQueries(qc);
+    },
+  });
+}
+
+export function useDeleteContentHomeStockCard() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (cardId: string) => deleteContentHomeStockCard(cardId),
+    onSuccess: () => {
+      invalidateHomeStockQueries(qc);
+    },
+  });
+}
+
 export function useContentSeasonality(params?: { is_active?: boolean }) {
   return useQuery({
     queryKey: queryKeys.admin.content.seasonality(params ?? {}),
@@ -364,6 +426,56 @@ export function useDeleteContentSeasonalityPost() {
     mutationFn: (postId: string) => deleteContentSeasonalityPost(postId),
     onSuccess: () => {
       invalidateSeasonalityQueries(qc);
+    },
+  });
+}
+
+export function useContentSupplySchedule() {
+  return useQuery({
+    queryKey: ["admin", "content", "supply-schedule"],
+    queryFn: fetchContentSupplySchedule,
+    ...cacheOptions(CACHE_MS.DEFAULT),
+  });
+}
+
+export function useUpsertContentSupplyScheduleDay() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      scheduleDate,
+      tags,
+    }: {
+      scheduleDate: string;
+      tags: string[];
+    }) => upsertContentSupplyScheduleDay(scheduleDate, tags),
+    onSuccess: () => {
+      invalidateSeasonalityQueries(qc);
+    },
+  });
+}
+
+export function useSync1cStatus() {
+  return useQuery({
+    queryKey: ["admin", "content", "sync-1c", "status"],
+    queryFn: fetchSync1cStatus,
+    ...cacheOptions(CACHE_MS.DEFAULT),
+  });
+}
+
+export function usePreview1cNomenclature() {
+  return useMutation({
+    mutationFn: (file: File) => preview1cNomenclature(file),
+  });
+}
+
+export function useImport1cNomenclature() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => import1cNomenclature(file),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["admin", "content", "products"] });
+      void qc.invalidateQueries({ queryKey: ["admin", "content", "overview"] });
+      void qc.invalidateQueries({ queryKey: ["admin", "content", "sync-1c"] });
     },
   });
 }

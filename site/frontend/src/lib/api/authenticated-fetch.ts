@@ -14,7 +14,9 @@ export async function fetchWithAuth(
     "X-Request-ID": crypto.randomUUID(),
     ...(init.headers as Record<string, string> | undefined),
   };
-  if (init.body && !headers["Content-Type"]) {
+  const isFormDataBody =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
+  if (init.body && !headers["Content-Type"] && !isFormDataBody) {
     headers["Content-Type"] = "application/json";
   }
   return authFetch(url, {

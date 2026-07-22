@@ -2,7 +2,6 @@ import { notifySessionChanged } from "@/lib/auth/session";
 import { resetSessionCaches } from "@/lib/query/session-cache";
 
 import { ApiError } from "./client";
-import { getApiBaseUrl } from "./env";
 
 type ApiErrorBody = {
   message?: string;
@@ -11,7 +10,7 @@ type ApiErrorBody = {
 };
 
 async function postPublicJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${getApiBaseUrl()}${path}`, {
+  const res = await fetch(path, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -30,12 +29,24 @@ async function postPublicJson<T>(path: string, body: unknown): Promise<T> {
   return json as T;
 }
 
-export async function previewAccessCode(code: string): Promise<{ username: string }> {
-  const data = await postPublicJson<{ ok: boolean; username: string }>(
-    "/api/v1/auth/access-code/preview",
-    { code },
-  );
-  return { username: data.username };
+export type AccessCodePreview = {
+  ok: boolean;
+  username: string;
+  full_name: string | null;
+  purpose: "first_access" | "password_reset" | "access_code_reissue";
+  clients: {
+    name: string;
+    inn: string | null;
+    client_type: string | null;
+    is_default: boolean;
+  }[];
+  expires_at: string | null;
+};
+
+export async function previewAccessCode(code: string): Promise<AccessCodePreview> {
+  return postPublicJson<AccessCodePreview>("/api/auth/access-code/preview", {
+    code,
+  });
 }
 
 export async function activateAccessCode(

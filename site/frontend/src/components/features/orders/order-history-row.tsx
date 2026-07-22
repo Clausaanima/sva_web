@@ -1,10 +1,11 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   OrderChangesPanel,
+  OrderRejectedBanner,
   OrderStatusTimeline,
 } from "@/components/features/orders/order-detail-panels";
 import { OrderLinesPanel } from "@/components/features/orders/order-lines-panel";
@@ -12,7 +13,13 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
 import { Button } from "@/components/ui/button";
 import { formatRubAmount } from "@/lib/cart/format";
+import { recoveryErrorProps } from "@/lib/feedback/query-recovery";
 import { useOrderDetail, type Order } from "@/lib/orders/api";
+import {
+  applyCanceledFromChanges,
+  buildOrderLinesForDisplay,
+} from "@/lib/orders/order-lines-diff";
+import { acknowledgeOrderChanges } from "@/lib/orders/order-changes-ack";
 import {
   orderStatusLabel,
   orderStatusTone,
@@ -22,8 +29,8 @@ import { cn } from "@/lib/utils";
 
 const toneClass: Record<string, string> = {
   default: "bg-muted text-foreground",
-  success: "bg-[var(--accent-green)]/15 text-[var(--accent-green)]",
-  warning: "bg-amber-500/15 text-amber-800 dark:text-amber-200",
+  success: "bg-foreground/10 text-foreground",
+  warning: "bg-amber-500/15 text-amber-800",
   danger: "bg-destructive/15 text-destructive",
   muted: "bg-muted text-muted-foreground",
 };
@@ -40,16 +47,47 @@ export function OrderHistoryRow({
   formattedDate,
 }: OrderHistoryRowProps) {
   const [expanded, setExpanded] = useState(false);
-  const { data: detail, isLoading, isError } = useOrderDetail(
+  const { data: detail, isLoading, isError, error, refetch } = useOrderDetail(
     expanded ? order.id : undefined,
   );
 
+  useEffect(() => {
+    if (!order.id) {
+      return;
+    }
+    if (window.location.hash === `#order-${order.id}`) {
+      setExpanded(true);
+      const node = document.getElementById(`order-${order.id}`);
+      node?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [order.id]);
+
+  useEffect(() => {
+    if (!expanded || !detail?.changes?.length || !order.id) {
+      return;
+    }
+    acknowledgeOrderChanges(order.id);
+  }, [expanded, detail?.changes, order.id]);
+
   const tone = orderStatusTone(order.status ?? "");
-  const lines = detail?.items ?? [];
+  const isRejected = order.status === "rejected";
+  const lines = detail
+    ? applyCanceledFromChanges(
+        buildOrderLinesForDisplay(detail.items ?? [], detail.items_snapshot ?? []),
+        detail.changes ?? [],
+      )
+    : [];
+  const managerComment =
+    detail?.manager_comment?.trim() ||
+    detail?.status_history
+      ?.find((entry) => entry.status === "rejected")
+      ?.comment?.trim() ||
+    null;
 
   return (
     <li
-      className="rounded-[var(--radius-lg)] border border-border bg-background p-4"
+      id={order.id ? `order-${order.id}` : undefined}
+      className="py-4 first:pt-0 scroll-mt-24"
       data-testid="order-row"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -128,18 +166,29 @@ export function OrderHistoryRow({
           />
         ) : isError ? (
           <ErrorState
+            {...recoveryErrorProps("orders", error, () => {
+              void refetch();
+            })}
             title="Состав не загрузился"
-            message="Раскройте заказ ещё раз через минуту."
             compact
             className="mt-2"
+            data-testid="order-detail-error"
           />
         ) : (
           <>
+            {isRejected ? (
+              <OrderRejectedBanner
+                managerComment={managerComment}
+                managerContact={detail?.manager_contact ?? order.manager_contact}
+              />
+            ) : null}
             <OrderLinesPanel lines={lines} />
             <OrderStatusTimeline entries={detail?.status_history ?? []} />
             <OrderChangesPanel
               changes={detail?.changes ?? []}
+              managerComment={isRejected ? null : managerComment}
               customerComment={detail?.comment}
+              deliveryAddress={detail?.delivery_address}
             />
           </>
         )

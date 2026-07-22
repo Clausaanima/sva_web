@@ -10,7 +10,6 @@ import {
   useSetDefaultClient,
   type ClientWithMeta,
 } from "@/lib/profile/api";
-import { cn } from "@/lib/utils";
 
 type ProfileClientsSectionProps = {
   clients: ClientWithMeta[] | undefined;
@@ -52,18 +51,13 @@ export function ProfileClientsSection({
           {error}
         </p>
       ) : null}
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col divide-y divide-border">
         {clients.map((client) => {
           const isDefault = Boolean(client.is_default);
           return (
             <li
               key={client.id}
-              className={cn(
-                "rounded-[var(--radius-lg)] border p-4 transition-colors",
-                isDefault
-                  ? "border-[var(--accent-green)]/50 bg-surface"
-                  : "border-border bg-background",
-              )}
+              className="py-4 first:pt-0"
               data-testid="profile-client-card"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -77,7 +71,7 @@ export function ProfileClientsSection({
                   ) : null}
                 </div>
                 {isDefault ? (
-                  <span className="rounded-full bg-[var(--accent-green)]/15 px-2 py-0.5 text-xs font-medium text-[var(--accent-green)]">
+                  <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs font-medium text-foreground">
                     По умолчанию
                   </span>
                 ) : null}

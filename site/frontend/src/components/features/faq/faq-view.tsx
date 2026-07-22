@@ -86,7 +86,7 @@ function filterCategories(
 export function FaqView({ embedded = false, initialFaq }: FaqViewProps) {
   const searchParams = useSearchParams();
   const { data, isLoading, isError } = useFaqList(initialFaq);
-  const loggedIn = useClientSession();
+  const { loggedIn } = useClientSession();
   const { data: manager } = useMyManager(loggedIn);
 
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
@@ -192,7 +192,7 @@ export function FaqView({ embedded = false, initialFaq }: FaqViewProps) {
           {query.trim() ? (
             <button
               type="button"
-              className="mt-3 text-sm text-[var(--accent-green)] underline"
+              className="mt-3 text-sm text-foreground underline"
               onClick={() => setQuery("")}
             >
               Сбросить поиск
@@ -282,7 +282,7 @@ export function FaqView({ embedded = false, initialFaq }: FaqViewProps) {
       )}
 
       <section
-        className="mt-8 rounded-[var(--radius-lg)] border border-[var(--accent-green)]/30 bg-surface p-4 sm:p-5"
+        className="mt-8 rounded-[var(--radius-lg)] border border-border bg-surface p-4 sm:p-5"
         data-testid="faq-support"
       >
         <h2 className="mb-2 text-lg font-medium">Не нашли ответ?</h2>

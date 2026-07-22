@@ -8,7 +8,7 @@ import { makeQueryClient } from "@/lib/query/make-query-client";
 export const metadata: Metadata = {
   title: "Сезонность — SVA Flora",
   description:
-    "Подборки цветов по сезону, тренды и рекомендации для оптовых клиентов SVA Flora.",
+    "Сезонность, график поставок и обзор рынка для оптовых клиентов SVA Flora.",
 };
 
 export default async function SeasonalityPage() {

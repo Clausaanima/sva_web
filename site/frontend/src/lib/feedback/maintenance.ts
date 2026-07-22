@@ -1,9 +1,15 @@
 /** Путь заглушки техработ (должен совпадать с app/maintenance). */
 export const MAINTENANCE_PATH = "/maintenance";
 
+export type MaintenanceLevel = "off" | "banner" | "full";
+
 export function isMaintenanceMode(): boolean {
   const flag = process.env.NEXT_PUBLIC_MAINTENANCE_MODE?.trim().toLowerCase();
   return flag === "true" || flag === "1" || flag === "yes";
+}
+
+export function isFullMaintenanceLevel(level: MaintenanceLevel | string | undefined): boolean {
+  return level === "full" || (level !== "banner" && isMaintenanceMode());
 }
 
 export function getMaintenanceMessage(): string {
@@ -32,11 +38,21 @@ export function isMaintenanceExemptPath(pathname: string): boolean {
     pathname.startsWith("/login/") ||
     pathname === "/register" ||
     pathname === "/forgot-password" ||
+    pathname === "/welcome" ||
+    pathname.startsWith("/welcome/") ||
+    pathname === "/set-password" ||
+    pathname.startsWith("/set-password/") ||
     pathname === "/auth-required"
   ) {
     return true;
   }
   if (pathname.startsWith("/_next")) {
+    return true;
+  }
+  if (pathname.startsWith("/admin")) {
+    return true;
+  }
+  if (pathname.startsWith("/api/")) {
     return true;
   }
   if (pathname === "/favicon.ico" || pathname === "/robots.txt") {

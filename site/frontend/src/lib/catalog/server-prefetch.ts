@@ -45,7 +45,13 @@ export async function prefetchCatalogPage(
     filterOptions:
       queryClient.getQueryData<CatalogFilterOptions>(
         queryKeys.catalog.filters(scope),
-      ) ?? { categories: [], colors: [], countries: [], attributesByCategory: {} },
+      ) ?? {
+        categories: [],
+        colors: [],
+        countries: [],
+        attributesByCategory: {},
+        arrivalWaves: [],
+      },
     list:
       queryClient.getQueryData<CatalogListResult>(
         queryKeys.catalog.list(filters, scope, page, pageSize),
@@ -54,10 +60,11 @@ export async function prefetchCatalogPage(
 }
 
 export type ProductDetailPrefetch = {
-  product: CatalogProduct;
+  product: CatalogProduct | null;
   variants: ProductVariant[];
 };
 
+/** SSR prefetch; для scope=transit без cookie на сервере product будет null — клиент догрузит с BFF. */
 export async function prefetchProductDetail(
   queryClient: QueryClient,
   productId: string,
@@ -76,14 +83,11 @@ export async function prefetchProductDetail(
     }),
   ]);
 
-  const product = queryClient.getQueryData<CatalogProduct>(
-    queryKeys.catalog.product(productId, scope),
-  );
-  if (!product) {
-    throw new Error("Product prefetch failed");
-  }
   return {
-    product,
+    product:
+      queryClient.getQueryData<CatalogProduct>(
+        queryKeys.catalog.product(productId, scope),
+      ) ?? null,
     variants:
       queryClient.getQueryData<ProductVariant[]>(
         queryKeys.catalog.variants(productId, scope),

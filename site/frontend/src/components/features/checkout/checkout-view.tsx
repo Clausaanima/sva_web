@@ -4,23 +4,29 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { BusinessHoursNotice } from "@/components/features/checkout/business-hours-notice";
 import { DeliveryDateField } from "@/components/features/checkout/delivery-date-field";
 import { ManagerContactCard } from "@/components/features/checkout/manager-contact-card";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
 import { recoveryErrorProps } from "@/lib/feedback/query-recovery";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cartItemCount, cartSubtotalRub, formatRubAmount } from "@/lib/cart/format";
 import {
   cartHref,
   linesForCheckoutScope,
   type CartCheckoutScope,
 } from "@/lib/cart/split";
+import { syncCartAfterCheckout } from "@/lib/cart/cart-server-sync";
 import {
   resolveDefaultClientId,
   type ClientWithMeta,
   type UserProfileExtended,
 } from "@/lib/profile/api";
+import {
+  CHECKOUT_ACKNOWLEDGMENT_BODY,
+  CHECKOUT_ACKNOWLEDGMENT_LABEL,
+} from "@/lib/orders/checkout-acknowledgment";
 import {
   checkoutFormSchema,
   DELIVERY_SLOTS,
@@ -124,6 +130,7 @@ export function CheckoutView() {
   const [deliveryDateError, setDeliveryDateError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [orderAcknowledged, setOrderAcknowledged] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
 
   const subtotal = useMemo(() => cartSubtotalRub(lines), [lines]);
@@ -206,7 +213,7 @@ export function CheckoutView() {
 
   if (setupLoadFailed && checkoutScope && !completedOrder) {
     return (
-      <div className="px-3 py-4 pb-8 md:px-4">
+      <div className="px-3 py-4 pb-36 md:px-4 md:pb-8">
         <ErrorState
           {...recoveryErrorProps("checkout", setupError, () => {
             void refetchClients();
@@ -220,7 +227,7 @@ export function CheckoutView() {
   if (completedOrder) {
     return (
       <div
-        className="mx-auto max-w-lg px-3 py-8 md:px-4"
+        className="mx-auto max-w-lg px-3 py-8 pb-36 md:px-4 md:pb-8"
         data-testid="checkout-success"
       >
         <h1
@@ -229,6 +236,17 @@ export function CheckoutView() {
         >
           Заказ оформлен
         </h1>
+        {completedOrder.id ? (
+          <p
+            className="mb-2 text-sm text-muted-foreground"
+            data-testid="checkout-order-id"
+          >
+            Номер заказа:{" "}
+            <span className="font-mono text-foreground">
+              {completedOrder.id.slice(0, 8).toUpperCase()}
+            </span>
+          </p>
+        ) : null}
         <p className="mb-6 text-sm text-muted-foreground">
           Статус:{" "}
           <span className="text-foreground">
@@ -243,21 +261,25 @@ export function CheckoutView() {
         {completedOrder.manager_contact ? (
           <ManagerContactCard contact={completedOrder.manager_contact} />
         ) : null}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/orders" className={buttonVariants()}>
+        <nav
+          className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-center text-sm text-foreground"
+          aria-label="Дальнейшие действия"
+          data-testid="checkout-success-links"
+        >
+          <Link href="/orders" className="underline underline-offset-4">
             Мои заказы
           </Link>
-          <Link href="/catalog" className={buttonVariants({ variant: "outline" })}>
+          <Link href="/catalog" className="underline underline-offset-4">
             В каталог
           </Link>
           <Link
             href="/anketa"
-            className={buttonVariants({ variant: "ghost" })}
+            className="underline underline-offset-4"
             data-testid="checkout-survey-link"
           >
             Опрос по качеству
           </Link>
-        </div>
+        </nav>
       </div>
     );
   }
@@ -273,6 +295,11 @@ export function CheckoutView() {
     setDeliveryDateError(null);
     setFieldError(null);
     setFormError(null);
+
+    if (!orderAcknowledged) {
+      setFieldError("Подтвердите, что понимаете условия отправки заказа");
+      return;
+    }
 
     const dateErr = validateCheckoutDeliveryDate(deliveryDate, deliveryType);
     if (dateErr) {
@@ -322,10 +349,16 @@ export function CheckoutView() {
             quantity: line.quantity,
             price_rub: line.priceRub,
             is_preorder: line.isPreorder ?? false,
+            ...(line.isPreorder && line.transitId
+              ? { transit_id: line.transitId }
+              : {}),
           })),
         },
       });
-      removeLines(lines.map((l) => l.linkId));
+      removeLines(
+        lines.map((l) => ({ linkId: l.linkId, transitId: l.transitId })),
+      );
+      void syncCartAfterCheckout();
       setCompletedOrder(order);
     } catch (err) {
       setFormError(orderErrorMessage(err));
@@ -334,9 +367,17 @@ export function CheckoutView() {
 
   const submitting = createOrderMutation.isPending;
   const multipleClients = (clients?.length ?? 0) > 1;
+  const noClients = !clientsLoading && (clients?.length ?? 0) === 0;
+  const canSubmit =
+    !submitting &&
+    !clientsLoading &&
+    Boolean(clientId) &&
+    orderAcknowledged &&
+    !noClients;
 
   return (
-    <div className="px-3 py-4 pb-8 md:px-4">
+    <div className="px-3 py-4 pb-36 md:px-4 md:pb-8">
+      <BusinessHoursNotice />
       <h1
         className="mb-4 text-2xl font-normal sm:text-3xl"
         style={{ fontFamily: "var(--font-accent)" }}
@@ -350,7 +391,7 @@ export function CheckoutView() {
       </p>
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-6">
-        <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+        <form className="space-y-5" onSubmit={handleSubmit} noValidate id="checkout-form">
           <section className="rounded-[var(--radius-lg)] border border-border p-4">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-base font-medium">Контрагент</h2>
@@ -365,6 +406,11 @@ export function CheckoutView() {
             </div>
             {clientsLoading ? (
               <LoadingState title="Контрагенты" context="checkout" compact />
+            ) : noClients ? (
+              <p className="text-sm text-muted-foreground" data-testid="checkout-no-clients">
+                Нет привязанных контрагентов. Обратитесь к менеджеру для настройки
+                доступа к оформлению заказов.
+              </p>
             ) : multipleClients ? (
               <select
                 className={inputClass}
@@ -539,6 +585,29 @@ export function CheckoutView() {
             />
           </section>
 
+          <section
+            className="rounded-[var(--radius-lg)] border border-amber-500/30 bg-amber-500/5 p-4"
+            data-testid="checkout-acknowledgment"
+          >
+            <p className="text-sm text-foreground">{CHECKOUT_ACKNOWLEDGMENT_BODY}</p>
+            <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 rounded border-muted-foreground/60"
+                checked={orderAcknowledged}
+                disabled={submitting}
+                data-testid="checkout-ack-checkbox"
+                onChange={(e) => {
+                  setOrderAcknowledged(e.target.checked);
+                  if (e.target.checked && fieldError?.includes("Подтвердите")) {
+                    setFieldError(null);
+                  }
+                }}
+              />
+              <span>{CHECKOUT_ACKNOWLEDGMENT_LABEL}</span>
+            </label>
+          </section>
+
           {(deliveryDateError || fieldError || formError) && (
             <p className="text-sm text-destructive" role="alert">
               {deliveryDateError ?? fieldError ?? formError}
@@ -547,8 +616,8 @@ export function CheckoutView() {
 
           <Button
             type="submit"
-            className="w-full sm:w-auto"
-            disabled={submitting || clientsLoading}
+            className="hidden w-full md:inline-flex md:w-auto"
+            disabled={!canSubmit}
             data-testid="checkout-submit"
           >
             {submitting
@@ -558,6 +627,29 @@ export function CheckoutView() {
                 : "Подтвердить заказ"}
           </Button>
         </form>
+
+        <div
+          className="fixed inset-x-0 bottom-[3.25rem] z-30 border-t border-border bg-background/95 px-3 py-3 backdrop-blur-sm md:hidden"
+          data-testid="checkout-submit-bar"
+        >
+          <Button
+            type="submit"
+            form="checkout-form"
+            className="w-full"
+            disabled={!canSubmit}
+            aria-label={
+              isPreorderCheckout
+                ? "Подтвердить предзаказ"
+                : "Подтвердить заказ"
+            }
+          >
+            {submitting
+              ? "Отправка…"
+              : isPreorderCheckout
+                ? "Подтвердить предзаказ"
+                : "Подтвердить заказ"}
+          </Button>
+        </div>
 
         <aside className="mt-6 rounded-[var(--radius-lg)] border border-border p-4 lg:mt-0 lg:sticky lg:top-[4.5rem]">
           <h2

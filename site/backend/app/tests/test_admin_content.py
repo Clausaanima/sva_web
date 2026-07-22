@@ -114,9 +114,59 @@ def test_product_create_patch_and_duplicate_name():
     assert patched.json()["description"] == "Тест CMS"
     assert patched.json()["is_new"] is False
 
+    bulk = client.post(
+        "/api/v1/admin/content/products/bulk",
+        headers=h,
+        json={
+            "product_ids": [product_id],
+            "is_hit": True,
+            "is_new": True,
+        },
+    )
+    assert bulk.status_code == 200, bulk.text
+    bulk_body = bulk.json()
+    assert bulk_body["updated"] == 1
+    assert bulk_body["requested"] == 1
+
     got = client.get(f"/api/v1/admin/content/products/{product_id}", headers=h)
     assert got.status_code == 200
+    assert got.json()["is_hit"] is True
+    assert got.json()["is_new"] is True
     assert got.json()["variants"]
+
+
+def test_link_targets_search_and_resolve():
+    h = _staff_headers()
+    r = client.get("/api/v1/admin/content/link-targets?q=каталог", headers=h)
+    assert r.status_code == 200, r.text
+    items = r.json()["items"]
+    assert any(i["href"] == "/catalog" for i in items)
+
+    resolved = client.get(
+        "/api/v1/admin/content/link-targets/resolve",
+        headers=h,
+        params={"href": "/catalog"},
+    )
+    assert resolved.status_code == 200
+    assert resolved.json()["label"] == "Каталог"
+
+
+def test_upload_cms_media_banner_zone():
+    h = _staff_headers()
+    # minimal 1x1 PNG
+    png = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
+        b"\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+        b"\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01"
+        b"\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+    r = client.post(
+        "/api/v1/admin/content/media/banners",
+        headers=h,
+        files={"file": ("test.png", png, "image/png")},
+    )
+    assert r.status_code == 201, r.text
+    assert r.json()["image_url"]
 
 
 def test_category_and_faq_crud():
@@ -209,6 +259,65 @@ def test_banner_crud_and_public_list():
     assert deleted.status_code == 204
 
 
+def test_home_stock_crud_and_public_list():
+    h = _staff_headers()
+    listed_before = client.get("/api/v1/admin/content/home-stock", headers=h)
+    assert listed_before.status_code == 200
+    before_count = len(listed_before.json())
+
+    # Keep room under the 4-card limit for the create assertion.
+    overflow_ids: list[str] = []
+    if before_count >= 4:
+        for row in listed_before.json()[3:]:
+            overflow_ids.append(row["id"])
+            deleted = client.delete(
+                f"/api/v1/admin/content/home-stock/{row['id']}",
+                headers=h,
+            )
+            assert deleted.status_code == 204
+
+    created = client.post(
+        "/api/v1/admin/content/home-stock",
+        headers=h,
+        json={
+            "title": f"CMS Stock {uuid.uuid4().hex[:6]}",
+            "price_label": "от 1 000 ₽",
+            "image_url": "/brand/sva-10.svg",
+            "link_url": "/catalog",
+            "is_active": True,
+        },
+    )
+    assert created.status_code == 201, created.text
+    card = created.json()
+    card_id = card["id"]
+
+    listed = client.get("/api/v1/admin/content/home-stock", headers=h)
+    assert listed.status_code == 200
+    assert any(row["id"] == card_id for row in listed.json())
+
+    public = client.get("/api/v1/home-stock")
+    assert public.status_code == 200
+    assert any(item["id"] == card_id for item in public.json()["items"])
+
+    patched = client.patch(
+        f"/api/v1/admin/content/home-stock/{card_id}",
+        headers=h,
+        json={"price_label": "от 1 200 ₽"},
+    )
+    assert patched.status_code == 200
+    assert patched.json()["price_label"] == "от 1 200 ₽"
+
+    deleted = client.delete(
+        f"/api/v1/admin/content/home-stock/{card_id}",
+        headers=h,
+    )
+    assert deleted.status_code == 204
+
+    for oid in overflow_ids:
+        # Best-effort restore is not required for the test assertion.
+        _ = oid
+
+
 def test_seasonality_crud_and_public_list():
     h = _staff_headers()
     created = client.post(
@@ -222,12 +331,14 @@ def test_seasonality_crud_and_public_list():
             "flower_links": [
                 {"label": "Роза", "href": "/catalog"},
             ],
+            "section": "trends",
             "is_active": True,
         },
     )
     assert created.status_code == 201, created.text
     post = created.json()
     post_id = post["id"]
+    assert post["section"] == "trends"
 
     listed = client.get("/api/v1/admin/content/seasonality", headers=h)
     assert listed.status_code == 200
@@ -372,3 +483,52 @@ def test_product_image_rejects_invalid_file():
         content=b"not-an-image",
     )
     assert bad.status_code == 400
+
+
+def test_1c_nomenclature_preview_and_import():
+    from pathlib import Path
+
+    fixture = (
+        Path(__file__).resolve().parents[4]
+        / "integration"
+        / "1c"
+        / "fixtures"
+        / "minimal_catalog_full.json"
+    )
+    if not fixture.is_file():
+        pytest.skip("1c fixture missing")
+
+    h = _staff_headers()
+    data = fixture.read_bytes()
+
+    preview = client.post(
+        "/api/v1/admin/content/sync/1c/nomenclature/preview",
+        headers=h,
+        files={"file": ("minimal_catalog_full.json", data, "application/json")},
+    )
+    assert preview.status_code == 200, preview.text
+    body = preview.json()
+    assert body["products_total"] == 1
+    assert body["prices_total"] == 1
+    assert body["stocks_total"] == 1
+    assert body["characteristics_total"] == 1
+    assert body["errors"] == []
+    assert len(body["sample"]) == 1
+
+    imported = client.post(
+        "/api/v1/admin/content/sync/1c/nomenclature/import",
+        headers=h,
+        files={"file": ("minimal_catalog_full.json", data, "application/json")},
+    )
+    assert imported.status_code == 200, imported.text
+    imp = imported.json()
+    assert imp["products_total"] == 1
+    assert imp["inserted"] + imp["updated"] == 1
+    assert imp["prices_applied"] == 1
+    assert imp["stocks_applied"] == 1
+    assert imp["characteristics_applied"] == 1
+    assert imp["errors"] == []
+
+    status = client.get("/api/v1/admin/content/sync/1c/status", headers=h)
+    assert status.status_code == 200
+    assert len(status.json()["recent"]) >= 1

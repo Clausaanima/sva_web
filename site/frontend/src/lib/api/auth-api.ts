@@ -2,6 +2,7 @@ import { notifySessionChanged } from "@/lib/auth/session";
 import { resetSessionCaches } from "@/lib/query/session-cache";
 
 import type { AdminRole } from "@/lib/admin/access";
+import { createAuthAwareFetch } from "./auth-fetch";
 import { ApiError } from "./client";
 
 export type MeProfile = {
@@ -54,7 +55,8 @@ export async function refreshSession(): Promise<AuthTokens> {
 
 /** GET /api/me — профиль без JWT в теле ответа. */
 export async function fetchMeProfile(): Promise<MeProfile> {
-  const res = await fetch("/api/me", {
+  const authFetch = createAuthAwareFetch();
+  const res = await authFetch("/api/me", {
     credentials: "include",
     headers: { "X-Request-ID": crypto.randomUUID() },
   });

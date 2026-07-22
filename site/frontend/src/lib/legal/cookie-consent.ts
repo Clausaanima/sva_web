@@ -1,4 +1,5 @@
 export const COOKIE_CONSENT_KEY = "sva_cookie_consent_v1";
+export const COOKIE_CONSENT_CHANGED_EVENT = "sva:cookie-consent-changed";
 
 export type CookieConsentLevel = "all" | "necessary";
 
@@ -28,6 +29,11 @@ export function writeCookieConsent(level: CookieConsentLevel): void {
     at: new Date().toISOString(),
   };
   localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(record));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(COOKIE_CONSENT_CHANGED_EVENT, { detail: { level } }),
+    );
+  }
 }
 
 export function hasCookieConsentChoice(): boolean {

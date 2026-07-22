@@ -22,9 +22,6 @@ export function formatUserFacingError(error: unknown): string {
     return "Нет связи с сервером. Проверьте интернет и адрес сервера в настройках.";
   }
 
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
-  return "Не удалось выполнить запрос.";
+  // Не показываем сырое JS-сообщение пользователю (H1-5).
+  return "Не удалось выполнить запрос. Попробуйте повторить позже.";
 }

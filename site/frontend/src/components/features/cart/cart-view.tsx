@@ -18,6 +18,7 @@ export function CartView({ scope }: CartViewProps) {
   const allLines = useCartStore((s) => s.lines);
   const reconcileLines = useCartStore((s) => s.reconcileLines);
   const enrichLinesFromApi = useCartStore((s) => s.enrichLinesFromApi);
+  const enrichError = useCartStore((s) => s.enrichError);
   const lines = linesForCheckoutScope(allLines, scope);
   const linkIdsKey = useMemo(
     () => lines.map((l) => l.linkId).sort().join(","),
@@ -55,12 +56,22 @@ export function CartView({ scope }: CartViewProps) {
         </p>
       </header>
 
+      {enrichError ? (
+        <p
+          className="mb-4 rounded-[var(--radius-lg)] border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-foreground"
+          role="alert"
+          data-testid="cart-enrich-error"
+        >
+          {enrichError}
+        </p>
+      ) : null}
+
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:items-start lg:gap-6">
         <section
           className="cart-section"
           data-testid={isStock ? "cart-section-stock" : "cart-section-transit"}
         >
-          <ul className="flex flex-col gap-3" data-testid="cart-lines">
+          <ul className="flex flex-col divide-y divide-border" data-testid="cart-lines">
             {lines.map((line) => (
               <li key={line.linkId}>
                 <CartLineRow line={line} />
@@ -76,7 +87,7 @@ export function CartView({ scope }: CartViewProps) {
         />
       </div>
 
-      <div className="fixed inset-x-2 bottom-20 z-30 rounded-[var(--radius-lg)] border border-border bg-background p-3 shadow-lg lg:hidden">
+      <div className="fixed inset-x-0 bottom-20 z-30 border-t border-border bg-background/95 p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-sm lg:hidden">
         <CartSummary lines={lines} scope={scope} className="border-0 p-0" />
       </div>
     </div>

@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { cartLineMatches } from "@/lib/cart/line-key";
+import {
+  applyResolvedCartLine,
+  resolvedCartLineChanged,
+} from "@/lib/cart/apply-resolved-cart-line";
 import { fetchResolvedCartLines } from "@/lib/cart/enrich-cart-lines";
 import { resolveCartLineProductId } from "@/lib/cart/line-detail";
 import {
@@ -13,29 +18,55 @@ export type CartLine = {
   /** UUID товара для PDP `/catalog/[id]`. */
   productId?: string;
   productName: string;
+  /** Подпись характеристики (ростовка/размер); для отображения и после enrich. */
+  variantLabel?: string | null;
   imageUrl?: string | null;
-  /** Актуальный остаток по link_id (склад), для строк «в наличии». */
+  /** Актуальный остаток по link_id (склад или поставка в пути). */
   stockQuantity?: number;
   quantity: number;
   /** Стеблей в одной пачке (шаг +/−). */
   packQuantity: number;
   priceRub: number;
   isPreorder?: boolean;
+  /** Поставка «в пути» для предзаказа. */
+  transitId?: string;
+  expectedArrivalDate?: string | null;
+  /** Актуальная доступность предзаказа (POST /catalog/resolve-links). */
+  inTransitAvailable?: boolean;
+  /** Лимит предзаказа по поставке (из transit / resolve-links). */
+  maxPreorderQuantity?: number | null;
 };
 
 type CartState = {
   lines: CartLine[];
+  enrichError: string | null;
   addLine: (line: CartLine) => void;
-  setLineQuantity: (linkId: string, quantity: number) => void;
-  removeLine: (linkId: string) => void;
-  removeLines: (linkIds: string[]) => void;
-  /** Дополняет productId из imageUrl для старых позиций в localStorage. */
+  setLineQuantity: (
+    linkId: string,
+    quantity: number,
+    transitId?: string | null,
+  ) => void;
+  removeLine: (linkId: string, transitId?: string | null) => void;
+  removeLines: (
+    targets: { linkId: string; transitId?: string | null }[],
+  ) => void;
   reconcileLines: () => void;
   updateLineMeta: (
     linkId: string,
     meta: Partial<
-      Pick<CartLine, "productId" | "imageUrl" | "isPreorder" | "stockQuantity">
+      Pick<
+        CartLine,
+        | "productId"
+        | "imageUrl"
+        | "isPreorder"
+        | "inTransitAvailable"
+        | "stockQuantity"
+        | "transitId"
+        | "expectedArrivalDate"
+        | "maxPreorderQuantity"
+      >
     >,
+    transitId?: string | null,
   ) => void;
   enrichLinesFromApi: (linkIds: string[]) => Promise<void>;
   clear: () => void;
@@ -45,10 +76,18 @@ function cappedLine(line: CartLine, quantity: number): CartLine | null {
   const packQuantity =
     line.packQuantity >= 1 ? line.packQuantity : DEFAULT_PACK_QUANTITY;
   const capped = clampCartLineQuantity(
-    { ...line, packQuantity },
+    {
+      packQuantity,
+      stockQuantity: line.stockQuantity,
+      isPreorder: line.isPreorder,
+      maxPreorderQuantity: line.maxPreorderQuantity,
+    },
     quantity,
   );
   if (capped < 1) {
+    if (quantity >= 1) {
+      return { ...line, packQuantity, quantity };
+    }
     return null;
   }
   return { ...line, packQuantity, quantity: capped };
@@ -58,23 +97,33 @@ export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       lines: [],
+      enrichError: null,
       addLine: (line) =>
         set((state) => {
-          const idx = state.lines.findIndex((l) => l.linkId === line.linkId);
+          const idx = state.lines.findIndex((l) =>
+            cartLineMatches(l, line.linkId, line.transitId),
+          );
           if (idx >= 0) {
             const merged: CartLine = {
               ...state.lines[idx],
               quantity: state.lines[idx].quantity + line.quantity,
               packQuantity: line.packQuantity || state.lines[idx].packQuantity,
               productId: line.productId ?? state.lines[idx].productId,
+              productName: line.productName || state.lines[idx].productName,
+              variantLabel: line.variantLabel ?? state.lines[idx].variantLabel,
               imageUrl: line.imageUrl ?? state.lines[idx].imageUrl,
               stockQuantity: line.stockQuantity ?? state.lines[idx].stockQuantity,
               isPreorder: line.isPreorder ?? state.lines[idx].isPreorder,
+              transitId: line.transitId ?? state.lines[idx].transitId,
+              expectedArrivalDate:
+                line.expectedArrivalDate ?? state.lines[idx].expectedArrivalDate,
             };
             const applied = cappedLine(merged, merged.quantity);
             if (!applied) {
               return {
-                lines: state.lines.filter((l) => l.linkId !== line.linkId),
+                lines: state.lines.filter(
+                  (l) => !cartLineMatches(l, line.linkId, line.transitId),
+                ),
               };
             }
             const next = [...state.lines];
@@ -87,31 +136,49 @@ export const useCartStore = create<CartState>()(
           }
           return { lines: [...state.lines, applied] };
         }),
-      setLineQuantity: (linkId, quantity) =>
+      setLineQuantity: (linkId, quantity, transitId) =>
         set((state) => {
           if (quantity < 1) {
-            return { lines: state.lines.filter((l) => l.linkId !== linkId) };
+            return {
+              lines: state.lines.filter(
+                (l) => !cartLineMatches(l, linkId, transitId),
+              ),
+            };
           }
-          const idx = state.lines.findIndex((l) => l.linkId === linkId);
+          const idx = state.lines.findIndex((l) =>
+            cartLineMatches(l, linkId, transitId),
+          );
           if (idx < 0) {
             return state;
           }
           const applied = cappedLine(state.lines[idx], quantity);
           if (!applied) {
-            return { lines: state.lines.filter((l) => l.linkId !== linkId) };
+            return {
+              lines: state.lines.filter(
+                (l) => !cartLineMatches(l, linkId, transitId),
+              ),
+            };
           }
           const next = [...state.lines];
           next[idx] = applied;
           return { lines: next };
         }),
-      removeLine: (linkId) =>
+      removeLine: (linkId, transitId) =>
         set((state) => ({
-          lines: state.lines.filter((l) => l.linkId !== linkId),
+          lines: state.lines.filter(
+            (l) => !cartLineMatches(l, linkId, transitId),
+          ),
         })),
-      removeLines: (linkIds) =>
+      removeLines: (targets) =>
         set((state) => {
-          const drop = new Set(linkIds);
-          return { lines: state.lines.filter((l) => !drop.has(l.linkId)) };
+          const drop = new Set(
+            targets.map((t) => `${t.linkId}:${t.transitId ?? ""}`),
+          );
+          return {
+            lines: state.lines.filter(
+              (l) => !drop.has(`${l.linkId}:${l.transitId ?? ""}`),
+            ),
+          };
         }),
       reconcileLines: () =>
         set((state) => {
@@ -126,16 +193,22 @@ export const useCartStore = create<CartState>()(
           });
           return changed ? { lines } : state;
         }),
-      updateLineMeta: (linkId, meta) =>
+      updateLineMeta: (linkId, meta, transitId) =>
         set((state) => {
-          const idx = state.lines.findIndex((l) => l.linkId === linkId);
+          const idx = state.lines.findIndex((l) =>
+            cartLineMatches(l, linkId, transitId),
+          );
           if (idx < 0) {
             return state;
           }
           const merged = { ...state.lines[idx], ...meta };
           const applied = cappedLine(merged, merged.quantity);
           if (!applied) {
-            return { lines: state.lines.filter((l) => l.linkId !== linkId) };
+            return {
+              lines: state.lines.filter(
+                (l) => !cartLineMatches(l, linkId, transitId),
+              ),
+            };
           }
           const next = [...state.lines];
           next[idx] = applied;
@@ -144,52 +217,51 @@ export const useCartStore = create<CartState>()(
       enrichLinesFromApi: async (linkIds) => {
         const unique = [...new Set(linkIds.filter(Boolean))];
         if (unique.length === 0) {
+          set({ enrichError: null });
           return;
         }
-        const resolved = await fetchResolvedCartLines(unique);
-        if (resolved.length === 0) {
-          return;
-        }
-        const byLink = new Map(resolved.map((r) => [r.link_id, r]));
-        set((state) => {
-          let changed = false;
-          const lines = state.lines.flatMap((line) => {
-            const row = byLink.get(line.linkId);
-            if (!row) {
-              return [line];
-            }
-            const merged: CartLine = {
-              ...line,
-              productId: row.product_id,
-              imageUrl: row.image_url ?? line.imageUrl,
-              stockQuantity: row.stock_quantity,
-              isPreorder: row.in_transit || line.isPreorder,
-            };
-            const applied = cappedLine(merged, merged.quantity);
-            if (!applied) {
+        try {
+          const resolved = await fetchResolvedCartLines(unique);
+          const byLink = new Map(resolved.map((r) => [r.link_id, r]));
+          set((state) => {
+            let changed = false;
+            const lines = state.lines.flatMap((line) => {
+              const row = byLink.get(line.linkId);
+              if (!row) {
+                return [line];
+              }
+              const merged = applyResolvedCartLine(line, row);
+              const applied = cappedLine(merged as CartLine, merged.quantity);
+              if (!applied) {
+                changed = true;
+                return [];
+              }
+              if (
+                !resolvedCartLineChanged(line, applied) &&
+                applied.quantity === line.quantity
+              ) {
+                return [line];
+              }
               changed = true;
-              return [];
-            }
-            if (
-              applied.productId === line.productId &&
-              applied.imageUrl === line.imageUrl &&
-              applied.stockQuantity === line.stockQuantity &&
-              applied.isPreorder === line.isPreorder &&
-              applied.quantity === line.quantity
-            ) {
-              return [line];
-            }
-            changed = true;
-            return [applied];
+              return [applied];
+            });
+            return changed
+              ? { lines, enrichError: null }
+              : { enrichError: null };
           });
-          return changed ? { lines } : state;
-        });
+        } catch (error) {
+          const message =
+            error instanceof Error
+              ? error.message
+              : "Не удалось обновить корзину.";
+          set({ enrichError: message });
+        }
       },
-      clear: () => set({ lines: [] }),
+      clear: () => set({ lines: [], enrichError: null }),
     }),
     {
       name: "sva-cart-v1",
-      version: 4,
+      version: 6,
       migrate: (persisted) => {
         const state = persisted as CartState;
         if (!state?.lines?.length) {

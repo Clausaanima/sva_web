@@ -1,14 +1,13 @@
 import { Suspense } from "react";
 
-import { FirstLoginView } from "@/components/features/auth/first-login-view";
+import { AccessCodeSetupView } from "@/components/features/auth/access-code-setup-view";
 
 export default function WelcomePage() {
   return (
-    <div className="space-y-2 text-center">
-      <h1 className="text-xl font-semibold tracking-tight">Первый вход</h1>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Загрузка…</p>}>
-        <FirstLoginView />
+    <main className="auth-page">
+      <Suspense fallback={<p className="auth-page__lead">Загрузка…</p>}>
+        <AccessCodeSetupView flow="welcome" />
       </Suspense>
-    </div>
+    </main>
   );
 }

@@ -1,39 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CatalogPagination } from "@/components/features/catalog/catalog-pagination";
 import { CatalogSkeleton } from "@/components/features/catalog/catalog-skeleton";
+import { CatalogVirtualGrid } from "@/components/features/catalog/catalog-virtual-grid";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { InlineBusy } from "@/components/feedback/inline-busy";
 import { CatalogToolbar } from "@/components/features/catalog/catalog-toolbar";
 import { FilterPanel } from "@/components/features/catalog/filter-panel";
 import { FiltersMobileSheet } from "@/components/features/catalog/filters-mobile-sheet";
-import { CatalogAlbumView } from "@/components/features/catalog/catalog-album-view";
 import { ProductCard } from "@/components/features/catalog/product-card";
-import { ProductListRow } from "@/components/features/catalog/product-list-row";
+import { TransitNeedByBar } from "@/components/features/catalog/transit-need-by-bar";
 import type { CatalogScope } from "@/lib/catalog/catalog-scope";
 import { CATALOG_SCOPE_LABELS } from "@/lib/catalog/catalog-scope";
-import {
-  sortCatalogProducts,
-  type CatalogSortKey,
-} from "@/lib/catalog/catalog-sort";
 import type { CatalogViewMode } from "@/lib/catalog/catalog-view-mode";
-import { catalogPageCount, catalogPageSize } from "@/lib/catalog/pagination";
+import { formatArrivalLong } from "@/lib/catalog/arrival-date";
+import {
+  CATALOG_GRID_FETCH_LIMIT,
+  catalogPageCount,
+  catalogPageSize,
+} from "@/lib/catalog/pagination";
 import { countActiveFilters } from "@/lib/catalog/filters";
 import type { CatalogFilterOptions } from "@/lib/catalog/filter-options";
 import type { CatalogListResult } from "@/lib/catalog/normalize";
-import { CATALOG_GRID_FETCH_LIMIT } from "@/lib/catalog/pagination";
 import { recoveryErrorProps } from "@/lib/feedback/query-recovery";
 import {
   catalogErrorMessage,
   useCatalogFilterOptions,
   useCatalogProducts,
 } from "@/lib/catalog/queries";
-import { CATALOG_SEARCH_DEBOUNCE_MS } from "@/lib/catalog/search-debounce";
 import { useCatalogFilters } from "@/lib/catalog/use-catalog-filters";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type CatalogViewProps = {
   scope: CatalogScope;
@@ -42,18 +42,19 @@ type CatalogViewProps = {
 };
 
 function useDefaultSsrList(
+  scope: CatalogScope,
   filters: ReturnType<typeof useCatalogFilters>["filters"],
   page: number,
   pageSize: number,
   initialList?: CatalogListResult,
 ): CatalogListResult | undefined {
-  if (!initialList) {
+  if (scope === "transit" || !initialList) {
     return undefined;
   }
   if (page !== 1 || pageSize !== CATALOG_GRID_FETCH_LIMIT) {
     return undefined;
   }
-  if (countActiveFilters(filters) > 0 || filters.q) {
+  if (countActiveFilters(filters) > 0 || filters.q || filters.sort !== "name_asc") {
     return undefined;
   }
   return initialList;
@@ -65,12 +66,14 @@ export function CatalogView({
   initialList,
 }: CatalogViewProps) {
   const { filters, page, patchFilters, resetFilters, setPage } = useCatalogFilters();
-  const [searchDraft, setSearchDraft] = useState(() => filters.q ?? "");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
-  const [sort, setSort] = useState<CatalogSortKey>("stock_desc");
+  const sort = filters.sort;
 
-  const pageSize = catalogPageSize(viewMode);
+  const apiPage = page;
+  const apiPageSize = catalogPageSize(viewMode);
+  const pageSize = apiPageSize;
+
   const {
     data: filterOptions,
     isLoading: filterOptionsLoading,
@@ -79,76 +82,89 @@ export function CatalogView({
     refetch: refetchFilterOptions,
   } = useCatalogFilterOptions(scope, initialFilterOptions);
   const filterOptionsReady = Boolean(filterOptions?.categories.length);
+  const filtersEmptyMessage =
+    !filterOptionsLoading &&
+    !filterOptionsError &&
+    filterOptions &&
+    filterOptions.categories.length === 0
+      ? scope === "transit"
+        ? "Сейчас нет товаров в пути — фильтры появятся, когда ассортимент обновится."
+        : "Сейчас нет товаров в наличии — фильтры появятся, когда ассортимент обновится."
+      : null;
   const activeCount = countActiveFilters(filters, filterOptions);
 
-  const ssrList = useDefaultSsrList(filters, page, pageSize, initialList);
-  const { data, isLoading, isError, error, refetch, isFetching, isPlaceholderData } =
-    useCatalogProducts(filters, scope, { page, pageSize }, ssrList);
+  const ssrList = useDefaultSsrList(scope, filters, apiPage, apiPageSize, initialList);
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+    isPlaceholderData,
+  } = useCatalogProducts(filters, scope, { page: apiPage, pageSize: apiPageSize }, ssrList);
 
-  const sorted = useMemo(
-    () => sortCatalogProducts(data?.items ?? [], sort),
-    [data?.items, sort],
-  );
+  const items = data?.items ?? [];
   const total = data?.total ?? 0;
-  const hasListData = sorted.length > 0 || total > 0;
+  const hasListData = items.length > 0 || total > 0;
 
-  const pageCount = catalogPageCount(total, pageSize);
-  const gridViewportRef = useRef<HTMLDivElement>(null);
-  const showInitialSkeleton = isLoading && !hasListData;
-  const showPageBusy = (isFetching || isPlaceholderData) && hasListData;
+  const pageCount = catalogPageCount(total, catalogPageSize(viewMode));
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  const showInitialSkeleton =
+    (isPending || (isFetching && !isPlaceholderData)) && items.length === 0;
+  const showPageBusy = isFetching && isPlaceholderData && hasListData;
+  const showReloadOverlay = isFetching && !isPlaceholderData && hasListData;
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
       setPage(nextPage);
-      if (viewMode === "grid") {
-        requestAnimationFrame(() => {
-          gridViewportRef.current?.scrollTo({ top: 0 });
-        });
-      }
+      requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({ block: "start" });
+      });
     },
-    [setPage, viewMode],
+    [setPage],
   );
 
-  useEffect(() => {
-    setSearchDraft(filters.q ?? "");
-  }, [filters.q]);
-
-  useEffect(() => {
-    const trimmed = searchDraft.trim();
-    const committed = filters.q ?? "";
-    if (trimmed === committed) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      patchFilters({ q: trimmed || null });
-    }, CATALOG_SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [searchDraft, filters.q, patchFilters]);
+  const handleSearchCommit = useCallback(
+    (value: string) => {
+      patchFilters({ q: value || null });
+    },
+    [patchFilters],
+  );
 
   useEffect(() => {
     if (isFetching || isPlaceholderData || total <= 0) {
       return;
     }
-    if (page > pageCount) {
-      setPage(pageCount);
+    const listPageCount = catalogPageCount(total, catalogPageSize(viewMode));
+    if (page > listPageCount) {
+      setPage(listPageCount);
     }
-  }, [page, pageCount, setPage, total, isFetching, isPlaceholderData]);
+  }, [page, viewMode, setPage, total, isFetching, isPlaceholderData]);
 
   const title = CATALOG_SCOPE_LABELS[scope];
 
   return (
-    <>
-      <div className="catalog-layout lg:grid lg:grid-cols-[minmax(0,30%)_minmax(0,1fr)] lg:items-start lg:gap-4">
+  <div
+    className={cn(
+      "catalog-etalon cat-v-flat cat-cards-c7",
+      viewMode === "grid" && "cat-view-grid",
+      viewMode === "list" && "cat-view-list",
+      viewMode === "text" && "cat-view-text",
+    )}
+  >
+    <div className="proto-frame">
+      <div className="cat-layout">
+        <p className="cat-col-heading cat-col-heading--filters hidden lg:block">
+          Фильтры
+        </p>
+
         <aside
-          className="filter-panel sva-scrollbar sva-scrollbar--catalog mb-4 hidden rounded-[var(--radius-lg)] border border-border bg-background p-3 lg:sticky lg:top-[4.5rem] lg:block lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto"
+          className="cat-filters cat-filters--flat hidden lg:block"
           aria-label="Фильтры"
+          data-filters
         >
-          <h2
-            className="mb-3 text-lg font-normal"
-            style={{ fontFamily: "var(--font-accent)" }}
-          >
-            Фильтры
-          </h2>
           <FilterPanel
             filters={filters}
             options={filterOptions}
@@ -158,35 +174,56 @@ export function CatalogView({
                 ? catalogErrorMessage(filterOptionsErr)
                 : null
             }
+            emptyCatalogMessage={filtersEmptyMessage}
             onRetryOptions={() => refetchFilterOptions()}
             onPatch={patchFilters}
             onReset={resetFilters}
           />
         </aside>
 
-        <section className="catalog-results min-w-0">
+        <main className="cat-main">
           <CatalogToolbar
             title={title}
             scope={scope}
             viewMode={viewMode}
             onViewModeChange={(m) => {
               setViewMode(m);
-              setPage(1);
+              if (m !== "list" && m !== "text") {
+                setPage(1);
+              }
             }}
             sort={sort}
-            onSortChange={setSort}
-            searchQuery={searchDraft}
-            onSearchQueryChange={setSearchDraft}
+            onSortChange={(next) => patchFilters({ sort: next })}
+            committedSearchQuery={filters.q ?? ""}
+            onSearchCommit={handleSearchCommit}
             activeFilterCount={activeCount}
             onOpenFilters={() => setMobileFiltersOpen(true)}
           />
 
-          {showPageBusy ? <InlineBusy className="mb-2" /> : null}
+          <div className="cat-main-body">
+          {scope === "transit" ? (
+            <TransitNeedByBar
+              waves={filterOptions?.arrivalWaves ?? []}
+              neededDate={filters.neededDate}
+              onChange={(date) => patchFilters({ neededDate: date })}
+            />
+          ) : null}
+
+          {showPageBusy ? (
+            <InlineBusy className="mb-2" label="Загружаем страницу…" />
+          ) : null}
+
+          {showReloadOverlay ? (
+            <InlineBusy
+              className="mb-3 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm"
+              label="Обновляем список…"
+            />
+          ) : null}
 
           {showInitialSkeleton ? (
             <CatalogSkeleton
-              count={pageSize}
-              mode={viewMode === "album" ? "album" : "grid"}
+              count={Math.min(pageSize, 12)}
+              mode="grid"
             />
           ) : null}
 
@@ -201,9 +238,11 @@ export function CatalogView({
             <EmptyState
               title="Ничего не нашли"
               description={
-                filters.q
-                  ? `По запросу «${filters.q}» позиций нет. Проверьте написание (ё/е, дефис, латиница) или смягчите фильтры.`
-                  : "Попробуйте смягчить фильтры или переключиться между «В наличии» и «В пути» — ассортимент там разный."
+                filters.neededDate
+                  ? `К ${formatArrivalLong(filters.neededDate)} пока нет поставок в пути. Выберите более позднюю дату или сбросьте фильтр.`
+                  : filters.q
+                    ? `По запросу «${filters.q}» позиций нет. Проверьте написание (ё/е, дефис, латиница) или смягчите фильтры.`
+                    : "Попробуйте смягчить фильтры или переключиться между «В наличии» и «В пути» — ассортимент там разный."
               }
               action={
                 <Button type="button" variant="outline" onClick={resetFilters}>
@@ -215,66 +254,56 @@ export function CatalogView({
             />
           ) : null}
 
-          {!showInitialSkeleton && !isError && sorted.length > 0 ? (
-            <>
+          {!showInitialSkeleton && !isError && items.length > 0 ? (
+            <div
+              className={cn(
+                "cat-results",
+                showReloadOverlay && "pointer-events-none opacity-50",
+              )}
+              ref={resultsRef}
+              data-results
+              aria-busy={showReloadOverlay || showPageBusy}
+            >
               {viewMode === "grid" ? (
+                <CatalogVirtualGrid
+                  key={`${scope}-${sort}-${apiPage}-${filters.neededDate ?? "all"}`}
+                  products={items}
+                  scope={scope}
+                  neededDate={filters.neededDate}
+                />
+              ) : (
                 <div
-                  ref={gridViewportRef}
-                  className="catalog-grid-viewport sva-scrollbar sva-scrollbar--catalog w-full max-w-full"
-                  data-testid="catalog-grid"
+                  className="cat-grid"
+                  data-grid
+                  data-testid={viewMode === "list" ? "catalog-list" : "catalog-text"}
                 >
-                  {sorted.map((product) => (
+                  {items.map((product, index) => (
                     <ProductCard
                       key={product.id}
                       product={product}
                       scope={scope}
-                      layout="grid"
+                      viewMode={viewMode}
+                      neededDate={filters.neededDate}
+                      priorityPhoto={viewMode === "list" && index < 8}
                     />
                   ))}
                 </div>
-              ) : null}
+              )}
 
-              {viewMode === "grid" && pageCount > 1 ? (
-                <CatalogPagination
-                  page={page}
-                  pageSize={pageSize}
-                  total={total}
-                  onPageChange={handlePageChange}
-                />
+              {pageCount > 1 ? (
+                <div className="cat-pagination mt-3">
+                  <CatalogPagination
+                    page={page}
+                    pageSize={pageSize}
+                    total={total}
+                    onPageChange={handlePageChange}
+                  />
+                </div>
               ) : null}
-
-              {viewMode === "list" ? (
-                <ul className="space-y-2" data-testid="catalog-list">
-                  {sorted.map((product) => (
-                    <li key={product.id}>
-                      <ProductListRow product={product} scope={scope} />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-
-              {viewMode === "album" ? (
-                <CatalogAlbumView
-                  products={sorted}
-                  scope={scope}
-                  page={page}
-                  total={total}
-                  onPageChange={handlePageChange}
-                  isLoading={showPageBusy}
-                />
-              ) : null}
-
-              {viewMode === "list" ? (
-                <CatalogPagination
-                  page={page}
-                  pageSize={pageSize}
-                  total={total}
-                  onPageChange={handlePageChange}
-                />
-              ) : null}
-            </>
+            </div>
           ) : null}
-        </section>
+          </div>
+        </main>
       </div>
 
       <FiltersMobileSheet
@@ -288,10 +317,12 @@ export function CatalogView({
             ? catalogErrorMessage(filterOptionsErr)
             : null
         }
+        emptyCatalogMessage={filtersEmptyMessage}
         onRetryOptions={() => refetchFilterOptions()}
         onPatch={patchFilters}
         onReset={resetFilters}
       />
-    </>
+    </div>
+  </div>
   );
 }

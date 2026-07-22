@@ -6,85 +6,102 @@ import { ManagerContactCard } from "@/components/features/checkout/manager-conta
 import { LoadingState } from "@/components/feedback/loading-state";
 import { buttonVariants } from "@/components/ui/button";
 import { useClientSession } from "@/lib/auth";
-import { SVA_TEAM_ROLES } from "@/lib/home/content";
+import { SVA_TEAM_GROUPS } from "@/lib/home/content";
 import { useMyManager } from "@/lib/profile/api";
 import { cn } from "@/lib/utils";
 
 import { HomeSectionHeading } from "./home-section-heading";
 
 export function HomeTeamSection() {
-  const loggedIn = useClientSession();
+  const { loggedIn } = useClientSession();
   const { data: manager, isLoading } = useMyManager(loggedIn);
+
+  const tiles = SVA_TEAM_GROUPS.flatMap((group) =>
+    group.roles.map((role) => ({
+      ...role,
+      groupTitle: group.title,
+    })),
+  );
 
   return (
     <section aria-labelledby="home-team-title" data-testid="home-team">
-      <HomeSectionHeading
-        id="home-team-title"
-        title="Команда SVA"
-        subtitle="Закупки, логистика, B2B-поддержка и сервис платформы — одна связка."
-      />
+      <HomeSectionHeading id="home-team-title" title="Команда SVA" />
 
-      <ul className="mb-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
-        {SVA_TEAM_ROLES.map((role) => {
-          const Icon = role.icon;
+      <div className="home-puzzle-panel home-puzzle-panel--soft home-team-puzzle">
+        {tiles.map((tile) => {
+          const Icon = tile.icon;
           return (
-            <li
-              key={role.id}
-              className="home-card-lift rounded-[var(--radius-lg)] border border-border bg-card p-3 sm:p-3.5"
+            <article
+              key={tile.id}
+              className={cn(
+                "home-puzzle-cell",
+                tile.highlight && "home-puzzle-cell--accent",
+              )}
             >
-              <Icon
-                className="mb-2 size-5 text-muted-foreground sm:size-6"
-                strokeWidth={1.5}
-                aria-hidden
-              />
-              <h3 className="home-display text-xs font-medium sm:text-sm">{role.title}</h3>
-              <p className="home-body mt-1 line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">
-                {role.description}
-              </p>
-            </li>
+              <p className="home-puzzle-cell__tag">{tile.groupTitle}</p>
+              <div className="flex gap-2">
+                <Icon
+                  className="home-puzzle-cell__icon size-3.5 shrink-0 text-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+                <div className="min-w-0">
+                  <h3 className="home-display text-xs font-medium leading-snug">{tile.title}</h3>
+                  <p className="home-body mt-0.5 text-[10px] leading-snug text-muted-foreground sm:text-[11px]">
+                    {tile.description}
+                  </p>
+                </div>
+              </div>
+            </article>
           );
         })}
-      </ul>
+      </div>
 
-      <div className="rounded-[var(--radius-lg)] border border-border bg-card p-4 sm:p-5">
-        <h3 className="home-display mb-3 text-sm font-medium sm:text-base">
-          {loggedIn ? "Ваш менеджер" : "Менеджер после входа"}
+      <div className="home-team-manager home-team-manager--soft mt-3 rounded-[var(--radius-md)] p-3 sm:p-3.5">
+        <h3 className="home-display text-xs font-medium sm:text-sm">
+          {loggedIn ? "Ваш менеджер" : "Личный менеджер B2B"}
         </h3>
 
         {!loggedIn ? (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="home-body text-xs text-muted-foreground sm:text-sm">
-              Контакты для согласования заказа — в кабинете.
-            </p>
-            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-              <Link href="/login?from=/" className={cn(buttonVariants({ size: "sm" }))}>
+          <div className="mt-2 flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p className="home-body text-[11px] leading-snug text-muted-foreground sm:text-xs">
+                После регистрации закрепим контакт: заказ, документы, доставка — в мессенджерах и
+                по телефону.
+              </p>
+              <p className="home-body text-[10px] text-muted-foreground sm:text-[11px]">
+                Уже работаете с SVA — войдите. Новая компания — заявка на подключение.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-row gap-2 sm:flex-col sm:min-w-[9.5rem]">
+              <Link href="/login?from=/" className={cn(buttonVariants({ size: "sm" }), "text-xs")}>
                 Войти
               </Link>
               <Link
                 href="/register"
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs")}
               >
                 Заявка
               </Link>
             </div>
           </div>
         ) : isLoading ? (
-          <LoadingState title="Контакты менеджера" context="profile" compact />
+          <LoadingState title="Менеджер" context="profile" compact className="mt-2" />
         ) : manager ? (
-          <>
+          <div className="mt-2">
             <ManagerContactCard contact={manager} />
             <Link
               href="/profile?tab=manager"
-              className="home-body mt-2 inline-block text-xs text-foreground underline sm:text-sm"
+              className="home-body mt-1.5 inline-block text-[11px] underline"
             >
-              Кабинет → менеджер
+              Контакты в кабинете
             </Link>
-          </>
+          </div>
         ) : (
-          <p className="home-body text-xs text-muted-foreground sm:text-sm">
-            Назначим после первого заказа. Пока — раздел{" "}
+          <p className="home-body mt-1.5 text-[11px] text-muted-foreground sm:text-xs">
+            Назначим после первого заказа. Вопросы — в{" "}
             <Link href="/faq" className="underline">
-              Помощь
+              помощи
             </Link>
             .
           </p>

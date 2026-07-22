@@ -17,9 +17,9 @@ type StateIllustrationProps = {
 function LoadingDots() {
   return (
     <div className="flex items-center justify-center gap-1.5" aria-hidden>
-      <span className="sva-state-dot size-2 rounded-full bg-[var(--accent-green)]" />
-      <span className="sva-state-dot size-2 rounded-full bg-[var(--accent-green)]" />
-      <span className="sva-state-dot size-2 rounded-full bg-[var(--accent-magenta)]/70" />
+      <span className="sva-state-dot size-2 rounded-full bg-foreground/35" />
+      <span className="sva-state-dot size-2 rounded-full bg-foreground/35" />
+      <span className="sva-state-dot size-2 rounded-full bg-foreground/20" />
     </div>
   );
 }
@@ -36,13 +36,12 @@ export function StateIllustration({ variant, className }: StateIllustrationProps
     >
       <SvaFloralOrnament
         variant="divider"
-        tone="blend"
         className="h-5 w-32 max-w-[70vw] opacity-80 sm:w-40"
       />
       {variant === "loading" ? <LoadingDots /> : null}
       {variant === "error" ? (
         <svg
-          className="size-10 text-[var(--accent-magenta)]/75"
+          className="size-10 text-foreground/70"
           viewBox="0 0 40 40"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -58,7 +57,7 @@ export function StateIllustration({ variant, className }: StateIllustrationProps
       ) : null}
       {variant === "empty" ? (
         <svg
-          className="size-11 text-[var(--accent-green)]"
+          className="size-11 text-foreground/60"
           viewBox="0 0 44 44"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -109,7 +108,7 @@ export function StateIllustration({ variant, className }: StateIllustrationProps
           <path d="M6 30h28" stroke="currentColor" strokeWidth="0.75" strokeLinecap="round" />
           <path
             d="M14 18l12 12"
-            stroke="var(--accent-magenta)"
+            stroke="currentColor"
             strokeWidth="1.1"
             strokeLinecap="round"
             opacity="0.7"
@@ -118,7 +117,7 @@ export function StateIllustration({ variant, className }: StateIllustrationProps
       ) : null}
       {variant === "maintenance" ? (
         <svg
-          className="size-11 text-[var(--accent-green)]"
+          className="size-11 text-foreground/60"
           viewBox="0 0 48 48"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -147,7 +146,7 @@ export function StateIllustration({ variant, className }: StateIllustrationProps
           />
           <path
             d="M30 18l2.5 2.5M15.5 32.5L18 35M30 30l2.5-2.5M15.5 15.5L18 18"
-            stroke="var(--accent-magenta)"
+            stroke="currentColor"
             strokeWidth="0.9"
             strokeLinecap="round"
             opacity="0.65"

@@ -5,10 +5,11 @@ import { ArrowUpRight } from "lucide-react";
 
 import { useClientSession } from "@/lib/auth";
 import { HOME_QUICK_ACTIONS } from "@/lib/home/constants";
+
 import { HomeSectionHeading } from "./home-section-heading";
 
 export function HomeQuickActions() {
-  const loggedIn = useClientSession();
+  const { loggedIn } = useClientSession();
 
   return (
     <section aria-labelledby="home-actions-title" data-testid="home-quick-actions">

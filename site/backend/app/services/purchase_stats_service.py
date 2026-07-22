@@ -13,7 +13,7 @@ from app.services.orders_service import _variant_label
 class PurchaseStatsService:
     def __init__(self, db: Session, *, user_id: UUID) -> None:
         set_rls_user(db, user_id)
-        self._repo = PurchaseStatsRepository(db)
+        self._repo = PurchaseStatsRepository(db, user_id=user_id)
 
     def get_stats(self) -> PurchaseStatsOut:
         summary = self._repo.get_summary()

@@ -3,6 +3,7 @@ import path from "node:path";
 
 import type { LegalDocumentId } from "./paths";
 import { LEGAL_DOCUMENTS } from "./paths";
+import { sanitizeLegalHtml } from "./sanitize-legal-html";
 
 export type LegalDocumentMeta = {
   id: LegalDocumentId;
@@ -152,6 +153,6 @@ export function loadLegalDocument(id: LegalDocumentId): LegalDocument {
     title: meta.title ?? spec.navLabel,
     version: meta.version ?? "",
     status: meta.status ?? "draft",
-    html: markdownToHtml(body),
+    html: sanitizeLegalHtml(markdownToHtml(body)),
   };
 }

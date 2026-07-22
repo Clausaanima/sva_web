@@ -3,6 +3,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
 
 
@@ -16,10 +17,11 @@ class AdminUsersRepository:
         pending_activation: bool | None = None,
         approved: bool | None = None,
         q: str | None = None,
-        limit: int = 100,
+        limit: int = 50,
+        offset: int = 0,
     ) -> list[dict]:
         clauses = ["u.is_staff = false"]
-        params: dict = {"lim": limit}
+        params: dict = {"lim": limit, "off": offset}
         if pending_activation is True:
             clauses.append("u.is_approved = true AND u.password_set_at IS NULL")
         elif pending_activation is False:
@@ -70,7 +72,7 @@ class AdminUsersRepository:
                 ) i ON true
                 WHERE {where}
                 ORDER BY u.created_at DESC
-                LIMIT :lim
+                LIMIT :lim OFFSET :off
                 """
             ),
             params,
@@ -264,10 +266,11 @@ class AdminUsersRepository:
         *,
         q: str | None = None,
         unlinked_only: bool = False,
-        limit: int = 500,
+        limit: int = 50,
+        offset: int = 0,
     ) -> list[dict]:
         clauses = ["c.is_active"]
-        params: dict = {"lim": limit}
+        params: dict = {"lim": limit, "off": offset}
         if q and q.strip():
             clauses.append(
                 "(c.name ILIKE :q OR c.inn ILIKE :q OR c.external_id_1c ILIKE :q)"
@@ -307,11 +310,19 @@ class AdminUsersRepository:
                             WHERE ucl_l.client_id = c.id
                         ),
                         ''
-                    ) AS linked_usernames
+                    ) AS linked_usernames,
+                    (
+                        SELECT u_l.id
+                        FROM user_client_links ucl_l
+                        JOIN users u_l ON u_l.id = ucl_l.user_id AND u_l.is_staff = false
+                        WHERE ucl_l.client_id = c.id
+                        ORDER BY ucl_l.is_default DESC, u_l.username
+                        LIMIT 1
+                    ) AS linked_user_id
                 FROM clients c
                 WHERE {where}
                 ORDER BY c.name
-                LIMIT :lim
+                LIMIT :lim OFFSET :off
                 """
             ),
             params,
@@ -375,3 +386,119 @@ class AdminUsersRepository:
             {"id": str(user_id)},
         ).scalar()
         return bool(val)
+
+    def get_admin_role(self, user_id: UUID) -> str | None:
+        try:
+            val = self._db.execute(
+                text("SELECT admin_role FROM users WHERE id = :id"),
+                {"id": str(user_id)},
+            ).scalar()
+        except ProgrammingError:
+            self._db.rollback()
+            return None
+        return str(val) if val is not None else None
+
+    def list_staff_users(self, *, q: str | None = None, limit: int = 50) -> list[dict]:
+        clauses = ["u.is_staff = true"]
+        params: dict = {"lim": limit}
+        if q:
+            clauses.append(
+                "(u.username ILIKE :q OR u.full_name ILIKE :q OR u.email ILIKE :q)"
+            )
+            params["q"] = f"%{q.strip()}%"
+        where = " AND ".join(clauses)
+        rows = self._db.execute(
+            text(
+                f"""
+                SELECT
+                    u.id, u.username, u.full_name, u.email,
+                    u.is_approved, u.admin_role, u.password_set_at, u.created_at
+                FROM users u
+                WHERE {where}
+                ORDER BY u.username
+                LIMIT :lim
+                """
+            ),
+            params,
+        ).mappings().all()
+        return [dict(r) for r in rows]
+
+    def create_staff_user(
+        self,
+        *,
+        username: str,
+        password_hash: str,
+        full_name: str | None,
+        email: str | None,
+        admin_role: str,
+    ) -> UUID:
+        row = self._db.execute(
+            text(
+                """
+                INSERT INTO users (
+                    username, password_hash, full_name, email,
+                    is_approved, is_staff, admin_role, password_set_at
+                )
+                VALUES (:u, :pw, :fn, :em, true, true, :role, NOW())
+                RETURNING id
+                """
+            ),
+            {
+                "u": username,
+                "pw": password_hash,
+                "fn": full_name,
+                "em": email,
+                "role": admin_role,
+            },
+        ).scalar()
+        return UUID(str(row))
+
+    def update_staff_user(
+        self,
+        user_id: UUID,
+        *,
+        full_name: str | None = None,
+        email: str | None = None,
+        admin_role: str | None = None,
+        password_hash: str | None = None,
+    ) -> None:
+        fields: list[str] = ["updated_at = NOW()"]
+        params: dict = {"id": str(user_id)}
+        if full_name is not None:
+            fields.append("full_name = :fn")
+            params["fn"] = full_name
+        if email is not None:
+            fields.append("email = :em")
+            params["em"] = email
+        if admin_role is not None:
+            fields.append("admin_role = :role")
+            params["role"] = admin_role
+        if password_hash is not None:
+            fields.append("password_hash = :pw")
+            fields.append("password_set_at = NOW()")
+            params["pw"] = password_hash
+        self._db.execute(
+            text(
+                f"""
+                UPDATE users
+                SET {', '.join(fields)}
+                WHERE id = :id AND is_staff = true
+                """
+            ),
+            params,
+        )
+
+    def get_staff_user(self, user_id: UUID) -> dict | None:
+        row = self._db.execute(
+            text(
+                """
+                SELECT
+                    u.id, u.username, u.full_name, u.email,
+                    u.is_approved, u.admin_role, u.password_set_at, u.created_at
+                FROM users u
+                WHERE u.id = :id AND u.is_staff = true
+                """
+            ),
+            {"id": str(user_id)},
+        ).mappings().first()
+        return dict(row) if row else None

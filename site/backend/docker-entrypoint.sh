@@ -13,11 +13,24 @@ psycopg.connect(url, connect_timeout=3).close()
   sleep 2
 done
 
-echo "Running migrations..."
-alembic upgrade head
+if [ "${SVA_SKIP_MIGRATIONS:-0}" != "1" ]; then
+  echo "Running migrations..."
+  alembic upgrade head
+else
+  echo "Skipping migrations (SVA_SKIP_MIGRATIONS=1)."
+fi
 
-echo "Seeding staging data (idempotent)..."
-python scripts/seed_ci_minimal.py
+if [ "${SVA_RUN_SEED:-0}" = "1" ]; then
+  echo "Seeding staging data (idempotent)..."
+  python scripts/seed_ci_minimal.py
+fi
 
 echo "Starting API..."
-exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+exec gunicorn app.main:app \
+  --worker-class uvicorn.workers.UvicornWorker \
+  --workers "${WEB_CONCURRENCY:-3}" \
+  --bind 0.0.0.0:8000 \
+  --timeout "${GUNICORN_TIMEOUT:-60}" \
+  --graceful-timeout 30 \
+  --keep-alive 5 \
+  --access-logfile - --error-logfile -

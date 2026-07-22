@@ -1,4 +1,6 @@
 import type { CatalogScope } from "./catalog-scope";
+import type { CatalogSortKey } from "./catalog-sort";
+import { parseCatalogSortKey } from "./catalog-sort";
 import {
   categoryAttributes,
   hasGrowthOptions,
@@ -22,6 +24,9 @@ export type CatalogFiltersState = {
   size: string | null;
   weightMin: number | null;
   weightMax: number | null;
+  /** «Нужны к дате» — URL `needed`, API `arrival_to` (только transit). */
+  neededDate: string | null;
+  sort: CatalogSortKey;
 };
 
 export const emptyCatalogFilters = (): CatalogFiltersState => ({
@@ -38,6 +43,8 @@ export const emptyCatalogFilters = (): CatalogFiltersState => ({
   size: null,
   weightMin: null,
   weightMax: null,
+  neededDate: null,
+  sort: "name_asc",
 });
 
 function parseNumber(value: string | null): number | null {
@@ -46,6 +53,23 @@ function parseNumber(value: string | null): number | null {
   }
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
+}
+
+/** YYYY-MM-DD или null. */
+export function parseNeededDate(value: string | null | undefined): string | null {
+  if (!value?.trim()) {
+    return null;
+  }
+  const raw = value.trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return null;
+  }
+  const [y, m, d] = raw.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
+    return null;
+  }
+  return raw;
 }
 
 export function parseCatalogFilters(
@@ -66,6 +90,8 @@ export function parseCatalogFilters(
     size: params.get("size") || null,
     weightMin: parseNumber(params.get("weight_min")),
     weightMax: parseNumber(params.get("weight_max")),
+    neededDate: parseNeededDate(params.get("needed")),
+    sort: parseCatalogSortKey(params.get("sort")),
   };
 }
 
@@ -111,6 +137,12 @@ export function catalogFiltersToSearchParams(
   }
   if (filters.weightMax != null) {
     params.set("weight_max", String(filters.weightMax));
+  }
+  if (filters.neededDate) {
+    params.set("needed", filters.neededDate);
+  }
+  if (filters.sort !== "name_asc") {
+    params.set("sort", filters.sort);
   }
   return params;
 }
@@ -164,6 +196,10 @@ export function filtersToApiQuery(
   if (filters.weightMax != null) {
     query.weight_g_max = filters.weightMax;
   }
+  if (scope === "transit" && filters.neededDate) {
+    query.arrival_to = filters.neededDate;
+  }
+  query.sort = filters.sort;
   return query;
 }
 
@@ -187,5 +223,29 @@ export function countActiveFilters(
   if (hasWeightOptions(attrs) && (filters.weightMin != null || filters.weightMax != null)) {
     n += 1;
   }
+  if (filters.neededDate) n += 1;
   return n;
+}
+
+export function catalogFiltersEqual(
+  a: CatalogFiltersState,
+  b: CatalogFiltersState,
+): boolean {
+  return (
+    a.q === b.q &&
+    a.categoryId === b.categoryId &&
+    a.colorName === b.colorName &&
+    a.country === b.country &&
+    a.priceMin === b.priceMin &&
+    a.priceMax === b.priceMax &&
+    a.isHit === b.isHit &&
+    a.isNew === b.isNew &&
+    a.growthMin === b.growthMin &&
+    a.growthMax === b.growthMax &&
+    a.size === b.size &&
+    a.weightMin === b.weightMin &&
+    a.weightMax === b.weightMax &&
+    a.neededDate === b.neededDate &&
+    a.sort === b.sort
+  );
 }

@@ -6,6 +6,7 @@ import {
   toFilterOptions,
 } from "./fetch-filter-options-shared";
 import type { CatalogFilterOptions } from "./filter-options";
+import { EMPTY_CATALOG_FILTER_OPTIONS } from "./filter-options";
 import {
   emptyCatalogFilters,
   filtersToApiQuery,
@@ -57,7 +58,7 @@ export async function fetchCatalogFilterOptions(
   }
   const body = (await res.json()) as CatalogFiltersApiResponse;
   if (!Array.isArray(body.categories) || body.categories.length === 0) {
-    throw new Error("Фильтры каталога пусты");
+    return EMPTY_CATALOG_FILTER_OPTIONS;
   }
   return toFilterOptions(body);
 }

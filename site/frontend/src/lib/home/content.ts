@@ -1,5 +1,16 @@
 import type { LucideIcon } from "lucide-react";
-import { Headphones, ShoppingBag, Sparkles, Truck } from "lucide-react";
+import {
+  Camera,
+  Crown,
+  FileText,
+  Headphones,
+  Package,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+} from "lucide-react";
+
+import { SVA_SUPPLY_GEOGRAPHY_SHORT } from "@/lib/home/constants";
 
 export const HERO_STATS = [
   { value: "2 мин", label: "типовой заказ" },
@@ -56,37 +67,127 @@ export type TeamRole = {
   title: string;
   description: string;
   icon: LucideIcon;
+  /** Акцентная плитка в пазле (контент, соцсети). */
+  highlight?: boolean;
 };
 
-/** Роли команды SVA Flora Group. */
-export const SVA_TEAM_ROLES: TeamRole[] = [
+export type TeamGroup = {
+  id: string;
+  title: string;
+  intro: string;
+  roles: TeamRole[];
+};
+
+/** Команда SVA — по функциям; персональный менеджер только в блоке контакта внизу. */
+export const SVA_TEAM_GROUPS: TeamGroup[] = [
   {
-    id: "buyers",
-    title: "Закупки и ассортимент",
-    description:
-      "Профессиональные закупщики следят за рынком и формируют востребованную линейку.",
-    icon: ShoppingBag,
+    id: "leadership",
+    title: "Руководство",
+    intro: "Стратегия и стандарты сервиса.",
+    roles: [
+      {
+        id: "leaders",
+        title: "Руководители",
+        description:
+          "Развитие ассортимента, партнёрства и качество процессов — от закупки до отгрузки.",
+        icon: Crown,
+      },
+    ],
   },
   {
-    id: "logistics",
-    title: "Логистика и регионы",
-    description:
-      "Чёткие сроки, доставка в города России, контроль цепочки от склада до клиента.",
-    icon: Truck,
+    id: "managers",
+    title: "Менеджеры B2B",
+    intro: "Сопровождение заказа.",
+    roles: [
+      {
+        id: "b2b-support",
+        title: "Поддержка партнёров",
+        description:
+          "Кабинет, статусы заказа, подбор позиций и ответы по ассортименту.",
+        icon: Headphones,
+      },
+    ],
   },
   {
-    id: "b2b",
-    title: "B2B-поддержка",
-    description:
-      "Менеджеры согласуют заказ, документы и нестандартные запросы в Телеграм, Ватсап и по телефону.",
-    icon: Headphones,
+    id: "supply",
+    title: "Закупки",
+    intro: "Линейка под опт.",
+    roles: [
+      {
+        id: "buyers",
+        title: "Закупщики",
+        description: `География ${SVA_SUPPLY_GEOGRAPHY_SHORT} — отбор сортов и остатков.`,
+        icon: ShoppingBag,
+      },
+    ],
   },
   {
-    id: "digital",
+    id: "warehouse",
+    title: "Склад",
+    intro: "Приёмка и хранение.",
+    roles: [
+      {
+        id: "warehouse-staff",
+        title: "Кладовщики",
+        description:
+          "Приёмка, размещение в холодильниках, комплектация и контроль перед отгрузкой.",
+        icon: Package,
+      },
+    ],
+  },
+  {
+    id: "operations",
+    title: "Логистика",
+    intro: "От склада до клиента.",
+    roles: [
+      {
+        id: "logistics",
+        title: "Логистика",
+        description: "Маршруты, отгрузка и доставка в регионы — в согласованные сроки.",
+        icon: Truck,
+      },
+    ],
+  },
+  {
+    id: "backoffice",
+    title: "Документы",
+    intro: "Юридическая и бухгалтерская поддержка.",
+    roles: [
+      {
+        id: "legal-finance",
+        title: "Юристы и бухгалтерия",
+        description:
+          "Договоры, УПД, счета и закрывающие — всё по правилам B2B без лишней переписки.",
+        icon: FileText,
+      },
+    ],
+  },
+  {
+    id: "content",
+    title: "Контент",
+    intro: "Витрина бренда.",
+    roles: [
+      {
+        id: "photo-social",
+        title: "Фото и соцсети",
+        description:
+          "Съёмка срезки на складе, каталог и лента — чтобы видеть товар до заказа.",
+        icon: Camera,
+        highlight: true,
+      },
+    ],
+  },
+  {
+    id: "platform",
     title: "Цифровой сервис",
-    description:
-      "Платформа, актуальные остатки и прозрачные статусы — меньше ручной рутины.",
-    icon: Sparkles,
+    intro: "Каталог онлайн.",
+    roles: [
+      {
+        id: "digital",
+        title: "Команда платформы",
+        description: "Остатки, заказы и статусы в кабинете в реальном времени.",
+        icon: Sparkles,
+      },
+    ],
   },
 ];
-

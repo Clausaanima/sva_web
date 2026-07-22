@@ -9,6 +9,8 @@ type YandexFormEmbedProps = {
   emptyMessage: ReactNode;
   testId: string;
   minHeightClassName?: string;
+  /** Без рамки-плитки — для страниц авторизации */
+  variant?: "panel" | "flat";
 };
 
 export function YandexFormEmbed({
@@ -17,13 +19,20 @@ export function YandexFormEmbed({
   emptyMessage,
   testId,
   minHeightClassName = "min-h-[min(70vh,640px)]",
+  variant = "panel",
 }: YandexFormEmbedProps) {
+  const shellClass =
+    variant === "flat"
+      ? "overflow-hidden"
+      : "sva-state-panel overflow-hidden rounded-[var(--radius-lg)]";
+  const emptyClass =
+    variant === "flat"
+      ? "px-0 py-6 text-left"
+      : "sva-state-panel rounded-[var(--radius-lg)] px-4 py-8 text-left";
+
   if (!embedUrl) {
     return (
-      <div
-        className="sva-state-panel rounded-[var(--radius-lg)] px-4 py-8 text-center"
-        data-testid={`${testId}-empty`}
-      >
+      <div className={emptyClass} data-testid={`${testId}-empty`}>
         <p className="text-sm text-muted-foreground">{emptyMessage}</p>
       </div>
     );
@@ -33,10 +42,7 @@ export function YandexFormEmbed({
 
   return (
     <>
-      <div
-        className="sva-state-panel overflow-hidden rounded-[var(--radius-lg)]"
-        data-testid={testId}
-      >
+      <div className={shellClass} data-testid={testId}>
         <iframe
           title={iframeTitle}
           src={embedUrl}
@@ -44,7 +50,7 @@ export function YandexFormEmbed({
           loading="lazy"
         />
       </div>
-      <p className="mt-3 text-center text-xs text-muted-foreground">
+      <p className="mt-3 text-left text-xs text-muted-foreground">
         <a
           href={standaloneUrl}
           target="_blank"

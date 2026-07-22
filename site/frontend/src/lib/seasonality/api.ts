@@ -13,6 +13,7 @@ export function useSeasonalityPosts(initial?: SeasonalityPostList) {
     queryKey: queryKeys.seasonality.list,
     queryFn: fetchSeasonalityPosts,
     initialData: initial,
+    refetchOnMount: "always",
     ...cacheOptions(CACHE_MS.FAQ),
   });
 }

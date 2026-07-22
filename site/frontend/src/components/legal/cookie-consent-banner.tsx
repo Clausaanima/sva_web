@@ -39,14 +39,14 @@ export function CookieConsentBanner() {
           Файлы cookie и хранилище браузера
         </p>
         <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
-          Мы используем необходимые cookie для входа в кабинет и корзины. Аналитические cookie
-          (если подключены) — только с вашего согласия. Подробнее — в{" "}
+          Для входа в кабинет и корзины мы используем необходимые cookie и localStorage. Яндекс.Метрика
+          (если настроена на сервере) загружается только после «Принять». Подробнее —{" "}
           <Link href="/cookie" className="underline hover:text-foreground">
-            политике cookie
+            политика cookie
           </Link>{" "}
           и{" "}
           <Link href="/privacy" className="underline hover:text-foreground">
-            политике персональных данных
+            политика персональных данных
           </Link>
           .
         </p>

@@ -34,7 +34,7 @@ export function CartTabs() {
 
   return (
     <nav
-      className="mb-4 flex rounded-full border border-muted-foreground/60 p-0.5 text-sm"
+      className="mb-4 flex gap-1 text-sm"
       aria-label="Раздел корзины"
       data-testid="cart-tabs"
     >

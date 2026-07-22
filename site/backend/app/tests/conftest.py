@@ -19,13 +19,19 @@ def api_client() -> TestClient:
 
 
 @pytest.fixture(autouse=True)
+def _disable_s3_catalog_in_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Тесты всегда пишут фото на локальный диск, не в облако."""
+    monkeypatch.setenv("S3_CATALOG_ENABLED", "false")
+
+
+@pytest.fixture(autouse=True)
 def _reset_login_rate_limiter() -> None:
-    """Phase 11.12 rate limit is in-process; isolate login attempts per test."""
+    """Isolate rate-limit state between tests (P2-14: HybridRateLimiter)."""
     from app.core.rate_limit import login_rate_limiter
 
-    login_rate_limiter._hits.clear()
+    login_rate_limiter.reset_for_tests()
     yield
-    login_rate_limiter._hits.clear()
+    login_rate_limiter.reset_for_tests()
 
 
 @pytest.fixture
@@ -60,11 +66,29 @@ def pytest_collection_modifyitems(config, items) -> None:
     run_integration = os.getenv("SVA_RUN_INTEGRATION") == "1"
     allow_without_db = (
         "test_catalog_search",
+        "test_catalog_service",
+        "test_catalog_sort",
+        "test_cms_product_domain",
+        "test_company_meta_service",
+        "test_sync_1c_service",
         "test_openapi_matches_contract",
         "test_admin_content_contract",
+        "test_admin_cms_services",
         "test_product_image_storage",
         "test_order_status_policy",
+        "test_order_rejected_ux",
+        "test_order_delivery_address",
+        "test_order_changes",
+        "test_config_production",
+        "test_production_surface",
         "test_metrics_returns_prometheus_text",
+        "test_transit_1c_import_service",
+        "test_catalog_1c_stock_reconcile",
+        "test_catalog_1c_pack_inference",
+        "test_sync_http_api",
+        "test_access_codes",
+        "test_supply_schedule_admin",
+        "test_orders_1c_queue_service",
     )
 
     for item in items:

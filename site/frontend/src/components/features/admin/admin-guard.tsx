@@ -42,7 +42,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         <h1 className="text-lg font-semibold">Нет доступа к админке</h1>
         <p className="text-muted-foreground">
           Вы вошли как клиент B2B. Админ-панель доступна только служебной учётке
-          SVA (например <code className="rounded bg-muted px-1">staff</code> после seed).
+          сотрудника SVA.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/catalog" className={cn(buttonVariants({ variant: "outline" }))}>
@@ -62,10 +62,8 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         <h1 className="text-lg font-semibold text-destructive">Ошибка админ-панели</h1>
         <p className="text-muted-foreground">{status.message}</p>
         <p className="text-muted-foreground">
-          Проверьте, что backend запущен на{" "}
-          <code className="rounded bg-muted px-1">http://127.0.0.1:8000</code> и в{" "}
-          <code className="rounded bg-muted px-1">.env.local</code> указан{" "}
-          <code className="rounded bg-muted px-1">NEXT_PUBLIC_API_URL</code>.
+          Не удалось связаться с сервером. Проверьте подключение к интернету и
+          повторите попытку.
         </p>
         <button
           type="button"
@@ -76,6 +74,10 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         </button>
       </div>
     );
+  }
+
+  if (status.kind !== "staff") {
+    return null;
   }
 
   return (

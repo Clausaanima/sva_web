@@ -4,10 +4,13 @@ import {
   ACCESS_COOKIE,
   SESSION_HINT_COOKIE,
 } from "@/lib/auth/cookie-options";
+import { safeReturnPath } from "@/lib/auth/safe-return-path";
 import {
+  isFullMaintenanceLevel,
   isMaintenanceExemptPath,
   isMaintenanceMode,
   MAINTENANCE_PATH,
+  type MaintenanceLevel,
 } from "@/lib/feedback/maintenance";
 
 const LOGIN_PATH = "/login";
@@ -28,10 +31,38 @@ function isSessionRequiredPath(pathname: string): boolean {
   );
 }
 
-export function middleware(request: NextRequest) {
+async function fetchMaintenanceLevel(): Promise<MaintenanceLevel | "env_full"> {
+  if (isMaintenanceMode()) {
+    return "env_full";
+  }
+  const internal = process.env.SVA_API_INTERNAL_URL?.replace(/\/$/, "");
+  const base =
+    internal ??
+    process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+    "http://127.0.0.1:8000";
+  try {
+    const res = await fetch(`${base}/api/v1/meta/site/status`, {
+      headers: { "X-Request-ID": crypto.randomUUID() },
+      next: { revalidate: 10 },
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { maintenance_level?: MaintenanceLevel };
+      return data.maintenance_level ?? "off";
+    }
+  } catch {
+    /* fallback off */
+  }
+  return "off";
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isMaintenanceMode()) {
+  const maintenanceLevel = await fetchMaintenanceLevel();
+  const fullMaintenance =
+    maintenanceLevel === "env_full" || isFullMaintenanceLevel(maintenanceLevel);
+
+  if (fullMaintenance) {
     if (!isMaintenanceExemptPath(pathname)) {
       const maintenanceUrl = request.nextUrl.clone();
       maintenanceUrl.pathname = MAINTENANCE_PATH;
@@ -82,8 +113,8 @@ export function middleware(request: NextRequest) {
     authOnlyPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   if (isAuthFlow && hasSession && pathname === LOGIN_PATH) {
-    const from = request.nextUrl.searchParams.get("from");
-    if (from && from.startsWith("/admin")) {
+    const from = safeReturnPath(request.nextUrl.searchParams.get("from"), "");
+    if (from.startsWith("/admin")) {
       return NextResponse.redirect(new URL(from, request.url));
     }
     if (!request.nextUrl.searchParams.has("from")) {

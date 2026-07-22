@@ -6,8 +6,14 @@ import {
   getAccessTokenFromCookies,
   getRefreshTokenFromCookies,
 } from "@/lib/auth/server-auth-cookies";
+import { rejectCrossOriginMutation } from "@/lib/security/same-origin";
 
 export async function POST(request: Request) {
+  const originBlock = rejectCrossOriginMutation(request);
+  if (originBlock) {
+    return originBlock;
+  }
+
   const refresh = await getRefreshTokenFromCookies();
   const access = await getAccessTokenFromCookies();
 

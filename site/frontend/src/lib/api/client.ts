@@ -4,6 +4,7 @@ import type { paths } from "./generated/schema";
 import { createAuthAwareFetch } from "./auth-fetch";
 import { getApiBaseUrl, getBrowserApiBaseUrl } from "./env";
 import { MAINTENANCE_PATH } from "@/lib/feedback/maintenance";
+import { redirectToAuthRequired } from "@/lib/auth/auth-required-redirect";
 import { clearAuthTokens } from "./token";
 
 export type ApiClient = ReturnType<typeof createApiClient>;
@@ -87,21 +88,8 @@ export function createApiClient(options?: {
       }
       if (response.status === 401 && typeof window !== "undefined") {
         void clearAuthTokens();
-        const path = window.location.pathname;
-        const authFlow =
-          path.startsWith("/login") ||
-          path.startsWith("/auth-required") ||
-          path.startsWith("/register") ||
-          path.startsWith("/forgot-password");
-        if (!authFlow) {
-          const params = new URLSearchParams({ from: path });
-          if (path.startsWith("/transit")) {
-            params.set("reason", "transit");
-          } else if (path.startsWith("/cart")) {
-            params.set("reason", "cart");
-          }
-          window.location.assign(`/auth-required?${params.toString()}`);
-        }
+        redirectToAuthRequired(window.location.pathname);
+        return response;
       }
       if (response.ok) {
         return response;

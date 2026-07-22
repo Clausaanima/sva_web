@@ -5,11 +5,19 @@ import argparse
 import os
 import re
 import shutil
+import sys
 import uuid
 from collections import defaultdict
 from pathlib import Path
 
 import psycopg
+
+_BACKEND = Path(__file__).resolve().parents[1]
+if str(_BACKEND) not in sys.path:
+    sys.path.insert(0, str(_BACKEND))
+
+from app.core.config import get_settings  # noqa: E402
+from app.services.product_image_storage import save_product_image  # noqa: E402
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".jfif"}
 DEFAULT_SOURCE = Path(
@@ -133,6 +141,9 @@ def import_photos(
     if not source.is_dir():
         raise FileNotFoundError(source)
 
+    settings = get_settings()
+    use_s3 = settings.s3_catalog_configured
+
     products = []
     stats = defaultdict(int)
 
@@ -143,11 +154,12 @@ def import_photos(
 
             if not dry_run:
                 cur.execute("DELETE FROM product_images")
-                if public_dir.exists():
+                if not use_s3 and public_dir.exists():
                     for child in public_dir.iterdir():
                         if child.is_dir():
                             shutil.rmtree(child, ignore_errors=True)
-                public_dir.mkdir(parents=True, exist_ok=True)
+                if not use_s3:
+                    public_dir.mkdir(parents=True, exist_ok=True)
 
             per_product_count: dict[str, int] = defaultdict(int)
             per_product_paths: dict[str, list[tuple[int, str, Path]]] = defaultdict(list)
@@ -167,7 +179,6 @@ def import_photos(
                     sort_i = per_product_count[pid]
                     ext = ".jpg" if src.suffix.lower() in {".jpg", ".jpeg", ".jfif"} else src.suffix.lower()
                     rel = f"/catalog/{pid}/{sort_i:03d}{ext}"
-                    dest = public_dir / pid / f"{sort_i:03d}{ext}"
                     per_product_paths[pid].append((sort_i, rel, src))
                     per_product_count[pid] += 1
                     stats["files"] += 1
@@ -177,9 +188,15 @@ def import_photos(
                 for i, (sort_i, rel, src) in enumerate(items):
                     is_main = i == 0
                     if not dry_run:
-                        dest = public_dir / rel.removeprefix("/catalog/").lstrip("/")
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(src, dest)
+                        data = src.read_bytes()
+                        file_ext = Path(rel).suffix or ".jpg"
+                        stored_path = save_product_image(
+                            product_id=pid,
+                            sort_order=sort_i,
+                            ext=file_ext,
+                            data=data,
+                            public_dir=public_dir,
+                        )
                         cur.execute(
                             """
                             INSERT INTO product_images (
@@ -190,7 +207,7 @@ def import_photos(
                                 is_main = EXCLUDED.is_main,
                                 sort_order = EXCLUDED.sort_order
                             """,
-                            (str(uuid.uuid4()), pid, rel, is_main, sort_i),
+                            (str(uuid.uuid4()), pid, stored_path, is_main, sort_i),
                         )
                 stats["products_with_images"] += 1
 

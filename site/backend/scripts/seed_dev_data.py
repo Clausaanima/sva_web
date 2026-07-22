@@ -26,6 +26,14 @@ STAFF_USER_ID = "e1000002-0002-4002-8002-000000000002"
 STAFF_USERNAME = "staff"
 STAFF_PASSWORD = "SvaStaff_2026!"
 
+STAFF_CODES_USER_ID = "e1000003-0003-4003-8003-000000000003"
+STAFF_CODES_USERNAME = "staff_codes"
+STAFF_CODES_PASSWORD = "SvaStaffCodes_2026!"
+
+STAFF_PLATFORM_USER_ID = "e1000004-0004-4004-8004-000000000004"
+STAFF_PLATFORM_USERNAME = "staff_platform"
+STAFF_PLATFORM_PASSWORD = "SvaPlatform_2026!"
+
 # Legacy category ids (optional filters in old tests).
 CATEGORIES: tuple[tuple[str, str, str], ...] = (
     ("seed-cat-roses", "Розы", "a1000001-0001-4001-8001-000000000001"),
@@ -160,6 +168,9 @@ def seed_identity_and_faq(cur: psycopg.Cursor) -> None:
         )
 
     staff_hash = bcrypt.hashpw(STAFF_PASSWORD.encode(), bcrypt.gensalt()).decode()
+    staff_codes_hash = bcrypt.hashpw(
+        STAFF_CODES_PASSWORD.encode(), bcrypt.gensalt()
+    ).decode()
 
     cur.execute(
         """
@@ -189,15 +200,16 @@ def seed_identity_and_faq(cur: psycopg.Cursor) -> None:
         """
         INSERT INTO users (
             id, username, password_hash, full_name, email,
-            is_approved, is_staff, password_set_at
+            is_approved, is_staff, admin_role, password_set_at
         )
-        VALUES (%s, %s, %s, %s, %s, true, true, NOW())
+        VALUES (%s, %s, %s, %s, %s, true, true, 'full', NOW())
         ON CONFLICT (username) DO UPDATE SET
             password_hash = EXCLUDED.password_hash,
             full_name = EXCLUDED.full_name,
             email = EXCLUDED.email,
             is_staff = true,
             is_approved = true,
+            admin_role = 'full',
             password_set_at = COALESCE(users.password_set_at, NOW())
         """,
         (
@@ -206,6 +218,57 @@ def seed_identity_and_faq(cur: psycopg.Cursor) -> None:
             staff_hash,
             "Сотрудник SVA (админ)",
             "staff@sva.local",
+        ),
+    )
+
+    cur.execute(
+        """
+        INSERT INTO users (
+            id, username, password_hash, full_name, email,
+            is_approved, is_staff, admin_role, password_set_at
+        )
+        VALUES (%s, %s, %s, %s, %s, true, true, 'codes_only', NOW())
+        ON CONFLICT (username) DO UPDATE SET
+            password_hash = EXCLUDED.password_hash,
+            full_name = EXCLUDED.full_name,
+            email = EXCLUDED.email,
+            is_staff = true,
+            is_approved = true,
+            admin_role = 'codes_only',
+            password_set_at = COALESCE(users.password_set_at, NOW())
+        """,
+        (
+            STAFF_CODES_USER_ID,
+            STAFF_CODES_USERNAME,
+            staff_codes_hash,
+            "Сотрудник SVA (коды)",
+            "staff-codes@sva.local",
+        ),
+    )
+
+    platform_hash = bcrypt.hashpw(STAFF_PLATFORM_PASSWORD.encode(), bcrypt.gensalt()).decode()
+    cur.execute(
+        """
+        INSERT INTO users (
+            id, username, password_hash, full_name, email,
+            is_approved, is_staff, admin_role, password_set_at
+        )
+        VALUES (%s, %s, %s, %s, %s, true, true, 'platform', NOW())
+        ON CONFLICT (username) DO UPDATE SET
+            password_hash = EXCLUDED.password_hash,
+            full_name = EXCLUDED.full_name,
+            email = EXCLUDED.email,
+            is_staff = true,
+            is_approved = true,
+            admin_role = 'platform',
+            password_set_at = COALESCE(users.password_set_at, NOW())
+        """,
+        (
+            STAFF_PLATFORM_USER_ID,
+            STAFF_PLATFORM_USERNAME,
+            platform_hash,
+            "Платформенный администратор SVA",
+            "platform@sva.local",
         ),
     )
 

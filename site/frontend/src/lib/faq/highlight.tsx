@@ -16,7 +16,7 @@ export function highlightText(text: string, query: string): React.ReactNode {
     part.toLowerCase() === needle ? (
       <mark
         key={`${i}-${part}`}
-        className="rounded bg-[var(--accent-green)]/25 px-0.5 text-foreground"
+        className="rounded bg-foreground/10 px-0.5 text-foreground"
       >
         {part}
       </mark>

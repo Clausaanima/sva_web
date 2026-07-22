@@ -10,17 +10,17 @@ import {
 } from "@/lib/catalog/filter-options";
 import type { CatalogFiltersState } from "@/lib/catalog/filters";
 import { ErrorState } from "@/components/feedback/error-state";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const inputClass =
-  "w-full min-h-9 rounded-xl border border-muted-foreground/60 bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
+const inputClass = "cat-input";
+const selectClass = "cat-select";
 
 type FilterPanelProps = {
   filters: CatalogFiltersState;
   options?: CatalogFilterOptions;
   optionsLoading?: boolean;
   optionsError?: string | null;
+  emptyCatalogMessage?: string | null;
   onPatch: (patch: Partial<CatalogFiltersState>) => void;
   onReset: () => void;
   onRetryOptions?: () => void;
@@ -32,10 +32,11 @@ export function FilterPanel({
   options,
   optionsLoading = false,
   optionsError = null,
+  emptyCatalogMessage = null,
   onPatch,
   onReset,
   onRetryOptions,
-  idPrefix = "catalog-filter",
+  idPrefix = "cat-filter",
 }: FilterPanelProps) {
   const attrs = categoryAttributes(options, filters.categoryId);
   const showGrowth = hasGrowthOptions(attrs);
@@ -48,16 +49,6 @@ export function FilterPanel({
   const colors = options?.colors ?? [];
   const countries = options?.countries ?? [];
 
-  function clearCharacteristicFilters() {
-    onPatch({
-      growthMin: null,
-      growthMax: null,
-      size: null,
-      weightMin: null,
-      weightMax: null,
-    });
-  }
-
   function toggleGrowthValue(cm: number) {
     const active = filters.growthMin === cm && filters.growthMax === cm;
     onPatch(
@@ -68,13 +59,13 @@ export function FilterPanel({
   }
 
   return (
-    <div className="filter-panel-content flex flex-col gap-4 text-sm">
+    <div className="filter-panel-content">
       {optionsLoading ? (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex gap-0.5" aria-hidden>
-            <span className="sva-state-dot size-1 rounded-full bg-[var(--accent-green)]" />
-            <span className="sva-state-dot size-1 rounded-full bg-[var(--accent-green)]" />
-            <span className="sva-state-dot size-1 rounded-full bg-[var(--accent-magenta)]/50" />
+            <span className="sva-state-dot size-1 rounded-full bg-[var(--muted)]" />
+            <span className="sva-state-dot size-1 rounded-full bg-[var(--muted)]" />
+            <span className="sva-state-dot size-1 rounded-full bg-foreground/20" />
           </span>
           Фильтры подгружаются…
         </p>
@@ -87,17 +78,20 @@ export function FilterPanel({
           compact
         />
       ) : null}
+      {!optionsLoading && !optionsError && emptyCatalogMessage ? (
+        <p className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+          {emptyCatalogMessage}
+        </p>
+      ) : null}
 
-      <section>
-        <h3 className="mb-2 text-[13.5px] text-muted-foreground">Категория</h3>
-        <div className="chips flex flex-wrap gap-1.5">
+      <section className="cat-filter-block">
+        <h3 className="cat-filter-label">Категория</h3>
+        <div className="cat-filter-list cat-filter-list--scroll" data-filter-categories>
           <button
             type="button"
             className={cn(
-              "rounded-full border px-2.5 py-1 text-[13px] transition-colors",
-              !filters.categoryId
-                ? "border-foreground text-foreground"
-                : "border-muted-foreground/60 text-muted-foreground hover:border-foreground",
+              "cat-filter-opt",
+              !filters.categoryId && "on",
             )}
             onClick={() =>
               onPatch({
@@ -117,10 +111,8 @@ export function FilterPanel({
               key={cat.id}
               type="button"
               className={cn(
-                "rounded-full border px-2.5 py-1 text-[13px] transition-colors",
-                filters.categoryId === cat.id
-                  ? "border-foreground text-foreground"
-                  : "border-muted-foreground/60 text-muted-foreground hover:border-foreground",
+                "cat-filter-opt",
+                filters.categoryId === cat.id && "on",
               )}
               onClick={() =>
                 onPatch({
@@ -143,9 +135,9 @@ export function FilterPanel({
       </section>
 
       {colors.length > 0 ? (
-        <section>
-          <h3 className="mb-2 text-[13.5px] text-muted-foreground">Гамма</h3>
-          <div className="swatches flex flex-wrap gap-2">
+        <section className="cat-filter-block">
+          <h3 className="cat-filter-label">Гамма</h3>
+          <div className="cat-swatches" data-filter-colors>
             {colors.map((colorName) => {
               const active = filters.colorName === colorName;
               const swatch = colorSwatchStyle(colorName);
@@ -153,12 +145,7 @@ export function FilterPanel({
                 <button
                   key={colorName}
                   type="button"
-                  className={cn(
-                    "swatch relative size-6 shrink-0 cursor-pointer rounded-full border border-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-                    active &&
-                      "active after:absolute after:-inset-0.5 after:rounded-full after:border after:border-foreground",
-                    swatch.light && "ring-1 ring-muted-foreground/80",
-                  )}
+                  className={cn("cat-swatch", swatch.light && "light", active && "on")}
                   style={{ backgroundColor: swatch.hex }}
                   aria-label={colorName}
                   aria-pressed={active}
@@ -175,9 +162,9 @@ export function FilterPanel({
         </section>
       ) : null}
 
-      <section>
-        <h3 className="mb-2 text-[13.5px] text-muted-foreground">Цена, ₽</h3>
-        <div className="grid grid-cols-2 gap-2">
+      <section className="cat-filter-block">
+        <h3 className="cat-filter-label">Цена, ₽</h3>
+        <div className="cat-price-row">
           <input
             id={`${idPrefix}-price-min`}
             type="number"
@@ -210,10 +197,10 @@ export function FilterPanel({
       </section>
 
       {countries.length > 0 ? (
-        <section>
-          <h3 className="mb-2 text-[13.5px] text-muted-foreground">Страна</h3>
+        <section className="cat-filter-block">
+          <h3 className="cat-filter-label">Страна</h3>
           <select
-            className={inputClass}
+            className={selectClass}
             value={filters.country ?? ""}
             onChange={(e) => onPatch({ country: e.target.value || null })}
             aria-label="Страна"
@@ -228,19 +215,15 @@ export function FilterPanel({
         </section>
       ) : null}
 
-      <section>
-        <h3 className="mb-2 text-[13.5px] text-muted-foreground">Теги</h3>
-        <div className="flex flex-wrap gap-3">
+      <section className="cat-filter-block">
+        <h3 className="cat-filter-label">Теги</h3>
+        <div className="cat-tags">
           {CATALOG_TAGS.map((tag) => {
             const checked = tag.key === "hit" ? filters.isHit : filters.isNew;
             return (
-              <label
-                key={tag.key}
-                className="inline-flex cursor-pointer items-center gap-2 text-[13px]"
-              >
+              <label key={tag.key} className="cat-tag">
                 <input
                   type="checkbox"
-                  className="size-4 rounded border-muted-foreground/60"
                   checked={checked}
                   onChange={(e) =>
                     onPatch(
@@ -257,24 +240,11 @@ export function FilterPanel({
         </div>
       </section>
 
-      {filters.categoryId && (showGrowth || showSize || showWeight) ? (
-        <p className="text-xs text-muted-foreground">
-          Параметры для выбранной категории
-          <button
-            type="button"
-            className="ml-2 underline hover:text-foreground"
-            onClick={clearCharacteristicFilters}
-          >
-            сбросить
-          </button>
-        </p>
-      ) : null}
-
       {showGrowth ? (
-        <section>
-          <h3 className="mb-2 text-[13.5px] text-muted-foreground">Рост, см</h3>
+        <section className="cat-filter-block">
+          <h3 className="cat-filter-label">Ростовка</h3>
           {growthValues.length > 0 && growthValues.length <= 16 ? (
-            <div className="mb-2 flex flex-wrap gap-1.5">
+            <div className="cat-filter-pills mb-2">
               {growthValues.map((cm) => {
                 const active =
                   filters.growthMin === cm && filters.growthMax === cm;
@@ -282,21 +252,16 @@ export function FilterPanel({
                   <button
                     key={cm}
                     type="button"
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 text-[13px]",
-                      active
-                        ? "border-foreground text-foreground"
-                        : "border-muted-foreground/60 text-muted-foreground",
-                    )}
+                    className={cn("cat-filter-pill", active && "on")}
                     onClick={() => toggleGrowthValue(cm)}
                   >
-                    {cm}
+                    {cm} см
                   </button>
                 );
               })}
             </div>
           ) : null}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="cat-price-row">
             <input
               type="number"
               min={0}
@@ -330,10 +295,10 @@ export function FilterPanel({
       ) : null}
 
       {showSize ? (
-        <section>
-          <h3 className="mb-2 text-[13.5px] text-muted-foreground">Размер</h3>
+        <section className="cat-filter-block">
+          <h3 className="cat-filter-label">Размер</h3>
           <select
-            className={inputClass}
+            className={selectClass}
             value={filters.size ?? ""}
             aria-label="Размер"
             onChange={(e) => onPatch({ size: e.target.value || null })}
@@ -349,9 +314,9 @@ export function FilterPanel({
       ) : null}
 
       {showWeight ? (
-        <section>
-          <h3 className="mb-2 text-[13.5px] text-muted-foreground">Вес, г</h3>
-          <div className="grid grid-cols-2 gap-2">
+        <section className="cat-filter-block">
+          <h3 className="cat-filter-label">Вес, г</h3>
+          <div className="cat-price-row">
             <input
               type="number"
               min={0}
@@ -384,11 +349,9 @@ export function FilterPanel({
         </section>
       ) : null}
 
-      <div className="drawer-actions grid grid-cols-2 gap-2 pt-1">
-        <Button type="button" variant="outline" onClick={onReset}>
-          Сбросить
-        </Button>
-      </div>
+      <button type="button" className="cat-filter-reset" onClick={onReset}>
+        Сбросить фильтры
+      </button>
     </div>
   );
 }

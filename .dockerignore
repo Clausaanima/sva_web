@@ -9,3 +9,5 @@
 .git
 .cursor
 agent-transcripts
+site/frontend/public/catalog
+project/database/backups

@@ -5,6 +5,7 @@ import {
   clampOrderQuantity,
   isAtMaxPackQuantity,
   maxPackOrderQuantity,
+  maxPreorderHintLabel,
 } from "./packing";
 
 describe("clampOrderQuantity", () => {
@@ -37,14 +38,38 @@ describe("clampOrderQuantity", () => {
   });
 });
 
+describe("maxPreorderHintLabel", () => {
+  it("formats Russian max stems label", () => {
+    expect(maxPreorderHintLabel(1200)).toMatch(/Макс\.\s*1[\s\u00a0]?200 стеблей/);
+  });
+});
+
 describe("clampCartLineQuantity", () => {
   it("reuses pack and stock from cart line", () => {
     expect(
       clampCartLineQuantity(
-        { packQuantity: 25, stockQuantity: 75, isPreorder: false },
+        {
+          packQuantity: 25,
+          stockQuantity: 75,
+          isPreorder: false,
+        },
         200,
       ),
     ).toBe(75);
+  });
+
+  it("caps preorder line by maxPreorderQuantity", () => {
+    expect(
+      clampCartLineQuantity(
+        {
+          packQuantity: 25,
+          stockQuantity: 200,
+          isPreorder: true,
+          maxPreorderQuantity: 40,
+        },
+        100,
+      ),
+    ).toBe(25);
   });
 });
 

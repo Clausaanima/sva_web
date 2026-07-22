@@ -4,35 +4,25 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
-import { StateIllustration } from "@/components/feedback/state-illustration";
 import { buttonVariants } from "@/components/ui/button";
 import {
   AUTH_GATE_COPY,
   loginUrl,
   parseAuthGateReason,
 } from "@/lib/auth/access";
+import { safeReturnPath } from "@/lib/auth/safe-return-path";
+
 function AuthRequiredContent() {
   const searchParams = useSearchParams();
-  const from = searchParams.get("from") ?? "/catalog";
+  const from = safeReturnPath(searchParams.get("from"));
   const reason = parseAuthGateReason(searchParams.get("reason"));
   const copy = AUTH_GATE_COPY[reason];
 
   return (
-    <div
-      className="sva-state-enter w-full max-w-md text-center"
-      data-testid="auth-required"
-    >
-      <StateIllustration variant="empty" className="mb-5" />
-      <h1
-        className="mb-2 text-xl font-normal text-foreground sm:text-2xl"
-        style={{ fontFamily: "var(--font-accent)" }}
-      >
-        {copy.title}
-      </h1>
-      <p className="home-body text-sm leading-relaxed text-muted-foreground">
-        {copy.description}
-      </p>
-      <div className="mt-8 flex flex-col gap-2">
+    <div className="sva-state-enter w-full" data-testid="auth-required">
+      <h1 className="auth-page__title">{copy.title}</h1>
+      <p className="auth-page__lead">{copy.description}</p>
+      <div className="auth-actions auth-actions--split">
         <Link
           href={loginUrl(from)}
           className={buttonVariants()}
@@ -47,12 +37,6 @@ function AuthRequiredContent() {
         >
           Оставить заявку на доступ
         </Link>
-        <Link
-          href="/catalog"
-          className="mt-2 text-sm text-muted-foreground underline hover:text-foreground"
-        >
-          Продолжить просмотр каталога
-        </Link>
       </div>
     </div>
   );
@@ -60,7 +44,7 @@ function AuthRequiredContent() {
 
 export function AuthRequiredView() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Загрузка…</p>}>
+    <Suspense fallback={<p className="auth-page__lead">Загрузка…</p>}>
       <AuthRequiredContent />
     </Suspense>
   );

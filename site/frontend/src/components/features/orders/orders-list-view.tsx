@@ -135,18 +135,38 @@ export function OrdersListView({ embedded = false }: OrdersListViewProps) {
         </span>
       </div>
 
-      <ul className="flex flex-col gap-3">
-        {visible.map((order) => (
-          <OrderHistoryRow
-            key={order.id}
-            order={order}
-            orderNumber={orderNumber(order)}
-            formattedDate={formatOrderDate(order.created_at)}
-          />
-        ))}
+      <ul className="flex flex-col divide-y divide-border">
+        {filtered.length === 0 ? (
+          <li className="py-6">
+            <EmptyState
+              title="Нет заказов с таким статусом"
+              description="Сбросьте фильтр или выберите другой статус в списке."
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStatusFilter("")}
+                >
+                  Сбросить фильтр
+                </Button>
+              }
+              className="max-w-none border-0 bg-transparent py-4"
+              data-testid="orders-filter-empty"
+            />
+          </li>
+        ) : (
+          visible.map((order) => (
+            <OrderHistoryRow
+              key={order.id}
+              order={order}
+              orderNumber={orderNumber(order)}
+              formattedDate={formatOrderDate(order.created_at)}
+            />
+          ))
+        )}
       </ul>
 
-      {hasMore ? (
+      {filtered.length > 0 && hasMore ? (
         <Button
           type="button"
           variant="outline"

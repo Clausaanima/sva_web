@@ -1,9 +1,11 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
-import { ThemeProvider } from "@/components/theme/theme-provider";
+import { YandexMetrika } from "@/components/analytics/yandex-metrika";
+import { MediaCopyNotice } from "@/components/legal/media-copy-notice";
+import { CartServerSync } from "@/components/features/cart/cart-server-sync";
 import { CACHE_MS, QUERY_RETRY, cacheOptions } from "@/lib/query/cache-policy";
 import { bindQueryClient } from "@/lib/query/session-cache";
 
@@ -25,8 +27,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [queryClient]);
 
   return (
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <CartServerSync />
+      {children}
+      <Suspense fallback={null}>
+        <YandexMetrika />
+      </Suspense>
+      <MediaCopyNotice />
+    </QueryClientProvider>
   );
 }

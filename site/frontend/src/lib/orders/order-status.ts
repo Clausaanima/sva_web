@@ -15,7 +15,7 @@ const STATUS_LABELS: Record<OrderStatusCode, string> = {
   preorder: "Предзаказ",
   approved: "Подтверждён",
   rejected: "Отклонён",
-  in_production: "В производстве",
+  in_production: "Сборка",
   shipped: "Отгружен",
   completed: "Завершён",
   canceled: "Отменён",

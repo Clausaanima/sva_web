@@ -1,6 +1,11 @@
+import pytest
+
 from app.services.product_image_storage import (
     MAX_IMAGE_BYTES,
+    catalog_rel_path,
     detect_image_ext,
+    image_object_key,
+    public_image_url,
     validate_image_upload,
 )
 
@@ -28,3 +33,27 @@ def test_validate_rejects_text():
 
     with pytest.raises(ValueError, match="JPEG"):
         validate_image_upload(b"hello", "text/plain")
+
+
+def test_catalog_rel_path_from_https_url():
+    url = (
+        "https://storage.yandexcloud.net/sva-catalog-staging"
+        "/catalog/550e8400-e29b-41d4-a716-446655440000/001.jpg"
+    )
+    assert catalog_rel_path(url) == (
+        "/catalog/550e8400-e29b-41d4-a716-446655440000/001.jpg"
+    )
+
+
+def test_image_object_key():
+    rel = "/catalog/550e8400-e29b-41d4-a716-446655440000/001.webp"
+    assert image_object_key(rel) == "catalog/550e8400-e29b-41d4-a716-446655440000/001.webp"
+
+
+def test_public_image_url(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("CDN_PUBLIC_URL", "https://storage.yandexcloud.net/sva-catalog-staging")
+    rel = "/catalog/550e8400-e29b-41d4-a716-446655440000/001.jpg"
+    assert public_image_url(rel) == (
+        "https://storage.yandexcloud.net/sva-catalog-staging"
+        "/catalog/550e8400-e29b-41d4-a716-446655440000/001.jpg"
+    )

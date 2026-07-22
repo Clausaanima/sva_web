@@ -2,51 +2,37 @@
 
 import "@/app/home-page.css";
 
-import { useClientSession } from "@/lib/auth";
-import type { HomeBannerList } from "@/lib/banners/types";
 import type { FaqList } from "@/lib/faq/types";
-import type { CompanyCatalogStats } from "@/lib/home/company-facts";
+import type { HomeStockCardList } from "@/lib/home-stock/types";
 
-import { HomeBannersSection } from "./home-banners-section";
-import { HomeCategoryChips } from "./home-category-chips";
-import { HomeCompanyFacts } from "./home-company-facts";
-import { HomeFloralDivider } from "./home-floral-divider";
 import { HomeFaqPreview } from "./home-faq-preview";
-import { HomeGuestPromoCta } from "./home-guest-promo-cta";
-import { HomeHero } from "./home-hero";
-import { HomePromoSection } from "./home-promo-section";
-import { HomeQuickActions } from "./home-quick-actions";
-import { HomeTeamSection } from "./home-team-section";
-import { HomeValues } from "./home-values";
+import { HomeHowWeWork } from "./home-how-we-work";
+import { HomeLandHero } from "./home-land-hero";
+import { HomeLandRegister } from "./home-land-register";
+import { HomeLandSeason } from "./home-land-season";
+import { HomeLandStock } from "./home-land-stock";
 
 type HomeViewProps = {
-  initialStats?: CompanyCatalogStats;
   initialFaq?: FaqList;
-  initialBanners?: HomeBannerList;
+  initialHomeStock?: HomeStockCardList;
 };
 
 export function HomeView({
-  initialStats,
   initialFaq,
-  initialBanners,
+  initialHomeStock,
 }: HomeViewProps = {}) {
-  const loggedIn = useClientSession();
-
   return (
-    <div
-      className="home-page-root relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4 sm:py-6 lg:max-w-6xl"
-      data-testid="home-page"
-    >
-      <div className="flex flex-col gap-8 sm:gap-10">
-        <HomeHero />
-        <HomeQuickActions />
-        <HomeCompanyFacts initialStats={initialStats} />
-        <HomeFloralDivider />
-        <HomeBannersSection initialBanners={initialBanners} />
-        <HomeCategoryChips />
-        {loggedIn ? <HomePromoSection /> : <HomeGuestPromoCta />}
-        <HomeValues />
-        <HomeTeamSection />
+    <div className="land-page" data-testid="home-page">
+      <HomeLandHero />
+      <div className="land-page__pad">
+        <HomeLandStock initialData={initialHomeStock} />
+      </div>
+      <HomeLandRegister />
+      <div className="land-page__pad">
+        <HomeHowWeWork />
+      </div>
+      <HomeLandSeason />
+      <div className="land-page__pad">
         <HomeFaqPreview initialFaq={initialFaq} />
       </div>
     </div>

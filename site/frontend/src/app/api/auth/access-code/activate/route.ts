@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 
 import { getApiBaseUrl } from "@/lib/api/env";
 import { setAuthCookies } from "@/lib/auth/server-auth-cookies";
+import { rejectCrossOriginMutation } from "@/lib/security/same-origin";
 
 export async function POST(request: Request) {
+  const originBlock = rejectCrossOriginMutation(request);
+  if (originBlock) {
+    return originBlock;
+  }
+
   const body = (await request.json().catch(() => null)) as {
     code?: string;
     password?: string;

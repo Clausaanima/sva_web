@@ -105,7 +105,7 @@ test.describe("Smoke: welcome first login", () => {
     const { access_code: code } = await codeRes.json();
 
     await page.goto(`/welcome?code=${encodeURIComponent(code)}`);
-    await page.getByTestId("welcome-next").click();
+    await expect(page.getByTestId("welcome-clients")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("welcome-password")).toBeVisible();
 
     const cookieAccept = page.getByRole("button", { name: "Принять" });

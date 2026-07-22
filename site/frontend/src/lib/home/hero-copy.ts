@@ -36,17 +36,20 @@ export function resolveDefaultClientName(
 export type HeroCopy = {
   greetingLine: string | null;
   title: string;
-  titleAccent: string;
+  titleAccent: string | null;
   intro: string;
 };
+
+const HERO_TITLE = "Цветы. Быстро и просто.";
+const HERO_INTRO =
+  "Отобраны вручную, проверка перед каждой отправкой.";
 
 export function buildGuestHeroCopy(): HeroCopy {
   return {
     greetingLine: null,
-    title: "Оптовые закупки цветов",
-    titleAccent: "с персональным сопровождением",
-    intro:
-      "Кабинет под вашу компанию: остатки в реальном времени, предзаказ «в пути» и менеджер, который знает ваши задачи.",
+    title: HERO_TITLE,
+    titleAccent: null,
+    intro: HERO_INTRO,
   };
 }
 
@@ -60,15 +63,13 @@ export function buildLoggedInHeroCopy(
     : timeGreeting;
 
   const intro = companyName
-    ? `Работаем с «${companyName}» — остатки, предзаказ и история заказов в одном окне.`
-    : firstName
-      ? `${firstName}, ваш кабинет настроен под оптовые закупки — склад, «в пути» и менеджер в одном месте.`
-      : "Ваш кабинет настроен под оптовые закупки — склад, «в пути» и менеджер в одном месте.";
+    ? `${HERO_INTRO} Работаем с «${companyName}».`
+    : HERO_INTRO;
 
   return {
     greetingLine,
-    title: "Закупки под ваш ритм",
-    titleAccent: "склад · в пути · менеджер",
+    title: HERO_TITLE,
+    titleAccent: null,
     intro,
   };
 }

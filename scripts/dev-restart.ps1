@@ -3,7 +3,8 @@
 param(
     [switch]$Frontend = $true,
     [switch]$Backend = $true,
-    [switch]$CleanNext = $true
+    [switch]$CleanNext = $true,
+    [switch]$SyncWatcher = $true
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,7 +28,7 @@ function Stop-AllOnPort {
         foreach ($procId in $pids) {
             Write-Host "Stopping PID $procId on port $Port"
             Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-            & taskkill /F /PID $procId 2>$null | Out-Null
+            cmd /c "taskkill /F /PID $procId 2>nul" | Out-Null
         }
         Start-Sleep -Milliseconds 800
     }
@@ -42,6 +43,9 @@ if ($Backend) {
         Where-Object {
             $_.CommandLine -like '*webSva*uvicorn*' -or
             $_.CommandLine -like '*app.main:app*' -or
+            $_.CommandLine -like '*run_sync_1c_file_watcher.py*' -or
+            $_.CommandLine -like '*sync-1c-file-watcher.py*' -or
+            $_.CommandLine -like '*sync-1c-order-responses.py*' -or
             $_.CommandLine -like '*spawn_main*' -or
             $_.CommandLine -like '*multiprocessing-fork*'
         } |
@@ -118,7 +122,8 @@ See project/database/LOCAL_DATABASES.md
         $check = & $python -c @"
 import httpx
 r = httpx.get('http://127.0.0.1:8000/api/v1/meta/catalog/filters',
-    params={'scope':'in_stock'}, headers={'X-Request-ID':'dev-restart-check'}, timeout=5)
+    params={'scope':'in_stock'}, headers={'X-Request-ID':'dev-restart-check'},
+    timeout=5, trust_env=False)
 print(r.status_code, len(r.json().get('categories',[])))
 "@
         Write-Host "Backend check meta/catalog/filters: $check"
@@ -134,6 +139,21 @@ if ($Frontend) {
     Start-Process -FilePath "cmd.exe" -ArgumentList @(
         "/c", "npm run dev"
     ) -WorkingDirectory $frontendDir -WindowStyle Minimized
+}
+
+if ($SyncWatcher) {
+    $backendPython = Join-Path $root "site\backend\.venv\Scripts\python.exe"
+    $syncScript = Join-Path $root "site\backend\scripts\run_sync_1c_file_watcher.py"
+    if (-not (Test-Path $backendPython)) {
+        Write-Warning "Sync watcher python not found: $backendPython"
+    } elseif (-not (Test-Path $syncScript)) {
+        Write-Warning "Sync watcher script not found: $syncScript"
+    } else {
+        Write-Host "Starting 1C file queue watcher (to_postgresql + incoming -> PostgreSQL)"
+        Start-Process -FilePath $backendPython -ArgumentList @(
+            $syncScript, "--watch"
+        ) -WorkingDirectory (Join-Path $root "site\backend") -WindowStyle Hidden
+    }
 }
 
 Write-Host ""

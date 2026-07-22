@@ -10,11 +10,25 @@ target-version = "py312"
 src = ["app"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
-ignore = ["B008"]  # Depends() in FastAPI defaults
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = [
+    "B008",   # Depends() в FastAPI defaults
+    "S101",   # assert используется в тестах
+    "S105",   # hardcoded password — ложные срабатывания на имена переменных
+    "S106",
+    "S311",   # random для неcrypto-задач (форматирование, тесты)
+    "S603",   # subprocess без shell=True — не запрещаем явно
+    "S607",   # partial executable path — слишком шумно
+    "S608",   # SQL in string — все запросы через SQLAlchemy text() с bind-параметрами
+    "UP047",  # type-parameter синтаксис — py3.12+, но ломает старые тулы
+]
 
 [tool.ruff.lint.per-file-ignores]
-"app/tests/**" = ["B008"]
+# В тестах допустимы assert, hardcoded secrets, subprocess
+"app/tests/**" = ["B008", "S", "S101"]
+# SQL-строки в репозиториях через text() — длинные строки неизбежны
+"app/repositories/**" = ["E501"]
+"app/cache/redis.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["app/tests"]
