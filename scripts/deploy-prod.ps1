@@ -180,7 +180,7 @@ function Get-EnvOrDefault {
 
 # P0/P3 hardening (defaults match deploy/env.prod.example for App VPS 8 vCPU)
 $webConcurrency = Get-EnvOrDefault "WEB_CONCURRENCY" "4"
-$gunicornTimeout = Get-EnvOrDefault "GUNICORN_TIMEOUT" "60"
+$gunicornTimeout = Get-EnvOrDefault "GUNICORN_TIMEOUT" "300"
 $dbPoolSize = Get-EnvOrDefault "DB_POOL_SIZE" "5"
 $dbMaxOverflow = Get-EnvOrDefault "DB_MAX_OVERFLOW" "5"
 $dbPoolRecycle = Get-EnvOrDefault "DB_POOL_RECYCLE_SEC" "1800"
