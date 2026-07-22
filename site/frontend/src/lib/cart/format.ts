@@ -1,7 +1,13 @@
 import type { CartLine } from "@/stores/cart";
 
-export function formatRubAmount(amount: number): string {
-  const value = Number.isFinite(amount) ? Math.round(amount) : 0;
+/** API may send Decimal as JSON string after H0-3; Number.isFinite("1650") is false. */
+export function toRubNumber(amount: number | string | null | undefined): number {
+  const n = typeof amount === "number" ? amount : Number(amount);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function formatRubAmount(amount: number | string | null | undefined): string {
+  const value = Math.round(toRubNumber(amount));
   return `${value.toLocaleString("ru-RU")} ₽`;
 }
 

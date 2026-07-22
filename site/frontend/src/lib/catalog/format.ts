@@ -1,14 +1,19 @@
 import type { CatalogProduct } from "./types";
 import { catalogCardGrowthLabel } from "./variant-display";
 
-export function formatPriceRub(price: number): string {
-  const value = Number.isFinite(price) ? Math.round(price) : 0;
+function toRubNumber(price: number | string | null | undefined): number {
+  const n = typeof price === "number" ? price : Number(price);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function formatPriceRub(price: number | string | null | undefined): string {
+  const value = Math.round(toRubNumber(price));
   return `${value.toLocaleString("ru-RU")} ₽ / шт`;
 }
 
 /** Цена без «/ шт» — карточки каталога и PDP (эталон). */
-export function formatPriceRubShort(price: number): string {
-  const value = Number.isFinite(price) ? Math.round(price) : 0;
+export function formatPriceRubShort(price: number | string | null | undefined): string {
+  const value = Math.round(toRubNumber(price));
   return `${value.toLocaleString("ru-RU")} ₽`;
 }
 

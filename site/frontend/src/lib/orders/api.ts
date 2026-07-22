@@ -28,8 +28,8 @@ export type OrderLine = {
   product_name: string;
   variant_label?: string | null;
   quantity: number;
-  price_rub: number;
-  line_total_rub: number;
+  price_rub: number | string;
+  line_total_rub: number | string;
   is_preorder?: boolean;
   is_canceled?: boolean;
   is_new?: boolean;
