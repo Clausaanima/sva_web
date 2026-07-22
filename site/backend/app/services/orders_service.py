@@ -738,7 +738,12 @@ class OrdersService:
             "items_snapshot": [
                 i.model_dump(mode="json", exclude_none=True) for i in body.items
             ],
-            "final_amount_rub": body.final_amount_rub,
+            # Decimal → str: history details идут через json.dumps в append_status_history
+            "final_amount_rub": (
+                str(body.final_amount_rub)
+                if body.final_amount_rub is not None
+                else None
+            ),
             "error": body.error or None,
             "manager_comment": body.manager_comment,
         }

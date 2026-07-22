@@ -444,7 +444,11 @@ class OrdersRepository:
                 "old": old_status,
                 "comment": comment,
                 "by": str(changed_by) if changed_by else None,
-                "details": json.dumps(details_json) if details_json is not None else None,
+                "details": (
+                    json.dumps(details_json, default=str)
+                    if details_json is not None
+                    else None
+                ),
             },
         )
 
